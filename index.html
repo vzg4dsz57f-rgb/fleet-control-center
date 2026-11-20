@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fleet">
+<meta name="theme-color" content="#0f6e6a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Fleet Control Center</title>
+<style>
+:root{--bg:#f3f4f1;--panel:#ffffff;--line:#e2e3dd;--fg:#14171a;--muted:#646a70;--accent:#0f6e6a;--accent2:#d9772b;--ok:#18794e;--bad:#c2362b;--grid:#eceee8;--chip:#eef4f3;--c1:#0f6e6a;--c2:#d9772b;--c3:#3b6fd4;--c4:#8a5bc7;--shadow:0 1px 2px rgba(0,0,0,.05)}
+[data-theme="dark"]{--bg:#0f1213;--panel:#181c1e;--line:#2b3135;--fg:#eef0ee;--muted:#9aa2a8;--accent:#3fb7ae;--accent2:#f0975a;--ok:#4cc38a;--bad:#f0766b;--grid:#252a2d;--chip:#1f2a2a;--c1:#3fb7ae;--c2:#f0975a;--c3:#7da2f2;--c4:#b596ea;--shadow:none}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-size:14px;line-height:1.6}
+[hidden]{display:none !important}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px 48px}
+.bar{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;letter-spacing:.02em;direction:ltr}
+.brand b{font-size:16px;display:block;line-height:1.2}
+.brand small{color:var(--muted);direction:ltr;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.upd{color:var(--muted);font-size:12px}
+button,select,input{font:inherit;color:var(--fg)}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:16px;box-shadow:var(--shadow)}
+.ctl{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.ctl select,.ctl input{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px 10px;min-width:120px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.take{font-size:16px;margin:18px 0 6px}
+.ins{margin:0 0 4px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.ins li{background:var(--chip);border-radius:999px;padding:4px 12px;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.lab{font-size:12px;color:var(--muted)}
+.num{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px;direction:ltr;text-align:right}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.dv{font-weight:600;direction:ltr;display:inline-block;font-variant-numeric:tabular-nums}
+.good{color:var(--ok)}.bad{color:var(--bad)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px;box-shadow:var(--shadow)}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin-bottom:8px}
+h2{font-size:16px;margin:0 0 8px}
+h3{font-size:12.5px;color:var(--muted);margin:0 0 4px;font-weight:600}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.chart{min-height:170px;direction:ltr;position:relative;color:var(--muted);font-size:12.5px}
+.chart svg{display:block;overflow:visible}
+.tick{font-size:11.5px;fill:var(--muted)}
+.val{font-size:11.5px;fill:var(--fg);font-variant-numeric:tabular-nums}
+.gridl{stroke:var(--grid);stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.16);border-radius:9px;padding:6px 10px;font-size:12px;color:var(--fg);white-space:nowrap;z-index:5;display:none}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-bottom:4px;direction:rtl}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:middle}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px}
+tr.pick{cursor:pointer}tr.pick:hover td{background:var(--chip)}
+.st{display:inline-block;padding:0 9px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+.st.mov{color:var(--ok);border-color:var(--ok)}.st.off{color:var(--bad);border-color:var(--bad)}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+.in{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 8px;width:92px}
+.msg{font-size:13px;margin-top:8px}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:50;font-size:16px;color:var(--muted);text-align:center;padding:20px}
+details{margin-top:16px;color:var(--muted);font-size:12.5px}
+summary{cursor:pointer;color:var(--fg)}
+.rep-head{display:none;margin-top:18px;border-bottom:2px solid var(--accent);padding-bottom:10px}
+.rep-head h1{margin:0;font-size:22px}
+.rep-head p{margin:2px 0 0;color:var(--muted)}
+#rep-bar{display:none;margin-top:16px;background:var(--chip);border-radius:12px;padding:10px 14px;align-items:center;gap:10px;flex-wrap:wrap}
+body.report .rep-head{display:block}
+body.report #rep-bar{display:flex}
+body.report #s-live,body.report .filters,body.report #nav,body.report details,body.report #editor{display:none !important}
+#login{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:60;padding:20px}
+#login form{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(360px,100%);display:flex;flex-direction:column;gap:12px;text-align:center}
+#login input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-size:16px}
+body.mgr #editor,body.mgr .own{display:none !important}
+.bar{padding-top:env(safe-area-inset-top)}
+.wrap{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+@media print{.noprint{display:none !important}.bar{position:static}.scroll{overflow:visible}.card,.panel{break-inside:avoid;box-shadow:none}html,body{background:#fff}}
+</style>
+</head>
+<body>
+<div id="load">جاري تحميل البيانات…</div>
+<div id="login" hidden><form id="login-form"><div class="logo" style="margin:0 auto;width:54px;height:54px;font-size:20px">BG</div><b>مركز متابعة أسطول التوصيل</b><span class="sub">Balance Group · Fleet Control Center</span><input type="password" id="login-pass" placeholder="كلمة السر" autocomplete="current-password"><button class="btn pri" type="submit">دخول</button><div class="msg bad" id="login-msg"></div></form></div>
+<div class="bar">
+  <div class="bar-in">
+    <div class="brand"><div class="logo">BG</div><div><b>مركز متابعة أسطول التوصيل</b><small>Balance Group · General Services · Fleet Control Center</small></div></div>
+    <div class="acts">
+      <span class="upd">آخر تحميل: <span id="loaded">—</span></span>
+      <button class="btn pri noprint" id="b-refresh">تحديث</button>
+      <input type="month" id="rep-month" class="in noprint" style="width:140px" aria-label="شهر التقرير">
+      <button class="btn noprint" id="b-report">تقرير شهري</button>
+      <button class="btn noprint" id="b-print">طباعة / PDF</button>
+      <button class="btn noprint" id="b-csv">تنزيل Excel (CSV)</button>
+      <button class="btn noprint" id="b-theme">الوضع الليلي</button>
+      <button class="btn noprint" id="b-out">خروج</button>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="filters noprint">
+    <label class="ctl">الفترة
+      <select id="f-period">
+        <option value="today">اليوم</option><option value="yesterday">أمس</option><option value="last7">آخر 7 أيام</option>
+        <option value="month">الشهر الحالي</option><option value="prevmonth">الشهر الماضي</option><option value="all">كل الفترة</option>
+        <option value="custom">من تاريخ إلى تاريخ</option>
+      </select>
+    </label>
+    <label class="ctl" id="w-from" hidden>من <input type="date" id="f-from"></label>
+    <label class="ctl" id="w-to" hidden>إلى <input type="date" id="f-to"></label>
+    <label class="ctl">السواق <select id="f-driver"></select></label>
+    <label class="ctl">الشركة
+      <select id="f-company"><option value="">كل الشركات</option><option value="macro">Macro</option><option value="pure">Pure Health</option><option value="balance">Balanced Bite</option><option value="diet">DietSteps</option></select>
+    </label>
+    <label class="ctl own">طريقة العرض
+      <select id="f-view"><option value="full">متابعتي (مع التنبيهات)</option><option value="clean">نسخة الإدارة (بدون تنبيهات)</option></select>
+    </label>
+    <label class="ctl">سعر لتر البنزين
+      <select id="f-price"><option value="85">85 فلس</option><option value="105">105 فلس</option><option value="110">110 فلس</option></select>
+    </label>
+    <button class="btn" id="b-reset">رجوع للوضع الأساسي</button>
+  </div>
+  <div class="nav noprint" id="nav"></div>
+
+  <div id="rep-bar" class="noprint"><b>وضع التقرير الشهري</b><span>نسخة الإدارة لشهر كامل، بدون تنبيهات ولا جدول اللايف.</span><button class="btn pri" id="b-rep-print">طباعة / حفظ PDF</button><button class="btn" id="b-rep-exit">خروج من التقرير</button></div>
+  <div class="rep-head"><h1 id="rep-title"></h1><p>Balance Group · General Services · Fleet Control Center</p><p id="rep-sub"></p></div>
+  <p class="take" id="take"></p>
+  <ul class="ins" id="ins"></ul>
+  <div class="cards" id="kpis"></div>
+  <p class="note" id="kpi-note"></p>
+
+  <section class="panel" id="s-live"><div class="head"><h2>الآن على الطريق</h2><span class="sub">آخر قراءة من العربيات: <b id="live-upd">—</b></span></div><div class="scroll"><table id="t-live"></table></div></section>
+
+  <section class="panel" id="s-trend"><h2>الشغل يوم بيوم</h2>
+    <div class="g4">
+      <div><h3>البوكسات في اليوم</h3><div class="chart" id="c-orders"></div></div>
+      <div><h3>الكيلومترات في اليوم</h3><div class="chart" id="c-km"></div></div>
+      <div><h3>البنزين في اليوم (د.ك)</h3><div class="chart" id="c-fuel"></div></div>
+      <div><h3>البوكسات حسب الشركة في اليوم</h3><div class="legend" id="lg-co"></div><div class="chart" id="c-co"></div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="s-drivers">
+    <div class="head"><h2>ترتيب السواقين</h2>
+      <label class="ctl noprint">رتّب حسب
+        <select id="f-metric"><option value="orders">عدد البوكسات</option><option value="km">الكيلومترات</option><option value="fuel">البنزين (د.ك)</option><option value="kpo">كم لكل بوكس</option><option value="fpo">بنزين البوكس (فلس)</option><option value="fpk">بنزين الكيلو (فلس)</option><option value="score">الدرجة من 100</option></select>
+      </label>
+    </div>
+    <div class="chart" id="c-rank"></div>
+    <div class="scroll"><table id="t-drivers"></table></div>
+    <p class="note noprint">اضغط على أي سواق في الرسم أو الجدول لعرض أرقامه ومناطقه وحده في كل الصفحة، واضغط مرة ثانية للرجوع.</p>
+  </section>
+
+  <section class="panel" id="s-co"><h2>الشركات والورديات والمناطق</h2>
+    <div class="g2">
+      <div><h3>البوكسات لكل شركة</h3><div class="scroll"><table id="t-co"></table></div><h3 style="margin-top:14px">البوكسات لكل وردية (كل الشركات)</h3><div class="scroll"><table id="t-shift"></table></div></div>
+      <div><h3>أعلى 15 منطقة في عدد البوكسات</h3><div class="chart" id="c-areas"></div></div>
+    </div>
+    <p class="note">أسماء المناطق كما تكتبها كل شركة، فالمنطقة الواحدة قد تظهر بأكثر من كتابة.</p>
+  </section>
+
+  <section class="panel" id="s-cost"><h2>تكلفة البوكس</h2>
+    <div class="cards" id="costs" style="margin-top:0"></div>
+    <p class="note" id="cost-note"></p>
+    <div class="noprint" id="editor" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px">
+      <h3>الرواتب والإيجارات الشهرية لكل سواق (د.ك) — عدّل الرقم واضغط حفظ</h3>
+      <div class="scroll"><table id="t-edit"></table></div>
+      <h3 style="margin-top:14px">الأهداف (فلس) — اتركها فارغة إن لم يكن هناك هدف</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+        <label class="ctl">هدف بنزين البوكس <input class="in" type="number" min="0" step="any" id="tg-fpo"></label>
+        <label class="ctl">هدف تكلفة البوكس <input class="in" type="number" min="0" step="any" id="tg-cpb"></label>
+        <button class="btn" id="b-tg">حفظ الأهداف</button>
+      </div>
+      <div class="msg" id="save-msg"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="s-fuel"><h2>البنزين</h2>
+    <div class="g2">
+      <div><h3>رصيد كروت أولى (آخر رصيد معروف)</h3><div class="scroll"><table id="t-bal"></table></div></div>
+      <div><h3>آخر 30 تعبئة في الفترة</h3><div class="scroll" style="max-height:420px;overflow-y:auto"><table id="t-fills"></table></div></div>
+    </div>
+    <p class="note">الرصيد = رصيد الكارت قبل آخر تعبئة ناقص قيمتها. بعد شحن الكارت لا يُعرف الرصيد الجديد إلا مع أول تعبئة بعده.</p>
+  </section>
+
+  <section class="panel alert-only" id="s-alerts"><h2>تنبيهات تحتاج مراجعة</h2><div class="scroll"><table id="t-alerts"></table></div><p class="note" id="alert-note"></p></section>
+
+  <section class="panel" id="s-bus"><h2>باص الموظفين</h2><div class="scroll"><table id="t-bus"></table></div></section>
+
+  <details><summary>طريقة حساب الأرقام</summary>
+    <p>البوكسات من شيت Driver daily report (تاب لكل يوم). الكيلومترات من عدّاد Wialon، ومحسوبة من أول يوم GPS كامل (19 نوفمبر 2026، و20 نوفمبر لـ Eswa و Nany). البنزين: عمليات الشراء فقط من كروت أولى المربوطة بسواق.</p>
+    <p>كم لكل بوكس وبنزين الكيلو ولتر/100كم على الأيام التي لها قراءة GPS فقط. بنزين البوكس = بنزين الأيام التي لها بوكسات مسجلة ÷ بوكساتها. اللترات تقديرية = الدينار ÷ سعر اللتر المختار.</p>
+    <p>تكلفة البوكس = (حصة الأيام من الرواتب والإيجارات الشهرية + بنزين نفس الأيام) ÷ البوكسات، من أول يوم مسجل فيه بوكسات داخل الفترة حتى اليوم.</p>
+    <p>الدرجة من 100: نصفها من كم لكل بوكس ونصفها من بنزين الكيلو مقارنة بوسيط الفريق؛ المساوي للوسيط يأخذ 83. التوقع لنهاية الشهر: متوسط اليوم المسجل × الأيام الباقية (بدون الجمعة للبوكسات).</p>
+  </details>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script>
+(function () {
+'use strict';
+var $ = function (s) { return document.querySelector(s); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); };
+var fmt = function (d) { return function (v) { return v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('en-US', {maximumFractionDigits: d}); }; };
+var f0 = fmt(0), f1 = fmt(1), f2 = fmt(2), f3 = fmt(3);
+var LIM = {fillsPerDay: 2, bigFillKd: 8, effFactor: 1.5, effMinDays: 3};
+var GPS_FULL = {all: '2026-11-19', eswa: '2026-11-20', nany: '2026-11-20'};
+var COMP = {macro: 'Macro', pure: 'Pure Health', balance: 'Balanced Bite', diet: 'DietSteps'};
+var CKEYS = ['macro', 'pure', 'balance', 'diet'];
+var CCOL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
+var DEF = {period: 'month', from: '', to: '', driver: '', company: '', view: 'full', metric: 'orders', price: 85};
+var S = Object.assign({}, DEF), RAW = null, B = null, R = null;
+try { var sv = JSON.parse(localStorage.getItem('fcc') || '{}'); Object.keys(DEF).forEach(function (k) { if (sv[k] != null) S[k] = sv[k]; }); if (localStorage.getItem('fcc-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+var keep = function () { if (document.body && document.body.classList.contains('report')) return; try { localStorage.setItem('fcc', JSON.stringify(S)); } catch (e) {} };
+
+var add = function (day, n) { var d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+var isDay = function (s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s)); };
+var dim = function (d) { return new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7), 0)).getUTCDate(); };
+var dow = function (d) { return new Date(d + 'T00:00:00Z').getUTCDay(); };
+var dayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
+var lbl = function (d) { return dayFmt.format(new Date(d + 'T00:00:00Z')); };
+function range() {
+  var t = B.today, from = t.slice(0, 8) + '01', to = t, k = S.period;
+  if (k === 'today') from = t;
+  else if (k === 'yesterday') { from = add(t, -1); to = from; }
+  else if (k === 'last7') from = add(t, -6);
+  else if (k === 'prevmonth') { to = add(t.slice(0, 8) + '01', -1); from = to.slice(0, 8) + '01'; }
+  else if (k === 'all') from = '2026-01-01';
+  else if (k === 'custom' && isDay(S.from) && isDay(S.to) && S.from <= S.to) { from = S.from; to = S.to; }
+  var len = Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1;
+  return {kind: k, from: from, to: to, len: len, prevFrom: add(from, -len), prevTo: add(from, -1)};
+}
+var num = function (v) { if (v === '' || v == null) return null; var x = Number(String(v).replace(/,/g, '')); return isFinite(x) ? x : null; };
+var n0 = function (v) { return num(v) || 0; };
+function tbl(values) {
+  if (!values || !values.length) return [];
+  var head = values[0].map(function (h) { return String(h).trim(); });
+  return values.slice(1).filter(function (r) { return r.some(function (c) { return c !== '' && c != null; }); }).map(function (r) {
+    var o = {}; head.forEach(function (h, i) { o[h] = r[i] == null ? '' : String(r[i]).trim(); }); return o;
+  });
+}
+var bad = function (name) { return !name || /^not read/i.test(name); };
+
+/* ---------- read the raw sheets once ---------- */
+function build(raw) {
+  var b = {today: raw.today, loaded: raw.loaded, costs: raw.costs || {}, targets: raw.targets || {}};
+  b.map = tbl(raw.map).filter(function (m) { return !bad(m['Name']); });
+  b.types = {}; b.map.forEach(function (m) { b.types[m['Name'].toLowerCase()] = m['Type'] || 'Driver'; });
+  b.drivers = b.map.filter(function (m) { return m['Type'] === 'Driver' && String(m['Active (Y/N)'] || 'Y').toUpperCase() !== 'N'; }).map(function (m) { return m['Name']; });
+  b.fuelAll = tbl(raw.fuel).filter(function (r) { return !bad(r['Name']) && !/^Card\s*\d+/i.test(r['Name']) && isDay(r['Date']); }).map(function (r) {
+    return {date: r['Date'], time: r['Time'], name: r['Name'], kd: num(r['KD']), bal: num(r['Balance']), buy: /purchase/i.test(r['Type']), trx: r['TRX ID']};
+  });
+  b.fuel = b.fuelAll.filter(function (r) { return r.buy; });
+  b.log = tbl(raw.log).filter(function (r) { return !bad(r['Name']) && isDay(r['Date']); });
+  b.live = tbl(raw.live).filter(function (r) { return !bad(r['Name']); });
+  b.days = []; b.areas = [];
+  (raw.days || []).forEach(function (t) { parseOrders(t, false, b.days); });
+  (raw.areas || []).forEach(function (t) { parseOrders(t, true, b.areas); });
+  b.cache = {};
+  return b;
+}
+function parseOrders(t, isArea, out) {
+  var head = null;
+  (t.values || []).forEach(function (row) {
+    var r = row.map(function (c) { return c == null ? '' : String(c).trim(); });
+    if (!r[0]) return;
+    var low = r.map(function (c) { return c.toLowerCase(); });
+    if (low[0] === 'driver') { head = low; return; }
+    if (!head || low[0] === 'total') return;
+    var g = function (k) { var i = head.indexOf(k); return i < 0 ? 0 : n0(r[i]); };
+    var area = isArea ? r[head.indexOf('area')] || '' : '';
+    if (isArea && (!area || area.toLowerCase() === 'total')) return;
+    out.push({date: t.date, driver: r[0], area: area, macro: g('macro'), pure: g('pure'), balance: g('balance'), diet: g('diet'), morning: g('morning'), evening: g('evening'), night: g('night'), total: g('total')});
+  });
+}
+/* one row per name per day; orders for the chosen company */
+function dayRows(co) {
+  if (B.cache[co || '-']) return B.cache[co || '-'];
+  var acc = {}, get = function (date, name) {
+    var k = date + '|' + name;
+    if (!acc[k]) acc[k] = {key: k, date: date, name: name, type: B.types[name.toLowerCase()] || 'Other', km: null, orders: null, fuel: 0, fills: 0, last: '', loc: '', note: '', live: false, sheet: false};
+    return acc[k];
+  };
+  B.log.forEach(function (r) { var a = get(r['Date'], r['Name']); a.km = num(r['Km']); a.orders = num(r['Orders']); a.last = r['Last signal']; a.loc = r['Location']; a.note = r['Alerts'] || ''; });
+  B.live.forEach(function (r) { if (!isDay(r['Date'])) return; var a = get(r['Date'], r['Name']); a.km = num(r['Km today']); a.orders = num(r['Orders']); a.last = r['Last signal']; a.loc = r['Location']; a.live = true; });
+  B.fuel.forEach(function (r) { var a = get(r.date, r.name); a.fuel += r.kd || 0; a.fills += 1; });
+  var sheetDays = {};
+  B.days.forEach(function (r) { if (r.date > B.today) return; sheetDays[r.date] = 1; var a = get(r.date, r.driver); a.orders = co ? r[co] : r.total; a.sheet = true; });
+  var rows = Object.keys(acc).map(function (k) {
+    var a = acc[k];
+    if (!a.sheet && (co || sheetDays[a.date])) a.orders = null;
+    var full = a.date >= (GPS_FULL[a.name.toLowerCase()] || GPS_FULL.all);
+    if (!full) a.km = null;
+    a.fuel = Math.round(a.fuel * 1000) / 1000;
+    return a;
+  });
+  B.cache[co || '-'] = rows;
+  return rows;
+}
+var median = function (list) { var s = list.filter(function (v) { return v != null && v > 0; }).sort(function (x, y) { return x - y; }); if (!s.length) return null; var m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+var pct = function (c, q) { return c == null || q == null || !q ? null : Math.round((c - q) / q * 100); };
+
+/* ---------- all results for the current filters ---------- */
+function compute() {
+  var rg = range(), who = S.driver, co = CKEYS.indexOf(S.company) >= 0 ? S.company : '', price = Number(S.price) > 0 ? Number(S.price) : 85;
+  var days = dayRows(co), today = B.today, r = {rg: rg, who: who, co: co};
+  var inR = function (d) { return d >= rg.from && d <= rg.to; };
+  var ratios = function (a) {
+    return {
+      kpo: !co && a.kmG && a.ordG ? Math.round(a.kmG / a.ordG * 100) / 100 : null,
+      fpo: !co && a.orders && a.fuelO ? Math.round(a.fuelO * 1000 / a.orders) : null,
+      fpk: a.kmG && a.fuelG ? Math.round(a.fuelG * 1000 / a.kmG) : null,
+      l100: a.kmG && a.fuelG ? Math.round(a.fuelG * 1000 / price / a.kmG * 1000) / 10 : null
+    };
+  };
+  var blank = function () { return {orders: 0, hasO: false, km: 0, hasK: false, kmG: 0, ordG: 0, fuel: 0, fuelG: 0, fuelO: 0, fills: 0, daysG: 0, daysA: 0, any: false}; };
+  var put = function (a, d) {
+    a.any = true; a.fuel += d.fuel; a.fills += d.fills;
+    if (d.orders != null) { a.hasO = true; a.orders += d.orders; a.fuelO += d.fuel; }
+    if (d.km != null) { a.hasK = true; a.km += d.km; a.kmG += d.km; a.fuelG += d.fuel; a.daysG += 1; if (d.orders != null) a.ordG += d.orders; }
+    if ((d.km || 0) > 0 || (d.orders || 0) > 0) a.daysA += 1;
+  };
+  /* per driver */
+  var per = {}; B.drivers.forEach(function (nm) { per[nm] = blank(); });
+  var cur = blank(), prev = blank(), trend = {};
+  days.forEach(function (d) {
+    if (d.type !== 'Driver') return;
+    if (inR(d.date)) {
+      if (!per[d.name]) per[d.name] = blank();
+      put(per[d.name], d);
+      if (!who || d.name === who) {
+        put(cur, d);
+        var t = trend[d.date] || (trend[d.date] = {date: d.date, orders: null, km: null, fuel: 0, macro: 0, pure: 0, balance: 0, diet: 0});
+        if (d.orders != null) t.orders = (t.orders || 0) + d.orders;
+        if (d.km != null) t.km = (t.km || 0) + d.km;
+        t.fuel += d.fuel;
+      }
+    } else if (d.date >= rg.prevFrom && d.date <= rg.prevTo && (!who || d.name === who)) put(prev, d);
+  });
+  var sel = Object.keys(per).map(function (nm) {
+    var a = per[nm], q = ratios(a);
+    return {name: nm, daysA: a.daysA, daysG: a.daysG, orders: a.orders, km: a.hasK ? Math.round(a.km) : null, fuel: Math.round(a.fuel * 1000) / 1000, fills: a.fills, kpo: q.kpo, fpo: q.fpo, fpk: q.fpk, l100: q.l100};
+  });
+  var mK = median(sel.map(function (x) { return x.kpo; })), mF = median(sel.map(function (x) { return x.fpk; }));
+  var part = function (m, v) { return m == null || v == null || v <= 0 ? null : Math.min(1.2, m / v) / 1.2; };
+  sel.forEach(function (x) { var p = [part(mK, x.kpo), part(mF, x.fpk)].filter(function (z) { return z != null; }); x.score = p.length ? Math.round(p.reduce(function (s, z) { return s + z; }, 0) / p.length * 100) : null; });
+  r.fleetFpk = mF == null ? null : Math.round(mF);
+  r.selAll = sel;
+  r.sel = sel.filter(function (x) { return !who || x.name === who; }).sort(function (x, y) { return (y.orders - x.orders) || (y.fuel - x.fuel); });
+  var tot = function (a) { var q = ratios(a); return {orders: a.hasO ? a.orders : null, km: a.hasK ? Math.round(a.km) : null, fuel: a.any ? Math.round(a.fuel * 1000) / 1000 : null, fills: a.any ? a.fills : null, liters: a.any ? Math.round(a.fuel * 1000 / price) : null, kpo: q.kpo, fpo: q.fpo, fpk: q.fpk, l100: q.l100}; };
+  var c = tot(cur), p = tot(prev);
+  r.tot = c;
+  r.d = {orders: pct(c.orders, p.orders), km: pct(c.km, p.km), fuel: pct(c.fuel, p.fuel), fpo: pct(c.fpo, p.fpo), kpo: pct(c.kpo, p.kpo), l100: pct(c.l100, p.l100)};
+  /* companies, shifts, daily company split */
+  var cs = {macro: 0, pure: 0, balance: 0, diet: 0}, sh = {morning: 0, evening: 0, night: 0};
+  B.days.forEach(function (o) {
+    if (!inR(o.date) || o.date > today || (who && o.driver !== who)) return;
+    CKEYS.forEach(function (k) { cs[k] += o[k]; });
+    sh.morning += o.morning; sh.evening += o.evening; sh.night += o.night;
+    var t = trend[o.date]; if (t) CKEYS.forEach(function (k) { t[k] += o[k]; });
+  });
+  var call = CKEYS.reduce(function (s, k) { return s + cs[k]; }, 0), sall = sh.morning + sh.evening + sh.night;
+  r.companies = CKEYS.map(function (k) { return {key: k, label: COMP[k], orders: cs[k], share: call ? Math.round(cs[k] / call * 1000) / 10 : null}; });
+  r.shifts = [['morning', 'الصباح'], ['evening', 'المساء'], ['night', 'الليل']].map(function (x) { return {label: x[1], orders: sh[x[0]], share: sall ? Math.round(sh[x[0]] / sall * 1000) / 10 : null}; });
+  r.trend = Object.keys(trend).sort().map(function (k) { var t = trend[k]; t.km = t.km == null ? null : Math.round(t.km); t.fuel = Math.round(t.fuel * 1000) / 1000; return t; });
+  /* areas */
+  var ar = {};
+  B.areas.forEach(function (o) {
+    if (!inR(o.date) || o.date > today || (who && o.driver !== who)) return;
+    var k = o.area.toLowerCase(), a = ar[k] || (ar[k] = {key: k, area: o.area, macro: 0, pure: 0, balance: 0, diet: 0, total: 0});
+    CKEYS.forEach(function (c2) { a[c2] += o[c2]; }); a.total += o.total;
+  });
+  r.areas = Object.keys(ar).map(function (k) { var a = ar[k]; a.n = co ? a[co] : a.total; return a; }).filter(function (a) { return a.n > 0; }).sort(function (x, y) { return y.n - x.n; });
+  /* box cost */
+  var salary = 0, rent = 0;
+  var agg = !!(RAW && RAW.costsTotalOnly);
+  Object.keys(B.costs).forEach(function (nm) { if (!agg && who && nm !== who) return; salary += n0(B.costs[nm].salary); rent += n0(B.costs[nm].rent); });
+  var first = null;
+  days.forEach(function (d) { if (d.type === 'Driver' && d.orders != null && (!first || d.date < first)) first = d.date; });
+  var cf = first && first > rg.from ? first : rg.from, ct = rg.to > today ? today : rg.to, sal = 0, ren = 0, nd = 0;
+  if (first && cf <= ct) for (var dd = cf; dd <= ct; dd = add(dd, 1)) { sal += salary / dim(dd); ren += rent / dim(dd); nd += 1; }
+  var cfuel = 0, cord = 0;
+  days.forEach(function (d) { if (d.type !== 'Driver' || !nd || d.date < cf || d.date > ct || (who && d.name !== who)) return; cfuel += d.fuel; if (d.orders != null) cord += d.orders; });
+  var okc = !co && nd > 0 && cord > 0 && !(agg && who);
+  r.cost = {days: nd, salaryM: salary, rentM: rent, salary: okc ? sal : null, rent: okc ? ren : null, fuel: okc ? cfuel : null, total: okc ? sal + ren + cfuel : null, orders: okc ? cord : null, cpb: okc ? Math.round((sal + ren + cfuel) * 10000 / cord) / 10 : null, tCpb: n0(B.targets.cpb) || null, tFpo: n0(B.targets.fpo) || null};
+  /* alerts */
+  var al = [];
+  days.forEach(function (d) {
+    if (d.type === 'Other' || !inR(d.date) || (who && d.name !== who)) return;
+    var lost = /signal/i.test(d.note);
+    if (lost) al.push({date: d.date, name: d.name, kind: 'انقطاع إشارة GPS', detail: d.last ? 'آخر إشارة ' + d.last : ''});
+    if (!lost && !d.live && d.km === 0 && d.fills > 0) al.push({date: d.date, name: d.name, kind: 'تعبئة بدون حركة', detail: d.fuel + ' د.ك والعدّاد صفر كم'});
+    if (d.fills > LIM.fillsPerDay) al.push({date: d.date, name: d.name, kind: 'تعبئات كثيرة في يوم', detail: d.fills + ' تعبئات بمجموع ' + d.fuel + ' د.ك'});
+  });
+  B.fuel.forEach(function (f) { if (inR(f.date) && (!who || f.name === who) && f.kd > LIM.bigFillKd) al.push({date: f.date, name: f.name, kind: 'تعبئة كبيرة', detail: f.kd + ' د.ك الساعة ' + f.time}); });
+  r.sel.forEach(function (x) { if (x.daysG >= LIM.effMinDays && x.fpk != null && r.fleetFpk && x.fpk > LIM.effFactor * r.fleetFpk) al.push({date: rg.to, name: x.name, kind: 'بنزين الكيلو أعلى من المعتاد', detail: x.fpk + ' فلس/كم مقابل ' + r.fleetFpk + ' لوسيط الفريق'}); });
+  r.alerts = al.sort(function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : 0; });
+  /* bus, fills, card balances */
+  var bus = {};
+  days.forEach(function (d) {
+    if (d.type !== 'Bus' || !inR(d.date)) return;
+    var a = bus[d.name] || (bus[d.name] = {name: d.name, km: 0, hasK: false, fuel: 0, fuelG: 0, fills: 0, last: '', lastDay: ''});
+    a.fuel += d.fuel; a.fills += d.fills;
+    if (d.km != null) { a.hasK = true; a.km += d.km; a.fuelG += d.fuel; }
+    if (d.last && d.date >= a.lastDay) { a.lastDay = d.date; a.last = d.last; }
+  });
+  r.bus = Object.keys(bus).map(function (k) { var a = bus[k]; return {name: a.name, km: a.hasK ? Math.round(a.km) : null, fuel: a.fuel, fills: a.fills, fpk: a.km && a.fuelG ? Math.round(a.fuelG * 1000 / a.km) : null, last: a.last}; });
+  r.fills = B.fuel.filter(function (f) { return inR(f.date) && (!who || f.name === who); }).sort(function (x, y) { return (x.date + x.time) < (y.date + y.time) ? 1 : -1; });
+  var lastRow = {}, lastBuy = {};
+  B.fuelAll.forEach(function (f) { var k = f.date + f.time; if (!lastRow[f.name] || k >= lastRow[f.name].k) lastRow[f.name] = {k: k, f: f}; if (f.buy && (!lastBuy[f.name] || k >= lastBuy[f.name].k)) lastBuy[f.name] = {k: k, f: f}; });
+  r.bal = Object.keys(lastRow).filter(function (nm) { return !who || nm === who; }).map(function (nm) {
+    var l = lastRow[nm].f, b = lastBuy[nm] ? lastBuy[nm].f : null;
+    return {name: nm, bal: l.buy && l.bal != null ? Math.round((l.bal - (l.kd || 0)) * 1000) / 1000 : null, recharged: !l.buy ? l.date : '', lastBuy: b ? b.date + ' ' + b.time : ''};
+  }).sort(function (x, y) { return (x.bal == null ? 1e9 : x.bal) - (y.bal == null ? 1e9 : y.bal); });
+  /* month-end forecast */
+  r.fc = null;
+  if (rg.kind === 'month' && c.fuel != null) {
+    var el = +today.slice(8), dm = dim(today), od = r.trend.filter(function (t) { return t.orders > 0; }).length, left = 0;
+    for (var x = add(today, 1); x.slice(0, 7) === today.slice(0, 7); x = add(x, 1)) if (dow(x) !== 5) left += 1;
+    r.fc = {fuel: Math.round(c.fuel / el * dm), orders: !co && od && c.orders != null ? Math.round(c.orders + c.orders / od * left) : null, od: od, left: left};
+  }
+  /* headline findings */
+  var ins = [], top = r.sel.filter(function (x) { return x.orders > 0; })[0];
+  if (!who && top) ins.push('الأعلى في البوكسات: ' + esc(top.name) + ' (' + f0(top.orders) + ')');
+  var bd = r.trend.filter(function (t) { return t.orders > 0; }).sort(function (x, y) { return y.orders - x.orders; })[0];
+  if (bd && r.trend.length > 1) ins.push('أعلى يوم: ' + lbl(bd.date) + ' (' + f0(bd.orders) + ' بوكس)');
+  if (r.areas[0]) ins.push('أكثر منطقة: ' + esc(r.areas[0].area) + ' (' + f0(r.areas[0].n) + ')');
+  var bc = r.companies.slice().sort(function (x, y) { return y.orders - x.orders; })[0];
+  if (!co && bc && bc.share != null) ins.push(esc(bc.label) + ' = ' + f1(bc.share) + '% من البوكسات');
+  if (r.shifts[1].share != null) ins.push('المساء = ' + f1(r.shifts[1].share) + '% من البوكسات');
+  var eff = r.selAll.filter(function (x) { return x.kpo != null; }).sort(function (x, y) { return x.kpo - y.kpo; })[0];
+  if (!who && eff) ins.push('أقل كم لكل بوكس: ' + esc(eff.name) + ' (' + f2(eff.kpo) + ')');
+  r.ins = ins;
+  return r;
+}
+
+/* ---------- charts ---------- */
+function tipFor(el) { var t = document.createElement('div'); t.className = 'tip'; el.appendChild(t); return t; }
+function moveTip(el, t, ev, text) { var b = el.getBoundingClientRect(); t.textContent = text; t.style.display = 'block'; var x = ev.clientX - b.left + 12, w = t.offsetWidth; t.style.left = Math.max(0, Math.min(x, b.width - w - 2)) + 'px'; t.style.top = Math.max(0, ev.clientY - b.top - 34) + 'px'; }
+function empty(el, msg) { el.textContent = msg || 'لا توجد قراءات في هذه الفترة'; }
+function dayBars(el, rows, keys, colors, fm, unit) {
+  el.textContent = '';
+  rows = rows.filter(function (r) { return keys.some(function (k) { return r[k] != null && r[k] > 0; }); });
+  if (!rows.length) return empty(el);
+  var W = Math.max(el.clientWidth || 300, 230), H = 180, top = 18, bottom = 22;
+  var sum = function (r) { return keys.reduce(function (s, k) { return s + (r[k] || 0); }, 0); };
+  var svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img');
+  var y = d3.scaleLinear().domain([0, d3.max(rows, sum) || 1]).nice().range([H - bottom, top]), yT = y.ticks(3);
+  var left = d3.max(yT, function (t) { return f0(t).length; }) * 7 + 10;
+  var x = d3.scaleBand().domain(rows.map(function (r) { return r.date; })).range([left, W - 4]).padding(0.25), bw = Math.min(x.bandwidth(), 34);
+  svg.append('g').selectAll('line').data(yT).join('line').attr('class', 'gridl').attr('x1', left).attr('x2', W - 4).attr('y1', y).attr('y2', y);
+  svg.append('g').selectAll('text').data(yT).join('text').attr('class', 'tick').attr('text-anchor', 'end').attr('x', left - 6).attr('y', y).attr('dy', '0.35em').text(f0);
+  var step = Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor((W - left) / 44))));
+  svg.append('g').selectAll('text').data(rows.filter(function (r, i) { return i % step === 0; })).join('text').attr('class', 'tick').attr('text-anchor', 'middle').attr('x', function (r) { return x(r.date) + x.bandwidth() / 2; }).attr('y', H - 6).text(function (r) { return r.date.slice(8) + '/' + r.date.slice(5, 7); });
+  rows.forEach(function (r) {
+    var acc = 0;
+    keys.forEach(function (k, i) { var v = r[k] || 0; if (!v) return; svg.append('rect').attr('x', x(r.date) + (x.bandwidth() - bw) / 2).attr('width', bw).attr('y', y(acc + v)).attr('height', Math.max(1, y(acc) - y(acc + v))).attr('rx', 2).style('fill', colors[i]); acc += v; });
+    if (rows.length <= 12) svg.append('text').attr('class', 'val').attr('text-anchor', 'middle').attr('x', x(r.date) + x.bandwidth() / 2).attr('y', y(acc) - 5).text(fm(acc));
+  });
+  var t = tipFor(el);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', function (r) { return x(r.date); }).attr('width', x.bandwidth()).attr('y', top).attr('height', H - bottom - top).style('fill', 'transparent')
+    .on('pointermove', function (ev, r) { moveTip(el, t, ev, r.date + ' · ' + (keys.length > 1 ? keys.map(function (k) { return COMP[k] + ' ' + f0(r[k]); }).join(' · ') : fm(sum(r)) + ' ' + unit)); })
+    .on('pointerleave', function () { t.style.display = 'none'; });
+}
+function hbar(el, rows, lab, val, fm, tipText, click) {
+  el.textContent = '';
+  if (!rows.length) return empty(el, 'لا توجد قراءات لهذا المؤشر في الفترة');
+  var W = Math.max(el.clientWidth || 300, 250), rowH = 26, top = 4, bottom = 22, H = top + bottom + rows.length * rowH;
+  var svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img');
+  var left = Math.min(d3.max(rows, function (r) { return String(r[lab]).length; }) * 7 + 12, W * 0.5), right = d3.max(rows, function (r) { return fm(r[val]).length; }) * 7 + 14;
+  var x = d3.scaleLinear().domain([0, d3.max(rows, function (r) { return r[val]; }) || 1]).nice().range([left, W - right]);
+  var y = d3.scaleBand().domain(rows.map(function (r, i) { return i; })).range([top, H - bottom]).padding(0.25);
+  var ticks = x.ticks(Math.max(2, Math.floor((W - left - right) / 70)));
+  svg.append('g').selectAll('line').data(ticks).join('line').attr('class', 'gridl').attr('x1', x).attr('x2', x).attr('y1', top).attr('y2', H - bottom);
+  svg.append('g').selectAll('text').data(ticks).join('text').attr('class', 'tick').attr('text-anchor', 'middle').attr('x', x).attr('y', H - 6).text(f0);
+  var t = tipFor(el), g = svg.append('g').selectAll('g').data(rows).join('g');
+  g.append('rect').attr('x', left).attr('y', function (r, i) { return y(i); }).attr('height', y.bandwidth()).attr('rx', 3).attr('width', function (r) { return Math.max(1, x(r[val]) - left); }).style('fill', 'var(--c1)');
+  g.append('text').attr('class', 'tick').attr('text-anchor', 'end').attr('x', left - 6).attr('y', function (r, i) { return y(i) + y.bandwidth() / 2; }).attr('dy', '0.35em').text(function (r) { return r[lab]; });
+  g.append('text').attr('class', 'val').attr('x', function (r) { return x(r[val]) + 5; }).attr('y', function (r, i) { return y(i) + y.bandwidth() / 2; }).attr('dy', '0.35em').text(function (r) { return fm(r[val]); });
+  g.append('rect').attr('x', 0).attr('width', W).attr('y', function (r, i) { return y(i) - 2; }).attr('height', y.bandwidth() + 4).style('fill', 'transparent').style('cursor', click ? 'pointer' : 'default')
+    .on('pointermove', function (ev, r) { moveTip(el, t, ev, tipText(r)); }).on('pointerleave', function () { t.style.display = 'none'; })
+    .on('click', function (ev, r) { if (click) click(r); });
+}
+
+/* ---------- page ---------- */
+var card = function (label, value, sub, cls) { return '<div class="card"><div class="lab">' + label + '</div><div class="num ' + (cls || '') + '">' + value + '</div>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>'; };
+var dv = function (v, goodDown) { if (v == null) return '<span class="dv">—</span>'; var c = goodDown == null || v === 0 ? '' : ((v < 0) === goodDown ? ' good' : ' bad'); return '<span class="dv' + c + '">' + (v > 0 ? '+' : '') + v + '%</span>'; };
+var table = function (id, heads, rows, pick) { $(id).innerHTML = '<thead><tr>' + heads.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + (rows.length ? rows.map(function (r) { return '<tr' + (pick ? ' class="pick" data-name="' + esc(r[0]) + '"' : '') + '>' + r.map(function (c2) { return '<td>' + c2 + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + heads.length + '">لا توجد بيانات في هذه الفترة</td></tr>') + '</tbody>'; };
+var METRIC = {orders: [f0, 'بوكس'], km: [f0, 'كم'], fuel: [f3, 'د.ك'], kpo: [f2, 'كم/بوكس'], fpo: [f0, 'فلس/بوكس'], fpk: [f0, 'فلس/كم'], score: [f0, 'من 100']};
+var STAT = {Moving: ['متحركة', 'st mov'], Stopped: ['واقفة', 'st'], Offline: ['غير متصلة', 'st off'], 'No GPS': ['بدون GPS', 'st']};
+function setDriver(nm) { S.driver = S.driver === nm ? '' : nm; keep(); render(); }
+
+function render() {
+  if (!B) return;
+  if (ROLE !== 'owner') S.view = 'clean';
+  R = compute();
+  var r = R, t = r.tot, clean = S.view === 'clean';
+  $('#loaded').textContent = B.loaded;
+  $('#f-driver').innerHTML = '<option value="">كل السواقين</option>' + B.drivers.map(function (d) { return '<option value="' + esc(d) + '">' + esc(d) + '</option>'; }).join('');
+  ['period', 'driver', 'company', 'view', 'price', 'metric', 'from', 'to'].forEach(function (k) { var el = $('#f-' + k); if (el && document.activeElement !== el) el.value = String(S[k]); });
+  $('#w-from').hidden = $('#w-to').hidden = S.period !== 'custom';
+  Array.prototype.forEach.call(document.querySelectorAll('.alert-only'), function (el) { el.hidden = clean; });
+  var pl = r.rg.kind === 'all' ? 'كل الفترة المسجلة' : r.rg.from === r.rg.to ? lbl(r.rg.from) : 'من ' + lbl(r.rg.from) + ' إلى ' + lbl(r.rg.to);
+  $('#take').innerHTML = '<b>' + pl + '</b>' + (r.who ? ' · ' + esc(r.who) : '') + (r.co ? ' · ' + COMP[r.co] : '') + ': <b>' + f0(t.orders) + '</b> بوكس، <b>' + f0(t.km) + '</b> كم، <b>' + f3(t.fuel) + '</b> د.ك بنزين.' + (clean ? '' : ' حالات تحتاج مراجعة: <b>' + r.alerts.length + '</b>.');
+  $('#ins').innerHTML = r.ins.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+  var cc = r.cost, cpbCls = cc.cpb != null && cc.tCpb ? (cc.cpb <= cc.tCpb ? 'good' : 'bad') : '', fpoCls = t.fpo != null && cc.tFpo ? (t.fpo <= cc.tFpo ? 'good' : 'bad') : '';
+  var k = card('البوكسات الموصّلة', f0(t.orders), dv(r.d.orders, false) + ' عن الفترة السابقة')
+    + card('الكيلومترات', f0(t.km), dv(r.d.km, null) + ' عن الفترة السابقة')
+    + card('البنزين (د.ك)', f3(t.fuel), dv(r.d.fuel, true) + ' · حوالي ' + f0(t.liters) + ' لتر في ' + f0(t.fills) + ' تعبئة')
+    + card('بنزين البوكس (فلس)', f0(t.fpo), dv(r.d.fpo, true) + ' · الهدف: ' + f0(cc.tFpo), fpoCls)
+    + card('كم لكل بوكس', f2(t.kpo), dv(r.d.kpo, true) + ' عن الفترة السابقة')
+    + card('لتر لكل 100 كم (تقديري)', f1(t.l100), dv(r.d.l100, true) + ' عن الفترة السابقة')
+    + card('تكلفة البوكس (فلس)', f1(cc.cpb), 'رواتب + إيجار + بنزين · الهدف: ' + f0(cc.tCpb), cpbCls);
+  if (r.fc) k += card('توقع بنزين نهاية الشهر (د.ك)', f0(r.fc.fuel), 'بمعدل الأيام الماضية من الشهر') + (r.fc.orders != null ? card('توقع بوكسات نهاية الشهر', f0(r.fc.orders), 'المسجل + متوسط ' + r.fc.od + ' يوم × ' + r.fc.left + ' يوم شغل باقي') : '');
+  if (!clean) k += card('تنبيهات الفترة', String(r.alerts.length), 'لا تظهر في نسخة الإدارة', r.alerts.length ? 'bad' : '');
+  $('#kpis').innerHTML = k;
+  $('#kpi-note').textContent = 'الأرقام للسواقين فقط والباص في قسمه. البنزين مسجل من 14 أكتوبر 2026، البوكسات من 15 نوفمبر 2026، والكيلومترات من 19 نوفمبر 2026.' + (r.co ? ' عند اختيار شركة واحدة لا تظهر نسب البنزين والتكلفة لأنها لا تتقسم على الشركات.' : '');
+  /* live */
+  var lv = B.live.slice().sort(function (a, b) { return ((a['Type'] === 'Bus') - (b['Type'] === 'Bus')) || (n0(b['Km today']) - n0(a['Km today'])); });
+  $('#live-upd').textContent = lv[0] && lv[0]['Updated'] ? lv[0]['Updated'] : '—';
+  table('#t-live', ['الاسم', 'الحالة', 'السرعة (كم/س)', 'كم اليوم', 'بوكسات اليوم', 'آخر إشارة', 'الخريطة'], lv.map(function (x) {
+    var s = STAT[x['Status']] || [x['Status'] || '—', 'st'], loc = String(x['Location'] || '');
+    return [esc(x['Name']), '<span class="' + s[1] + '">' + esc(s[0]) + '</span>', f0(num(x['Speed'])), f0(num(x['Km today'])), f0(num(x['Orders'])), esc(x['Last signal'] || '—'), loc.indexOf('https://maps.google.com/?q=') === 0 ? '<a href="' + esc(loc) + '" target="_blank" rel="noopener">فتح</a>' : '—'];
+  }));
+  /* drivers */
+  table('#t-drivers', ['السواق', 'أيام الشغل', 'بوكسات', 'كم', 'كم/بوكس', 'بنزين (د.ك)', 'تعبئات', 'فلس/بوكس', 'فلس/كم', 'لتر/100كم', 'الدرجة'], r.sel.map(function (x) {
+    return [esc(x.name), f0(x.daysA), f0(x.orders), f0(x.km), f2(x.kpo), f3(x.fuel), f0(x.fills), f0(x.fpo), f0(x.fpk), f1(x.l100), '<span class="' + (x.score == null ? '' : x.score >= 85 ? 'good' : x.score < 60 ? 'bad' : '') + '">' + f0(x.score) + '</span>'];
+  }), true);
+  table('#t-co', ['الشركة', 'بوكسات', 'النسبة %'], r.companies.map(function (x) { return [esc(x.label), f0(x.orders), f1(x.share)]; }));
+  table('#t-shift', ['الوردية', 'بوكسات', 'النسبة %'], r.shifts.map(function (x) { return [x.label, f0(x.orders), f1(x.share)]; }));
+  /* cost */
+  $('#costs').innerHTML = card('حصة الفترة من الرواتب (د.ك)', f3(cc.salary), 'الشهري: ' + f0(cc.salaryM) + ' د.ك') + card('حصة الفترة من الإيجارات (د.ك)', f3(cc.rent), 'الشهري: ' + f0(cc.rentM) + ' د.ك') + card('بنزين نفس الأيام (د.ك)', f3(cc.fuel)) + card('إجمالي التكلفة (د.ك)', f3(cc.total), 'على ' + f0(cc.orders) + ' بوكس') + card('تكلفة البوكس (فلس)', f1(cc.cpb), 'الهدف: ' + f0(cc.tCpb) + ' فلس', cpbCls);
+  $('#cost-note').textContent = 'التكلفة = رواتب السواقين + إيجار السيارات + البنزين ÷ عدد البوكسات. الحساب على ' + cc.days + ' يوم: من أول يوم مسجل فيه بوكسات داخل الفترة حتى اليوم، والراتب والإيجار الشهري يتوزعان على أيام الشهر.';
+  /* fuel */
+  table('#t-bal', ['الكارت', 'الرصيد (د.ك)', 'آخر تعبئة', 'ملاحظة'], r.bal.map(function (x) { return [esc(x.name), '<span class="' + (x.bal != null && x.bal < 5 && !clean ? 'bad' : '') + '">' + f3(x.bal) + '</span>', esc(x.lastBuy || '—'), x.recharged ? 'تم شحنه ' + esc(x.recharged) : '']; }));
+  table('#t-fills', ['التاريخ', 'الساعة', 'الاسم', 'المبلغ (د.ك)', 'الرصيد قبلها'], r.fills.slice(0, 30).map(function (x) { return [x.date, esc(x.time), esc(x.name), f3(x.kd), f3(x.bal)]; }));
+  table('#t-alerts', ['التاريخ', 'الاسم', 'التنبيه', 'التفاصيل'], r.alerts.map(function (x) { return [x.date, esc(x.name), x.kind, esc(x.detail || '—')]; }));
+  $('#alert-note').textContent = 'التنبيه يظهر عند: أكثر من ' + LIM.fillsPerDay + ' تعبئة لنفس الكارت في يوم، تعبئة أكبر من ' + LIM.bigFillKd + ' د.ك، تعبئة في يوم عدّاده صفر، انقطاع إشارة الـ GPS، أو بنزين كيلو أعلى من ' + LIM.effFactor + ' مرة وسيط الفريق بعد ' + LIM.effMinDays + ' أيام قراءة. هذا القسم يختفي في نسخة الإدارة.';
+  table('#t-bus', ['الباص', 'كم', 'بنزين (د.ك)', 'تعبئات', 'فلس/كم', 'آخر إشارة GPS'], r.bus.map(function (x) { return [esc(x.name), f0(x.km), f3(x.fuel), f0(x.fills), f0(x.fpk), esc(x.last || '—')]; }));
+  charts();
+}
+function charts() {
+  if (!R) return;
+  var r = R, m = METRIC[S.metric] ? S.metric : 'orders', M = METRIC[m];
+  dayBars($('#c-orders'), r.trend, ['orders'], ['var(--c1)'], f0, 'بوكس');
+  dayBars($('#c-km'), r.trend, ['km'], ['var(--c1)'], f0, 'كم');
+  dayBars($('#c-fuel'), r.trend, ['fuel'], ['var(--c1)'], f1, 'د.ك');
+  $('#lg-co').innerHTML = CKEYS.map(function (k, i) { return '<span><i style="background:' + CCOL[i] + '"></i>' + COMP[k] + '</span>'; }).join('');
+  dayBars($('#c-co'), r.trend, r.co ? [r.co] : CKEYS, r.co ? [CCOL[CKEYS.indexOf(r.co)]] : CCOL, f0, 'بوكس');
+  hbar($('#c-rank'), r.sel.filter(function (x) { return x[m] != null && x[m] > 0; }).sort(function (a, b) { return b[m] - a[m]; }), 'name', m, M[0], function (x) { return x.name + ' · ' + M[0](x[m]) + ' ' + M[1] + ' · ' + f0(x.orders) + ' بوكس · ' + f0(x.km) + ' كم · ' + f3(x.fuel) + ' د.ك'; }, function (x) { setDriver(x.name); });
+  hbar($('#c-areas'), r.areas.slice(0, 15), 'area', 'n', f0, function (x) { return x.area + ' · Macro ' + f0(x.macro) + ' · Pure ' + f0(x.pure) + ' · Balance ' + f0(x.balance) + ' · Diet ' + f0(x.diet); });
+}
+function editor() {
+  var names = Object.keys(B.costs).sort();
+  $('#t-edit').innerHTML = '<thead><tr><th>السواق</th><th>الراتب</th><th>إيجار السيارة</th><th></th></tr></thead><tbody>' + names.map(function (nm) {
+    return '<tr><td>' + esc(nm) + '</td><td><input class="in" type="number" min="0" step="any" value="' + esc(B.costs[nm].salary) + '"></td><td><input class="in" type="number" min="0" step="any" value="' + esc(B.costs[nm].rent) + '"></td><td><button class="btn" data-save="' + esc(nm) + '">حفظ</button></td></tr>';
+  }).join('') + '<tr><td><input class="in" style="width:130px" placeholder="سواق جديد" id="new-name"></td><td><input class="in" type="number" min="0" step="any"></td><td><input class="in" type="number" min="0" step="any"></td><td><button class="btn" data-save="">إضافة</button></td></tr></tbody>';
+  $('#tg-fpo').value = B.targets.fpo == null ? '' : B.targets.fpo;
+  $('#tg-cpb').value = B.targets.cpb == null ? '' : B.targets.cpb;
+}
+var say = function (ok, text) { var m = $('#save-msg'); m.textContent = text; m.className = 'msg ' + (ok ? 'good' : 'bad'); };
+var run = function () { return window.google && google.script && google.script.run; };
+var API_URL = 'https://script.google.com/macros/s/AKfycbwwMpbYK9Kr2YHOVL9FZiWipjfq6L7dPsHZ57ziZXDFz2pnT-J0oVnUnMzLi36gQU5c/exec', PASS = '', ROLE = 'owner';
+try { PASS = localStorage.getItem('fcc-pass') || ''; } catch (e) {}
+var ERR = {auth: 'كلمة السر غير صحيحة.', locked: 'محاولات خاطئة كثيرة. حاول مرة أخرى بعد 10 دقائق.', setup: 'كلمة السر لم تُضبط بعد في إعدادات السكريبت.', owner: 'هذه العملية لصاحب الحساب فقط.'};
+function call(action, args) {
+  var body = JSON.stringify({pass: PASS, action: action, args: args || []});
+  if (run()) return new Promise(function (res, rej) { google.script.run.withSuccessHandler(function (j) { res(JSON.parse(j)); }).withFailureHandler(rej).api(body); });
+  return fetch(API_URL, {method: 'POST', body: body, redirect: 'follow'}).then(function (r) { return r.json(); });
+}
+function showLogin(msg) { $('#load').hidden = true; $('#login').hidden = false; $('#login-msg').textContent = msg || ''; }
+function forget() { PASS = ''; try { localStorage.removeItem('fcc-pass'); } catch (e) {} }
+function load(first) {
+  if (!PASS) return showLogin('');
+  call('data').then(function (res) {
+    if (!res.ok) { if (res.error === 'auth') forget(); if (ERR[res.error]) return showLogin(ERR[res.error]); throw new Error(res.error); }
+    ROLE = res.role; RAW = res.data; B = build(RAW);
+    document.body.classList.toggle('mgr', ROLE !== 'owner');
+    render(); if (ROLE === 'owner' && (first || !$('#editor').contains(document.activeElement))) editor();
+    $('#load').hidden = true; $('#login').hidden = true;
+  }).catch(function (e) { if (first || !B) { $('#login').hidden = true; $('#load').hidden = false; $('#load').textContent = 'تعذر تحميل البيانات: ' + (e && e.message ? e.message : e); } });
+}
+$('#login-form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var v = $('#login-pass').value; if (!v) return;
+  PASS = v; try { localStorage.setItem('fcc-pass', v); } catch (e) {}
+  $('#login-pass').value = ''; $('#login').hidden = true; $('#load').hidden = false; $('#load').textContent = 'جاري تحميل البيانات…'; load(true);
+});
+window.__fcc = {done: function (json) { RAW = JSON.parse(json); B = build(RAW); render(); editor(); $('#load').hidden = true; }, state: S, result: function () { return R; }};
+
+/* ---------- events ---------- */
+['period', 'driver', 'company', 'view', 'price', 'metric', 'from', 'to'].forEach(function (k) {
+  $('#f-' + k).addEventListener('change', function (ev) {
+    var v = ev.target.value;
+    if ((k === 'from' || k === 'to') && !isDay(v)) return;
+    if (k === 'period' && v === 'custom' && B) { var g = range(); S.from = g.kind === 'all' ? add(g.to, -29) : g.from; S.to = g.to; }
+    S[k] = k === 'price' ? Number(v) : v;
+    if (k === 'from' && S.to < S.from) S.to = S.from;
+    if (k === 'to' && S.from > S.to) S.from = S.to;
+    keep(); render();
+  });
+});
+$('#b-out').addEventListener('click', function () { forget(); B = null; showLogin(''); });
+$('#b-reset').addEventListener('click', function () { Object.assign(S, DEF); keep(); render(); });
+$('#b-refresh').addEventListener('click', function () { load(false); });
+$('#b-print').addEventListener('click', function () { window.print(); });
+/* monthly report: one whole month, management view, ready to print */
+var before = null, monFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {month: 'long', year: 'numeric', timeZone: 'UTC'});
+function defMonth() { var t = B.today; return +t.slice(8) <= 7 ? add(t.slice(0, 8) + '01', -1).slice(0, 7) : t.slice(0, 7); }
+$('#b-report').addEventListener('click', function () {
+  if (!B) return;
+  var m = $('#rep-month').value; if (!/^\d{4}-\d{2}$/.test(m)) { m = defMonth(); $('#rep-month').value = m; }
+  if (!before) before = Object.assign({}, S);
+  S.period = 'custom'; S.from = m + '-01'; S.to = m + '-' + String(dim(m + '-01')).padStart(2, '0'); S.driver = ''; S.company = ''; S.view = 'clean';
+  document.body.classList.add('report');
+  $('#rep-title').textContent = 'التقرير الشهري لأسطول التوصيل — ' + monFmt.format(new Date(m + '-01T00:00:00Z'));
+  $('#rep-sub').textContent = 'تاريخ الإصدار: ' + lbl(B.today) + (S.to > B.today ? ' · الشهر لم ينتهِ، الأرقام حتى ' + lbl(B.today) : '');
+  render(); window.scrollTo(0, 0);
+});
+$('#b-rep-print').addEventListener('click', function () { window.print(); });
+$('#b-rep-exit').addEventListener('click', function () { document.body.classList.remove('report'); if (before) { Object.assign(S, before); before = null; } keep(); render(); });
+$('#b-theme').addEventListener('click', function () { var d = document.documentElement, on = d.getAttribute('data-theme') === 'dark'; if (on) d.removeAttribute('data-theme'); else d.setAttribute('data-theme', 'dark'); try { localStorage.setItem('fcc-theme', on ? 'light' : 'dark'); } catch (e) {} });
+$('#b-csv').addEventListener('click', function () {
+  if (!R) return;
+  var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+  var rows = [['Driver', 'Working days', 'Boxes', 'Km', 'Km per box', 'Fuel KD', 'Fills', 'Fuel fils per box', 'Fuel fils per km', 'L per 100km', 'Score']].concat(R.sel.map(function (x) { return [x.name, x.daysA, x.orders, x.km, x.kpo, x.fuel, x.fills, x.fpo, x.fpk, x.l100, x.score]; }));
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(function (r) { return r.map(q).join(','); }).join('\r\n')], {type: 'text/csv;charset=utf-8'}));
+  a.download = 'fleet_' + R.rg.from + '_' + R.rg.to + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+});
+$('#t-drivers').addEventListener('click', function (ev) { var tr = ev.target.closest('tr.pick'); if (tr) setDriver(tr.getAttribute('data-name')); });
+$('#t-edit').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button[data-save]'); if (!b) return;
+  var tr = b.closest('tr'), ins = tr.querySelectorAll('input'), nm = b.getAttribute('data-save') || ($('#new-name').value || '').trim();
+  var s = ins[ins.length - 2].value, rn = ins[ins.length - 1].value;
+  if (!nm) return say(false, 'اكتب اسم السواق أولاً.');
+  call('saveCost', [nm, s, rn]).then(function (res) { if (!res.ok) return say(false, 'لم يتم الحفظ: ' + (ERR[res.error] || res.error)); B.costs = res.costs; RAW.costs = res.costs; render(); editor(); say(true, 'تم حفظ ' + nm + '.'); }).catch(function (e) { say(false, 'لم يتم الحفظ: ' + e.message); });
+});
+$('#b-tg').addEventListener('click', function () {
+  call('saveTargets', [$('#tg-fpo').value, $('#tg-cpb').value]).then(function (res) { if (!res.ok) return say(false, 'لم يتم الحفظ: ' + (ERR[res.error] || res.error)); B.targets = res.targets; RAW.targets = res.targets; render(); say(true, 'تم حفظ الأهداف.'); }).catch(function (e) { say(false, 'لم يتم الحفظ: ' + e.message); });
+});
+$('#nav').innerHTML = [['s-live', 'الآن على الطريق'], ['s-trend', 'الأيام'], ['s-drivers', 'السواقين'], ['s-co', 'الشركات والمناطق'], ['s-cost', 'تكلفة البوكس'], ['s-fuel', 'البنزين'], ['s-alerts', 'التنبيهات'], ['s-bus', 'الباص']].map(function (x) { return '<button class="btn' + (x[0] === 's-alerts' ? ' alert-only' : '') + '" data-go="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+$('#nav').addEventListener('click', function (ev) { var b = ev.target.closest('[data-go]'); if (b) document.getElementById(b.getAttribute('data-go')).scrollIntoView({behavior: 'smooth', block: 'start'}); });
+var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(charts, 200); });
+setInterval(function () { load(false); }, 5 * 60 * 1000);
+load(true);
+})();
+</script>
+</body>
+</html>
