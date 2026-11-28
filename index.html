@@ -409,7 +409,7 @@ function compute() {
   var cfuel = 0, cord = 0;
   days.forEach(function (d) { if (d.type !== 'Driver' || !nd || d.date < cf || d.date > ct || (who && d.name !== who)) return; cfuel += d.fuel; if (d.orders != null) cord += d.orders; });
   var okc = !co && nd > 0 && cord > 0 && !(agg && who);
-  var chg = agg ? (RAW.changes || []) : Object.keys(B.costs).map(function (nm) { return {name: nm, start: B.costs[nm].start || '', stop: B.costs[nm].stop || ''}; });
+  var chg = agg ? (RAW.changes || []) : Object.keys(B.costs).map(function (nm) { return {name: nm, start: B.costs[nm].start || '', stop: B.costs[nm].stop || '', replaces: B.costs[nm].replaces || ''}; });
   r.changes = [];
   chg.forEach(function (c) {
     if (who && c.name !== who && B.nm(c.name) !== who) return;
