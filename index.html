@@ -172,9 +172,10 @@ body.mgr #editor,body.mgr .own{display:none !important}
   <section class="panel" id="s-cost"><h2>تكلفة البوكس</h2>
     <div class="cards" id="costs" style="margin-top:0"></div>
     <p class="note" id="cost-note"></p>
+    <p class="note" id="cost-changes"></p>
     <div class="noprint" id="editor" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px">
       <h3>الرواتب والإيجارات الشهرية لكل سواق (د.ك) — عدّل الرقم واضغط حفظ</h3>
-      <p class="note">لإيقاف سيارة وسائق: حط تاريخ الإيقاف في عمود "متوقفة من" واضغط حفظ. من هذا التاريخ ما بيتحسبش راتبه ولا إيجار عربيته في تكلفة البوكس، وبياناته القديمة تفضل زي ما هي. لإرجاعه، امسح التاريخ واضغط حفظ.</p>
+      <p class="note">لإيقاف سيارة وسائق: حط تاريخ الإيقاف في عمود "متوقفة من" واضغط حفظ. من هذا التاريخ ما بيتحسبش راتبه ولا إيجار عربيته في تكلفة البوكس، وبياناته القديمة تفضل زي ما هي. لإرجاعه، امسح التاريخ واضغط حفظ. لسواق جديد بدّل سواق قديم: ضيفه بتاريخ "بدأ من" ووقّف القديم بنفس التاريخ.</p>
       <div class="scroll"><table id="t-edit"></table></div>
       <h3 style="margin-top:14px">الأهداف (فلس) — اتركها فارغة إن لم يكن هناك هدف</h3>
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
@@ -255,7 +256,7 @@ var bad = function (name) { return !name || /^not read/i.test(name); };
 function build(raw) {
   var b = {today: raw.today, loaded: raw.loaded, costs: raw.costs || {}, targets: raw.targets || {}};
   b.map = tbl(raw.map).filter(function (m) { return !bad(m['Name']); });
-  b.types = {}; b.map.forEach(function (m) { b.types[m['Name'].toLowerCase()] = m['Type'] || 'Driver'; });
+  b.types = {}; b.canon = {}; b.map.forEach(function (m) { b.types[m['Name'].toLowerCase()] = m['Type'] || 'Driver'; b.canon[m['Name'].toLowerCase()] = m['Name']; });
   b.drivers = b.map.filter(function (m) { return m['Type'] === 'Driver' && String(m['Active (Y/N)'] || 'Y').toUpperCase() !== 'N'; }).map(function (m) { return m['Name']; });
   b.fuelAll = tbl(raw.fuel).filter(function (r) { return !bad(r['Name']) && !/^Card\s*\d+/i.test(r['Name']) && isDay(r['Date']); }).map(function (r) {
     return {date: r['Date'], time: r['Time'], name: r['Name'], kd: num(r['KD']), bal: num(r['Balance']), buy: /purchase/i.test(r['Type']), trx: r['TRX ID']};
@@ -266,6 +267,8 @@ function build(raw) {
   b.days = []; b.areas = [];
   (raw.days || []).forEach(function (t) { parseOrders(t, false, b.days); });
   (raw.areas || []).forEach(function (t) { parseOrders(t, true, b.areas); });
+  /* same driver written with different letter case in the sheets = one driver */
+  b.days.concat(b.areas).forEach(function (o) { o.driver = b.canon[o.driver.toLowerCase()] || o.driver; });
   b.cache = {};
   return b;
 }
@@ -287,6 +290,7 @@ function parseOrders(t, isArea, out) {
 function dayRows(co) {
   if (B.cache[co || '-']) return B.cache[co || '-'];
   var acc = {}, get = function (date, name) {
+    name = B.canon[String(name).toLowerCase()] || name;
     var k = date + '|' + name;
     if (!acc[k]) acc[k] = {key: k, date: date, name: name, type: B.types[name.toLowerCase()] || 'Other', km: null, orders: null, fuel: 0, fills: 0, last: '', loc: '', note: '', live: false, sheet: false};
     return acc[k];
@@ -385,18 +389,29 @@ function compute() {
   var agg = !!(RAW && RAW.costsTotalOnly);
   var costNames = Object.keys(B.costs).filter(function (nm) { return agg || !who || nm === who; });
   var salary = 0, rent = 0; /* "still active today" monthly totals, for the info cards */
-  costNames.forEach(function (nm) { var c = B.costs[nm]; if (agg || !c.stop || c.stop > today) { salary += n0(c.salary); rent += n0(c.rent); } });
+  var onDay = function (c, d) { return !(c.start && d < c.start) && !(c.stop && d >= c.stop); };
+  var cdays = (agg && RAW.costDays) || {};
+  costNames.forEach(function (nm) { var c = B.costs[nm]; if (agg || onDay(c, today)) { salary += n0(c.salary); rent += n0(c.rent); } });
   var first = null;
   days.forEach(function (d) { if (d.type === 'Driver' && d.orders != null && (!first || d.date < first)) first = d.date; });
   var cf = first && first > rg.from ? first : rg.from, ct = rg.to > today ? today : rg.to, sal = 0, ren = 0, nd = 0;
   if (first && cf <= ct) for (var dd = cf; dd <= ct; dd = add(dd, 1)) {
     var daySal = 0, dayRen = 0;
-    costNames.forEach(function (nm) { var c = B.costs[nm]; if (!agg && c.stop && dd >= c.stop) return; daySal += n0(c.salary); dayRen += n0(c.rent); });
+    if (cdays[dd]) { daySal = n0(cdays[dd].salary); dayRen = n0(cdays[dd].rent); }
+    else costNames.forEach(function (nm) { var c = B.costs[nm]; if (!agg && !onDay(c, dd)) return; daySal += n0(c.salary); dayRen += n0(c.rent); });
     sal += daySal / dim(dd); ren += dayRen / dim(dd); nd += 1;
   }
   var cfuel = 0, cord = 0;
   days.forEach(function (d) { if (d.type !== 'Driver' || !nd || d.date < cf || d.date > ct || (who && d.name !== who)) return; cfuel += d.fuel; if (d.orders != null) cord += d.orders; });
   var okc = !co && nd > 0 && cord > 0 && !(agg && who);
+  var chg = agg ? (RAW.changes || []) : Object.keys(B.costs).map(function (nm) { return {name: nm, start: B.costs[nm].start || '', stop: B.costs[nm].stop || ''}; });
+  r.changes = [];
+  chg.forEach(function (c) {
+    if (who && c.name !== who) return;
+    if (c.start && c.start >= rg.from && c.start <= rg.to) r.changes.push({date: c.start, text: c.name + ' بدأ من ' + lbl(c.start)});
+    if (c.stop && c.stop >= rg.from && c.stop <= rg.to) r.changes.push({date: c.stop, text: c.name + ' توقف من ' + lbl(c.stop)});
+  });
+  r.changes.sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
   r.cost = {days: nd, salaryM: salary, rentM: rent, salary: okc ? sal : null, rent: okc ? ren : null, fuel: okc ? cfuel : null, total: okc ? sal + ren + cfuel : null, orders: okc ? cord : null, cpb: okc ? Math.round((sal + ren + cfuel) * 10000 / cord) / 10 : null, tCpb: n0(B.targets.cpb) || null, tFpo: n0(B.targets.fpo) || null};
   /* alerts */
   var al = [];
@@ -546,6 +561,7 @@ function render() {
   /* cost */
   $('#costs').innerHTML = card('حصة الفترة من الرواتب (د.ك)', f3(cc.salary), 'الشهري: ' + f0(cc.salaryM) + ' د.ك') + card('حصة الفترة من الإيجارات (د.ك)', f3(cc.rent), 'الشهري: ' + f0(cc.rentM) + ' د.ك') + card('بنزين نفس الأيام (د.ك)', f3(cc.fuel)) + card('إجمالي التكلفة (د.ك)', f3(cc.total), 'على ' + f0(cc.orders) + ' بوكس') + card('تكلفة البوكس (فلس)', f1(cc.cpb), 'الهدف: ' + f0(cc.tCpb) + ' فلس', cpbCls);
   $('#cost-note').textContent = 'التكلفة = رواتب السواقين + إيجار السيارات + البنزين ÷ عدد البوكسات. الحساب على ' + cc.days + ' يوم: من أول يوم مسجل فيه بوكسات داخل الفترة حتى اليوم، والراتب والإيجار الشهري يتوزعان على أيام الشهر. السواق/العربية الموقوفة لا يُحتسب راتبها ولا إيجارها من تاريخ الإيقاف.';
+  $('#cost-changes').textContent = r.changes.length ? 'تغييرات السواقين والسيارات في الفترة: ' + r.changes.map(function (x) { return x.text; }).join(' · ') + '. الراتب والإيجار محسوبان لكل واحد على أيام شغله فقط.' : '';
   /* fuel */
   table('#t-bal', ['الكارت', 'الرصيد (د.ك)', 'آخر تعبئة', 'ملاحظة'], r.bal.map(function (x) { return [esc(x.name), '<span class="' + (x.bal != null && x.bal < 5 && !clean ? 'bad' : '') + '">' + f3(x.bal) + '</span>', esc(x.lastBuy || '—'), x.recharged ? 'تم شحنه ' + esc(x.recharged) : '']; }));
   table('#t-fills', ['التاريخ', 'الساعة', 'الاسم', 'المبلغ (د.ك)', 'الرصيد قبلها'], r.fills.slice(0, 30).map(function (x) { return [x.date, esc(x.time), esc(x.name), f3(x.kd), f3(x.bal)]; }));
@@ -567,10 +583,10 @@ function charts() {
 }
 function editor() {
   var names = Object.keys(B.costs).sort();
-  $('#t-edit').innerHTML = '<thead><tr><th>السواق</th><th>الراتب</th><th>إيجار السيارة</th><th>متوقفة من (اختياري)</th><th></th></tr></thead><tbody>' + names.map(function (nm) {
+  $('#t-edit').innerHTML = '<thead><tr><th>السواق</th><th>الراتب</th><th>إيجار السيارة</th><th>بدأ من (اختياري)</th><th>متوقفة من (اختياري)</th><th></th></tr></thead><tbody>' + names.map(function (nm) {
     var c = B.costs[nm], stopped = c.stop && c.stop <= B.today;
-    return '<tr' + (stopped ? ' style="opacity:.55"' : '') + '><td>' + esc(nm) + (stopped ? ' <span class="sub">(متوقفة)</span>' : '') + '</td><td><input class="in" type="number" min="0" step="any" value="' + esc(c.salary) + '"></td><td><input class="in" type="number" min="0" step="any" value="' + esc(c.rent) + '"></td><td><input class="in" type="date" value="' + esc(c.stop || '') + '"></td><td><button class="btn" data-save="' + esc(nm) + '">حفظ</button></td></tr>';
-  }).join('') + '<tr><td><input class="in" style="width:130px" placeholder="سواق جديد" id="new-name"></td><td><input class="in" type="number" min="0" step="any"></td><td><input class="in" type="number" min="0" step="any"></td><td><input class="in" type="date"></td><td><button class="btn" data-save="">إضافة</button></td></tr></tbody>';
+    return '<tr' + (stopped ? ' style="opacity:.55"' : '') + '><td>' + esc(nm) + (stopped ? ' <span class="sub">(متوقفة)</span>' : '') + '</td><td><input class="in" type="number" min="0" step="any" value="' + esc(c.salary) + '"></td><td><input class="in" type="number" min="0" step="any" value="' + esc(c.rent) + '"></td><td><input class="in" type="date" value="' + esc(c.start || '') + '"></td><td><input class="in" type="date" value="' + esc(c.stop || '') + '"></td><td><button class="btn" data-save="' + esc(nm) + '">حفظ</button></td></tr>';
+  }).join('') + '<tr><td><input class="in" style="width:130px" placeholder="سواق جديد" id="new-name"></td><td><input class="in" type="number" min="0" step="any"></td><td><input class="in" type="number" min="0" step="any"></td><td><input class="in" type="date"></td><td><input class="in" type="date"></td><td><button class="btn" data-save="">إضافة</button></td></tr></tbody>';
   $('#tg-fpo').value = B.targets.fpo == null ? '' : B.targets.fpo;
   $('#tg-cpb').value = B.targets.cpb == null ? '' : B.targets.cpb;
 }
@@ -648,9 +664,10 @@ $('#t-drivers').addEventListener('click', function (ev) { var tr = ev.target.clo
 $('#t-edit').addEventListener('click', function (ev) {
   var b = ev.target.closest('button[data-save]'); if (!b) return;
   var tr = b.closest('tr'), ins = tr.querySelectorAll('input'), nm = b.getAttribute('data-save') || ($('#new-name').value || '').trim();
-  var s = ins[ins.length - 3].value, rn = ins[ins.length - 2].value, stop = ins[ins.length - 1].value;
+  var s = ins[ins.length - 4].value, rn = ins[ins.length - 3].value, start = ins[ins.length - 2].value, stop = ins[ins.length - 1].value;
+  if (start && stop && stop <= start) return say(false, 'تاريخ الإيقاف لازم يكون بعد تاريخ البداية.');
   if (!nm) return say(false, 'اكتب اسم السواق أولاً.');
-  call('saveCost', [nm, s, rn, stop]).then(function (res) { if (!res.ok) return say(false, 'لم يتم الحفظ: ' + (ERR[res.error] || res.error)); B.costs = res.costs; RAW.costs = res.costs; render(); editor(); say(true, 'تم حفظ ' + nm + (stop ? ' (متوقفة من ' + stop + ')' : '') + '.'); }).catch(function (e) { say(false, 'لم يتم الحفظ: ' + e.message); });
+  call('saveCost', [nm, s, rn, stop, start]).then(function (res) { if (!res.ok) return say(false, 'لم يتم الحفظ: ' + (ERR[res.error] || res.error)); B.costs = res.costs; RAW.costs = res.costs; render(); editor(); say(true, 'تم حفظ ' + nm + (stop ? ' (متوقفة من ' + stop + ')' : '') + '.'); }).catch(function (e) { say(false, 'لم يتم الحفظ: ' + e.message); });
 });
 $('#b-tg').addEventListener('click', function () {
   call('saveTargets', [$('#tg-fpo').value, $('#tg-cpb').value]).then(function (res) { if (!res.ok) return say(false, 'لم يتم الحفظ: ' + (ERR[res.error] || res.error)); B.targets = res.targets; RAW.targets = res.targets; render(); say(true, 'تم حفظ الأهداف.'); }).catch(function (e) { say(false, 'لم يتم الحفظ: ' + e.message); });
