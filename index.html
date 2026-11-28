@@ -299,7 +299,7 @@ function dayRows(co) {
   B.live.forEach(function (r) { if (!isDay(r['Date'])) return; var a = get(r['Date'], r['Name']); a.km = num(r['Km today']); a.orders = num(r['Orders']); a.last = r['Last signal']; a.loc = r['Location']; a.live = true; });
   B.fuel.forEach(function (r) { var a = get(r.date, r.name); a.fuel += r.kd || 0; a.fills += 1; });
   var sheetDays = {};
-  B.days.forEach(function (r) { if (r.date > B.today) return; sheetDays[r.date] = 1; var a = get(r.date, r.driver); a.orders = co ? r[co] : r.total; a.sheet = true; });
+  B.days.forEach(function (r) { if (r.date > B.today) return; sheetDays[r.date] = 1; var a = get(r.date, r.driver); a.orders = (a.sheet ? a.orders || 0 : 0) + (co ? r[co] : r.total); a.sheet = true; });
   var rows = Object.keys(acc).map(function (k) {
     var a = acc[k];
     if (!a.sheet && (co || sheetDays[a.date])) a.orders = null;
