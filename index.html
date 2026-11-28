@@ -175,7 +175,7 @@ body.mgr #editor,body.mgr .own{display:none !important}
     <p class="note" id="cost-changes"></p>
     <div class="noprint" id="editor" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px">
       <h3>الرواتب والإيجارات الشهرية لكل سواق (د.ك) — عدّل الرقم واضغط حفظ</h3>
-      <p class="note">لإيقاف سيارة وسائق: حط تاريخ الإيقاف في عمود "متوقفة من" واضغط حفظ. من هذا التاريخ ما بيتحسبش راتبه ولا إيجار عربيته في تكلفة البوكس، وبياناته القديمة تفضل زي ما هي. لإرجاعه، امسح التاريخ واضغط حفظ. لسواق جديد بدّل سواق قديم: ضيفه بتاريخ "بدأ من" واكتب اسم القديم في "بديل عن" (عشان بنزين الكارت قبل التاريخ ده يفضل على القديم) ووقّف القديم بنفس التاريخ.</p>
+      <p class="note">لإيقاف سيارة وسائق: حط تاريخ الإيقاف في عمود "متوقفة من" واضغط حفظ. من هذا التاريخ ما بيتحسبش راتبه ولا إيجار عربيته في تكلفة البوكس، وبياناته القديمة تفضل زي ما هي. لإرجاعه، امسح التاريخ واضغط حفظ. لسواق جديد بدّل سواق قديم: ضيفه بتاريخ "بدأ من" واكتب اسم القديم في "بديل عن" ووقّف القديم بنفس التاريخ. كده بوكسات وكيلومترات وبنزين القديم تكمل تحت اسم الجديد كخط شغل واحد، والفرق في الراتب بس.</p>
       <div class="scroll"><table id="t-edit"></table></div>
       <h3 style="margin-top:14px">الأهداف (فلس) — اتركها فارغة إن لم يكن هناك هدف</h3>
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
@@ -257,24 +257,22 @@ function build(raw) {
   var b = {today: raw.today, loaded: raw.loaded, costs: raw.costs || {}, targets: raw.targets || {}};
   b.map = tbl(raw.map).filter(function (m) { return !bad(m['Name']); });
   b.types = {}; b.canon = {}; b.map.forEach(function (m) { b.types[m['Name'].toLowerCase()] = m['Type'] || 'Driver'; b.canon[m['Name'].toLowerCase()] = m['Name']; });
+  /* a driver who replaced another one continues the same line of work: the old name's boxes, km and fuel are shown under the new name; only the salary differs by date */
+  b.alias = {};
+  (raw.changes || []).forEach(function (c) { if (c.replaces) { b.alias[c.replaces.toLowerCase()] = c.name; b.types[c.replaces.toLowerCase()] = 'Driver'; } });
+  b.nm = function (n) { n = String(n == null ? '' : n); n = b.canon[n.toLowerCase()] || n; var a = b.alias[n.toLowerCase()]; return a ? (b.canon[a.toLowerCase()] || a) : n; };
   b.drivers = b.map.filter(function (m) { return m['Type'] === 'Driver' && String(m['Active (Y/N)'] || 'Y').toUpperCase() !== 'N'; }).map(function (m) { return m['Name']; });
   b.fuelAll = tbl(raw.fuel).filter(function (r) { return !bad(r['Name']) && !/^Card\s*\d+/i.test(r['Name']) && isDay(r['Date']); }).map(function (r) {
     return {date: r['Date'], time: r['Time'], name: r['Name'], kd: num(r['KD']), bal: num(r['Balance']), buy: /purchase/i.test(r['Type']), trx: r['TRX ID']};
   });
-  /* a new driver who took over a fuel card: fills before his start date belong to the driver he replaced */
-  var hand = {};
-  (raw.changes || []).forEach(function (c) { if (c.start && c.replaces) hand[c.name.toLowerCase()] = c; });
-  b.fuel = b.fuelAll.filter(function (r) { return r.buy; }).map(function (r) {
-    var h = hand[r.name.toLowerCase()];
-    return h && r.date < h.start ? Object.assign({}, r, {name: h.replaces}) : r;
-  });
+    b.fuel = b.fuelAll.filter(function (r) { return r.buy; }).map(function (r) { return Object.assign({}, r, {name: b.nm(r.name)}); });
   b.log = tbl(raw.log).filter(function (r) { return !bad(r['Name']) && isDay(r['Date']); });
   b.live = tbl(raw.live).filter(function (r) { return !bad(r['Name']); });
   b.days = []; b.areas = [];
   (raw.days || []).forEach(function (t) { parseOrders(t, false, b.days); });
   (raw.areas || []).forEach(function (t) { parseOrders(t, true, b.areas); });
   /* same driver written with different letter case in the sheets = one driver */
-  b.days.concat(b.areas).forEach(function (o) { o.driver = b.canon[o.driver.toLowerCase()] || o.driver; });
+  b.days.concat(b.areas).forEach(function (o) { o.driver = b.nm(o.driver); });
   b.cache = {};
   return b;
 }
@@ -296,12 +294,13 @@ function parseOrders(t, isArea, out) {
 function dayRows(co) {
   if (B.cache[co || '-']) return B.cache[co || '-'];
   var acc = {}, get = function (date, name) {
-    name = B.canon[String(name).toLowerCase()] || name;
+    var raw0 = String(name).toLowerCase(); name = B.nm(name);
     var k = date + '|' + name;
-    if (!acc[k]) acc[k] = {key: k, date: date, name: name, type: B.types[name.toLowerCase()] || 'Other', km: null, orders: null, fuel: 0, fills: 0, last: '', loc: '', note: '', live: false, sheet: false};
+    if (!acc[k]) acc[k] = {key: k, date: date, name: name, type: B.types[name.toLowerCase()] || 'Other', km: null, orders: null, fuel: 0, fills: 0, last: '', loc: '', note: '', live: false, sheet: false, full: GPS_FULL[raw0] || GPS_FULL.all};
     return acc[k];
   };
-  B.log.forEach(function (r) { var a = get(r['Date'], r['Name']); a.km = num(r['Km']); a.orders = num(r['Orders']); a.last = r['Last signal']; a.loc = r['Location']; a.note = r['Alerts'] || ''; });
+  var plus = function (x, y) { return x == null ? y : y == null ? x : x + y; };
+  B.log.forEach(function (r) { var a = get(r['Date'], r['Name']); a.km = plus(a.km, num(r['Km'])); a.orders = plus(a.orders, num(r['Orders'])); a.last = r['Last signal']; a.loc = r['Location']; a.note = r['Alerts'] || ''; });
   B.live.forEach(function (r) { if (!isDay(r['Date'])) return; var a = get(r['Date'], r['Name']); a.km = num(r['Km today']); a.orders = num(r['Orders']); a.last = r['Last signal']; a.loc = r['Location']; a.live = true; });
   B.fuel.forEach(function (r) { var a = get(r.date, r.name); a.fuel += r.kd || 0; a.fills += 1; });
   var sheetDays = {};
@@ -309,7 +308,7 @@ function dayRows(co) {
   var rows = Object.keys(acc).map(function (k) {
     var a = acc[k];
     if (!a.sheet && (co || sheetDays[a.date])) a.orders = null;
-    var full = a.date >= (GPS_FULL[a.name.toLowerCase()] || GPS_FULL.all);
+    var full = a.date >= a.full;
     if (!full) a.km = null;
     a.fuel = Math.round(a.fuel * 1000) / 1000;
     return a;
@@ -393,7 +392,7 @@ function compute() {
   r.areas = Object.keys(ar).map(function (k) { var a = ar[k]; a.n = co ? a[co] : a.total; return a; }).filter(function (a) { return a.n > 0; }).sort(function (x, y) { return y.n - x.n; });
   /* box cost */
   var agg = !!(RAW && RAW.costsTotalOnly);
-  var costNames = Object.keys(B.costs).filter(function (nm) { return agg || !who || nm === who; });
+  var costNames = Object.keys(B.costs).filter(function (nm) { return agg || !who || nm === who || B.nm(nm) === who; });
   var salary = 0, rent = 0; /* "still active today" monthly totals, for the info cards */
   var onDay = function (c, d) { return !(c.start && d < c.start) && !(c.stop && d >= c.stop); };
   var cdays = (agg && RAW.costDays) || {};
@@ -413,9 +412,9 @@ function compute() {
   var chg = agg ? (RAW.changes || []) : Object.keys(B.costs).map(function (nm) { return {name: nm, start: B.costs[nm].start || '', stop: B.costs[nm].stop || ''}; });
   r.changes = [];
   chg.forEach(function (c) {
-    if (who && c.name !== who) return;
-    if (c.start && c.start >= rg.from && c.start <= rg.to) r.changes.push({date: c.start, text: c.name + ' بدأ من ' + lbl(c.start)});
-    if (c.stop && c.stop >= rg.from && c.stop <= rg.to) r.changes.push({date: c.stop, text: c.name + ' توقف من ' + lbl(c.stop)});
+    if (who && c.name !== who && B.nm(c.name) !== who) return;
+    if (c.start && c.start >= rg.from && c.start <= rg.to) r.changes.push({date: c.start, text: c.replaces ? c.name + ' بدل ' + c.replaces + ' من ' + lbl(c.start) + ' (نفس الشغل والعربية والبنزين، الراتب فقط اتغير)' : c.name + ' بدأ من ' + lbl(c.start)});
+    if (c.stop && c.stop >= rg.from && c.stop <= rg.to && !B.alias[c.name.toLowerCase()]) r.changes.push({date: c.stop, text: c.name + ' توقف من ' + lbl(c.stop)});
   });
   r.changes.sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
   r.cost = {days: nd, salaryM: salary, rentM: rent, salary: okc ? sal : null, rent: okc ? ren : null, fuel: okc ? cfuel : null, total: okc ? sal + ren + cfuel : null, orders: okc ? cord : null, cpb: okc ? Math.round((sal + ren + cfuel) * 10000 / cord) / 10 : null, tCpb: n0(B.targets.cpb) || null, tFpo: n0(B.targets.fpo) || null};
