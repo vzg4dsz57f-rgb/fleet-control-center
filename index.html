@@ -120,7 +120,7 @@ body.mgr #editor,body.mgr .own{display:none !important}
     <label class="ctl" id="w-to" hidden>إلى <input type="date" id="f-to"></label>
     <label class="ctl">السواق <select id="f-driver"></select></label>
     <label class="ctl">الشركة
-      <select id="f-company"><option value="">كل الشركات</option><option value="macro">Macro</option><option value="pure">Pure Health</option><option value="balance">Balanced Bite</option><option value="diet">DietSteps</option></select>
+      <select id="f-company"><option value="">كل الشركات</option><option value="macro">Macro</option><option value="pure">Pure Health</option><option value="balance">Balanced Bite</option><option value="diet">DietSteps</option><option value="tasty">Tasty</option></select>
     </label>
     <label class="ctl own">طريقة العرض
       <select id="f-view"><option value="full">متابعتي (مع التنبيهات)</option><option value="clean">نسخة الإدارة (بدون تنبيهات)</option></select>
@@ -216,9 +216,9 @@ var fmt = function (d) { return function (v) { return v == null || !isFinite(v) 
 var f0 = fmt(0), f1 = fmt(1), f2 = fmt(2), f3 = fmt(3);
 var LIM = {fillsPerDay: 2, bigFillKd: 8, effFactor: 1.5, effMinDays: 3};
 var GPS_FULL = {all: '2026-11-19', eswa: '2026-11-20', nany: '2026-11-20'};
-var COMP = {macro: 'Macro', pure: 'Pure Health', balance: 'Balanced Bite', diet: 'DietSteps'};
-var CKEYS = ['macro', 'pure', 'balance', 'diet'];
-var CCOL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
+var COMP = {macro: 'Macro', pure: 'Pure Health', balance: 'Balanced Bite', diet: 'DietSteps', tasty: 'Tasty'};
+var CKEYS = ['macro', 'pure', 'balance', 'diet', 'tasty'];
+var CCOL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', '#8b5cf6'];
 var DEF = {period: 'month', from: '', to: '', driver: '', company: '', view: 'full', metric: 'orders', price: 85};
 var S = Object.assign({}, DEF), RAW = null, B = null, R = null;
 try { var sv = JSON.parse(localStorage.getItem('fcc') || '{}'); Object.keys(DEF).forEach(function (k) { if (sv[k] != null) S[k] = sv[k]; }); if (localStorage.getItem('fcc-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -287,7 +287,7 @@ function parseOrders(t, isArea, out) {
     var g = function (k) { var i = head.indexOf(k); return i < 0 ? 0 : n0(r[i]); };
     var area = isArea ? r[head.indexOf('area')] || '' : '';
     if (isArea && (!area || area.toLowerCase() === 'total')) return;
-    out.push({date: t.date, driver: r[0], area: area, macro: g('macro'), pure: g('pure'), balance: g('balance'), diet: g('diet'), morning: g('morning'), evening: g('evening'), night: g('night'), total: g('total')});
+    out.push({date: t.date, driver: r[0], area: area, macro: g('macro'), pure: g('pure'), balance: g('balance'), diet: g('diet'), tasty: g('tasty'), morning: g('morning'), evening: g('evening'), night: g('night'), total: g('total')});
   });
 }
 /* one row per name per day; orders for the chosen company */
@@ -349,7 +349,7 @@ function compute() {
       put(per[d.name], d);
       if (!who || d.name === who) {
         put(cur, d);
-        var t = trend[d.date] || (trend[d.date] = {date: d.date, orders: null, km: null, fuel: 0, macro: 0, pure: 0, balance: 0, diet: 0});
+        var t = trend[d.date] || (trend[d.date] = {date: d.date, orders: null, km: null, fuel: 0, macro: 0, pure: 0, balance: 0, diet: 0, tasty: 0});
         if (d.orders != null) t.orders = (t.orders || 0) + d.orders;
         if (d.km != null) t.km = (t.km || 0) + d.km;
         t.fuel += d.fuel;
@@ -371,7 +371,7 @@ function compute() {
   r.tot = c;
   r.d = {orders: pct(c.orders, p.orders), km: pct(c.km, p.km), fuel: pct(c.fuel, p.fuel), fpo: pct(c.fpo, p.fpo), kpo: pct(c.kpo, p.kpo), l100: pct(c.l100, p.l100)};
   /* companies, shifts, daily company split */
-  var cs = {macro: 0, pure: 0, balance: 0, diet: 0}, sh = {morning: 0, evening: 0, night: 0};
+  var cs = {macro: 0, pure: 0, balance: 0, diet: 0, tasty: 0}, sh = {morning: 0, evening: 0, night: 0};
   B.days.forEach(function (o) {
     if (!inR(o.date) || o.date > today || (who && o.driver !== who)) return;
     CKEYS.forEach(function (k) { cs[k] += o[k]; });
@@ -584,7 +584,7 @@ function charts() {
   $('#lg-co').innerHTML = CKEYS.map(function (k, i) { return '<span><i style="background:' + CCOL[i] + '"></i>' + COMP[k] + '</span>'; }).join('');
   dayBars($('#c-co'), r.trend, r.co ? [r.co] : CKEYS, r.co ? [CCOL[CKEYS.indexOf(r.co)]] : CCOL, f0, 'بوكس');
   hbar($('#c-rank'), r.sel.filter(function (x) { return x[m] != null && x[m] > 0; }).sort(function (a, b) { return b[m] - a[m]; }), 'name', m, M[0], function (x) { return x.name + ' · ' + M[0](x[m]) + ' ' + M[1] + ' · ' + f0(x.orders) + ' بوكس · ' + f0(x.km) + ' كم · ' + f3(x.fuel) + ' د.ك'; }, function (x) { setDriver(x.name); });
-  hbar($('#c-areas'), r.areas.slice(0, 15), 'area', 'n', f0, function (x) { return x.area + ' · Macro ' + f0(x.macro) + ' · Pure ' + f0(x.pure) + ' · Balance ' + f0(x.balance) + ' · Diet ' + f0(x.diet); });
+  hbar($('#c-areas'), r.areas.slice(0, 15), 'area', 'n', f0, function (x) { return x.area + ' · Macro ' + f0(x.macro) + ' · Pure ' + f0(x.pure) + ' · Balance ' + f0(x.balance) + ' · Diet ' + f0(x.diet) + ' · Tasty ' + f0(x.tasty); });
 }
 function editor() {
   var names = Object.keys(B.costs).sort();
