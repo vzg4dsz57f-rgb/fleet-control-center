@@ -195,7 +195,14 @@ body.mgr #editor,body.mgr .own{display:none !important}
     <p class="note">الرصيد = رصيد الكارت قبل آخر تعبئة ناقص قيمتها. بعد شحن الكارت لا يُعرف الرصيد الجديد إلا مع أول تعبئة بعده.</p>
   </section>
 
-  <section class="panel alert-only" id="s-alerts"><h2>تنبيهات تحتاج مراجعة</h2><div class="scroll"><table id="t-alerts"></table></div><p class="note" id="alert-note"></p></section>
+  <section class="panel own noprint" id="s-cards"><h2>كروت البنزين</h2>
+<p class="note" id="card-warn" hidden style="background:#fdf3d7;color:#6b4a00;border-radius:8px;padding:8px 10px;margin:0 0 10px"></p>
+<div class="scroll"><table id="t-cards"></table></div>
+<div class="msg" id="card-msg"></div>
+<p class="note">اختر السواق والتاريخ واضغط حفظ. «موقوف» = الكارت لا يُحسب على أي سواق ولا يظهر في تقرير البنزين من التاريخ المختار، وما قبله لا يتغير. التعديل يظهر في الأرقام وفي إيميل تقرير الـ GPS بعد مزامنة البنزين التالية (كل ساعة).</p>
+</section>
+
+<section class="panel alert-only" id="s-alerts"><h2>تنبيهات تحتاج مراجعة</h2><div class="scroll"><table id="t-alerts"></table></div><p class="note" id="alert-note"></p></section>
 
   <section class="panel" id="s-bus"><h2>باص الموظفين</h2><div class="scroll"><table id="t-bus"></table></div></section>
 
@@ -594,6 +601,7 @@ function editor() {
   }).join('') + '<tr><td><input class="in" style="width:130px" placeholder="سواق جديد" id="new-name"></td><td><input class="in" type="number" min="0" step="any"></td><td><input class="in" type="number" min="0" step="any"></td><td><input class="in" type="date"></td><td><input class="in" style="width:110px" placeholder="اسم القديم"></td><td><input class="in" type="date"></td><td><button class="btn" data-save="">إضافة</button></td></tr></tbody>';
   $('#tg-fpo').value = B.targets.fpo == null ? '' : B.targets.fpo;
   $('#tg-cpb').value = B.targets.cpb == null ? '' : B.targets.cpb;
+  cardsUI();
 }
 var say = function (ok, text) { var m = $('#save-msg'); m.textContent = text; m.className = 'msg ' + (ok ? 'good' : 'bad'); };
 var run = function () { return window.google && google.script && google.script.run; };
@@ -624,6 +632,86 @@ $('#login-form').addEventListener('submit', function (ev) {
   $('#login-pass').value = ''; $('#login').hidden = true; $('#load').hidden = false; $('#load').textContent = 'جاري تحميل البيانات…'; load(true);
 });
 window.__fcc = {done: function (json) { RAW = JSON.parse(json); B = build(RAW); render(); editor(); $('#load').hidden = true; }, state: S, result: function () { return R; }};
+
+/* ---------- fuel cards (owner only) ---------- */
+var ltr = function (s) { return '<bdi dir="ltr">' + esc(s) + '</bdi>'; };
+var digits = function (s) { return String(s == null ? '' : s).replace(/\D/g, ''); };
+function cardState() {
+  var cards = {}, order = [];
+  var get = function (k) { if (!cards[k]) { cards[k] = {serial: k, mapName: '', hist: [], seen: '', fuelName: ''}; order.push(k); } return cards[k]; };
+  (B.map || []).forEach(function (m) { var k = digits(m['Fuel card']); if (k) get(k).mapName = m['Name']; });
+  tbl(RAW.fuel || []).forEach(function (r) { var k = digits(r['Card serial']); if (!k) return; var c = get(k), d = String(r['Date'] || ''); if (d >= c.seen) { c.seen = d; c.fuelName = String(r['Name'] || ''); } });
+  (RAW.cards || []).forEach(function (r, i) { var k = digits(r[0]); if (!k) return; get(k).hist.push({driver: String(r[1] || '').trim(), from: String(r[2] || ''), note: String(r[3] || ''), i: i}); });
+  return order.map(function (k) {
+    var c = cards[k], cur = null;
+    c.hist.sort(function (x, y) { return x.from < y.from ? -1 : x.from > y.from ? 1 : x.i - y.i; });
+    c.hist.forEach(function (h) { if (h.from <= B.today) cur = h; });
+    c.driver = cur ? cur.driver : c.mapName;
+    c.from = cur ? cur.from : '';
+    c.known = !!(cur || c.mapName || c.hist.length);
+    return c;
+  });
+}
+function cardNames() {
+  var seen = {}, out = [];
+  (B.map || []).forEach(function (m) { var nm = m['Name']; if (nm && String(m['Active (Y/N)'] || 'Y').toUpperCase() !== 'N' && !seen[nm]) { seen[nm] = 1; out.push(nm); } });
+  return out;
+}
+function cardsUI() {
+  if (ROLE !== 'owner' || !$('#t-cards')) return;
+  var list = cardState(), names = cardNames();
+  var sel = function (cur) {
+    var o = '<option value="">موقوف (لا يُحسب)</option>' + names.map(function (nm) { return '<option value="' + esc(nm) + '"' + (nm === cur ? ' selected' : '') + '>' + esc(nm) + '</option>'; }).join('');
+    if (cur && names.indexOf(cur) < 0) o += '<option value="' + esc(cur) + '" selected>' + esc(cur) + '</option>';
+    return '<select class="in" style="width:130px">' + o + '</select>';
+  };
+  var date = '<input class="in" type="date" style="width:140px" value="' + esc(B.today) + '">';
+  var rows = list.filter(function (c) { return c.known; }).map(function (c) {
+    var hist = c.hist.map(function (h) { return 'من ' + ltr(h.from) + ': ' + esc(h.driver || 'موقوف') + (h.note ? ' (' + esc(h.note) + ')' : ''); }).join(' · ');
+    return '<tr data-card="' + esc(c.serial) + '"><td>' + ltr(c.serial) + (hist ? '<div class="note" style="margin:2px 0 0">' + hist + '</div>' : '') + '</td>'
+      + '<td><span class="st' + (c.driver ? ' mov' : ' off') + '">' + (c.driver ? 'نشط' : 'موقوف') + '</span>' + (c.from ? ' <span class="note">من ' + ltr(c.from) + '</span>' : '') + '</td>'
+      + '<td>' + sel(c.driver) + '</td><td>' + date + '</td>'
+      + '<td><input class="in" style="width:120px" placeholder="ملاحظة (اختياري)"></td>'
+      + '<td><button class="btn" data-card-save="1">حفظ</button> <button class="btn" data-card-swap="1">تغيير رقم الكارت</button>'
+      + '<span data-swap-box hidden> <input class="in" style="width:150px" inputmode="numeric" placeholder="الرقم الجديد"> <button class="btn" data-card-swap-ok="1">تأكيد</button></span></td></tr>';
+  });
+  rows.push('<tr data-card=""><td><input class="in" style="width:150px" inputmode="numeric" placeholder="رقم كارت جديد"></td><td></td><td>' + sel('') + '</td><td>' + date + '</td><td><input class="in" style="width:120px" placeholder="ملاحظة (اختياري)"></td><td><button class="btn" data-card-save="1">إضافة</button></td></tr>');
+  $('#t-cards').innerHTML = '<thead><tr><th>الكارت</th><th>الحالة</th><th>السواق</th><th>من تاريخ</th><th>ملاحظة</th><th></th></tr></thead><tbody>' + rows.join('') + '</tbody>';
+  var lost = list.filter(function (c) { return !c.known; });
+  var w = $('#card-warn');
+  w.hidden = !lost.length;
+  w.textContent = lost.length ? 'كروت ظهرت في أولى وغير مسجلة على سواق: ' + lost.map(function (c) { return c.serial + ' (آخر حركة ' + (c.seen || '—') + ')'; }).join('، ') + '. أضفها من آخر صف في الجدول، على سواق أو «موقوف».' : '';
+}
+var saySard = function (ok, text) { var m = $('#card-msg'); m.textContent = text; m.className = 'msg ' + (ok ? 'good' : 'bad'); };
+function cardSave(steps, done) {
+  var i = 0;
+  var next = function () {
+    if (i >= steps.length) { cardsUI(); return saySard(true, done + ' سيظهر في الأرقام بعد مزامنة البنزين التالية.'); }
+    call('saveCard', steps[i++]).then(function (res) {
+      if (!res.ok) return saySard(false, 'لم يتم الحفظ: ' + (ERR[res.error] || res.error));
+      RAW.cards = res.cards; next();
+    }).catch(function (e) { saySard(false, 'لم يتم الحفظ: ' + e.message); });
+  };
+  saySard(true, 'جاري الحفظ…'); next();
+}
+$('#s-cards').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button'); if (!b) return;
+  var tr = b.closest('tr'), old = tr.getAttribute('data-card');
+  var driver = tr.querySelector('select').value, from = tr.querySelector('input[type="date"]').value, note = tr.querySelector('input[placeholder^="ملاحظة"]').value.trim();
+  if (b.hasAttribute('data-card-swap')) { var box = tr.querySelector('[data-swap-box]'); box.hidden = !box.hidden; return; }
+  if (!isDay(from)) return saySard(false, 'اختر التاريخ أولاً.');
+  if (b.hasAttribute('data-card-swap-ok')) {
+    var nw = digits(tr.querySelector('[data-swap-box] input').value);
+    if (nw.length < 4) return saySard(false, 'اكتب رقم الكارت الجديد.');
+    if (nw === old) return saySard(false, 'الرقم الجديد هو نفس الرقم الحالي.');
+    return cardSave([[nw, driver, from, ('بدل الكارت ' + old + (note ? ' - ' + note : ''))], [old, '', from, 'تم استبداله بالكارت ' + nw]], 'تم تغيير رقم الكارت.');
+  }
+  if (b.hasAttribute('data-card-save')) {
+    var k = old || digits(tr.querySelector('td input').value);
+    if (k.length < 4) return saySard(false, 'اكتب رقم الكارت.');
+    cardSave([[k, driver, from, note]], 'تم حفظ الكارت ' + k + (driver ? ' على ' + driver : ' موقوف') + ' من ' + from + '.');
+  }
+});
 
 /* ---------- events ---------- */
 ['period', 'driver', 'company', 'view', 'price', 'metric', 'from', 'to'].forEach(function (k) {
