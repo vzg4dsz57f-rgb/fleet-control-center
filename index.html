@@ -96,7 +96,7 @@ body.mgr #editor,body.mgr .own{display:none !important}
   <div class="bar-in">
     <div class="brand"><div class="logo">BG</div><div><b>مركز متابعة أسطول التوصيل</b><small>Balance Group · General Services · Fleet Control Center</small></div></div>
     <div class="acts">
-      <span class="upd">آخر تحميل: <span id="loaded">—</span></span>
+      <span class="upd">آخر تحميل: <span id="loaded">—</span><span class="fresh"></span></span>
       <button class="btn pri noprint" id="b-refresh">تحديث</button>
       <input type="month" id="rep-month" class="in noprint" style="width:140px" aria-label="شهر التقرير">
       <button class="btn noprint" id="b-report">تقرير شهري</button>
@@ -139,7 +139,7 @@ body.mgr #editor,body.mgr .own{display:none !important}
   <div class="cards" id="kpis"></div>
   <p class="note" id="kpi-note"></p>
 
-  <section class="panel" id="s-live"><div class="head"><h2>الآن على الطريق</h2><span class="sub">آخر قراءة من العربيات: <b id="live-upd">—</b></span></div><div class="scroll"><table id="t-live"></table></div></section>
+  <section class="panel" id="s-live"><div class="head"><h2>الآن على الطريق</h2><span class="sub">آخر قراءة من العربيات: <b id="live-upd">—</b><span class="fresh"></span></span></div><div class="scroll"><table id="t-live"></table></div></section>
 
   <section class="panel" id="s-trend"><h2>الشغل يوم بيوم</h2>
     <div class="g4">
@@ -214,7 +214,7 @@ body.mgr #editor,body.mgr .own{display:none !important}
     <p>الدرجة من 100: نصفها من كم لكل بوكس ونصفها من بنزين الكيلو مقارنة بوسيط الفريق؛ المساوي للوسيط يأخذ 83. التوقع لنهاية الشهر: متوسط اليوم المسجل × الأيام الباقية (بدون الجمعة للبوكسات).</p>
   </details>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="d3.min.js"></script>
 <script>
 (function () {
 'use strict';
@@ -611,25 +611,56 @@ try { PASS = localStorage.getItem('fcc-pass') || ''; } catch (e) {}
 var ERR = {auth: 'كلمة السر غير صحيحة.', locked: 'محاولات خاطئة كثيرة. حاول مرة أخرى بعد 10 دقائق.', setup: 'كلمة السر لم تُضبط بعد في إعدادات السكريبت.', owner: 'هذه العملية لصاحب الحساب فقط.'};
 function call(action, args) {
   var body = JSON.stringify({pass: PASS, action: action, args: args || []});
-  if (run()) return new Promise(function (res, rej) { google.script.run.withSuccessHandler(function (j) { res(JSON.parse(j)); }).withFailureHandler(rej).api(body); });
-  return fetch(API_URL, {method: 'POST', body: body, redirect: 'follow'}).then(function (r) { return r.json(); });
+  var save = action !== 'data'; if (save) saves++;
+  var p = run() ? new Promise(function (res, rej) { google.script.run.withSuccessHandler(function (j) { res(JSON.parse(j)); }).withFailureHandler(rej).api(body); })
+    : fetch(API_URL, {method: 'POST', body: body, redirect: 'follow'}).then(function (r) { return r.json(); });
+  if (save) p.then(function () { saves++; setTimeout(keepData, 0); }, function () { saves++; });
+  return p;
+}
+/* the last answer is kept on this device: the page opens on it at once, with its time, then the new numbers replace it */
+var KEPT = 'fcc-data', saves = 0, busy = false, again = false, checking = false;
+function keepData() { if (!RAW || !PASS) return; try { localStorage.setItem(KEPT, JSON.stringify({role: ROLE, data: RAW})); } catch (e) { dropData(); } }
+function keptData() { try { var k = JSON.parse(localStorage.getItem(KEPT)); return k && k.role && k.data && k.data.loaded ? k : null; } catch (e) { return null; } }
+function dropData() { try { localStorage.removeItem(KEPT); } catch (e) {} }
+function fresh(text, bad) { Array.prototype.forEach.call(document.querySelectorAll('.fresh'), function (el) { el.textContent = text ? ' · ' + text : ''; el.className = 'fresh' + (bad ? ' bad' : ''); }); }
+function show(role, data) {
+  var had = !!B, at = document.activeElement;
+  ROLE = role; RAW = data; B = build(RAW);
+  document.body.classList.toggle('mgr', ROLE !== 'owner');
+  render(); if (ROLE === 'owner' && (!had || !($('#editor').contains(at) || $('#s-cards').contains(at)))) editor();
+  $('#load').hidden = true; $('#login').hidden = true;
 }
 function showLogin(msg) { $('#load').hidden = true; $('#login').hidden = false; $('#login-msg').textContent = msg || ''; }
-function forget() { PASS = ''; try { localStorage.removeItem('fcc-pass'); } catch (e) {} }
+function forget() { PASS = ''; dropData(); try { localStorage.removeItem('fcc-pass'); } catch (e) {} }
 function load(first) {
   if (!PASS) return showLogin('');
+  if (first && !B) { var k = keptData(); if (k) try { show(k.role, k.data); } catch (e) { B = RAW = null; dropData(); } }
+  if (busy) { again = true; return; }
+  busy = true; again = false; if (B) fresh('جاري التحديث…');
+  var n = saves, pass = PASS;
+  var end = function () { busy = false; if (PASS && (again || n !== saves || pass !== PASS)) { load(false); return false; } return true; };
   call('data').then(function (res) {
-    if (!res.ok) { if (res.error === 'auth') forget(); if (ERR[res.error]) return showLogin(ERR[res.error]); throw new Error(res.error); }
-    ROLE = res.role; RAW = res.data; B = build(RAW);
-    document.body.classList.toggle('mgr', ROLE !== 'owner');
-    render(); if (ROLE === 'owner' && (first || !$('#editor').contains(document.activeElement))) editor();
-    $('#load').hidden = true; $('#login').hidden = true;
-  }).catch(function (e) { if (first || !B) { $('#login').hidden = true; $('#load').hidden = false; $('#load').textContent = 'تعذر تحميل البيانات: ' + (e && e.message ? e.message : e); } });
+    if (pass !== PASS || (res.ok && n !== saves)) return end();   /* signed out, or something was saved meanwhile: read again */
+    if (!res.ok) { busy = false; if (res.error === 'auth') forget(); if (ERR[res.error]) { B = null; return showLogin(ERR[res.error]); } throw new Error(res.error); }
+    show(res.role, res.data); keepData();
+    if (end()) { fresh(''); check(); }
+  }).catch(function (e) {
+    busy = false;
+    if (B) return fresh('تعذر التحديث', true);
+    $('#login').hidden = true; $('#load').hidden = false; $('#load').textContent = 'تعذر تحميل البيانات: ' + (e && e.message ? e.message : e);
+  });
+}
+/* old days come from a copy the server keeps; once a day the server re-reads them all from the sheets, in the background */
+function check() {
+  var at = Number(RAW.checked), now = Date.parse(String(RAW.loaded).replace(' ', 'T') + ':00+03:00');
+  if (checking || !at || !(now - at > 20 * 3600e3)) return;
+  checking = true;
+  call('data', ['full']).then(function (res) { checking = false; if (res.ok && res.data.checked > at) load(false); }, function () { checking = false; });
 }
 $('#login-form').addEventListener('submit', function (ev) {
   ev.preventDefault();
   var v = $('#login-pass').value; if (!v) return;
-  PASS = v; try { localStorage.setItem('fcc-pass', v); } catch (e) {}
+  dropData(); B = null; PASS = v; try { localStorage.setItem('fcc-pass', v); } catch (e) {}
   $('#login-pass').value = ''; $('#login').hidden = true; $('#load').hidden = false; $('#load').textContent = 'جاري تحميل البيانات…'; load(true);
 });
 window.__fcc = {done: function (json) { RAW = JSON.parse(json); B = build(RAW); render(); editor(); $('#load').hidden = true; }, state: S, result: function () { return R; }};
@@ -730,7 +761,7 @@ $('#s-cards').addEventListener('click', function (ev) {
     keep(); render();
   });
 });
-$('#b-out').addEventListener('click', function () { forget(); B = null; showLogin(''); });
+$('#b-out').addEventListener('click', function () { forget(); B = null; fresh(''); showLogin(''); });
 $('#b-reset').addEventListener('click', function () { Object.assign(S, DEF); keep(); render(); });
 $('#b-refresh').addEventListener('click', function () { load(false); });
 $('#b-print').addEventListener('click', function () { window.print(); });
@@ -776,6 +807,7 @@ $('#nav').addEventListener('click', function (ev) { var b = ev.target.closest('[
 var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(charts, 200); });
 setInterval(function () { load(false); }, 5 * 60 * 1000);
 load(true);
+if ('serviceWorker' in navigator && !run()) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
 </script>
 </body>
