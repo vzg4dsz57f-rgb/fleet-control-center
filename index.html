@@ -240,6 +240,7 @@ header.hd,nav,#toast,#modal,.noprint,#mapbox{display:none!important}.in{max-widt
 .zp{width:34px;height:34px;margin:-17px 0 0 -17px;display:flex;align-items:center;justify-content:center}.zp:before{content:"";width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #111;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .modal{padding-bottom:calc(8px + var(--kb,0px))}.dock.up{bottom:max(calc(var(--tab) + 24px + var(--sb)),calc(10px + var(--kb,0px)))}
 .dock .btns .btn{min-height:46px}
+.sf{display:flex;flex-direction:column;gap:16px}.sf>.row{margin-bottom:-8px}.sf .chip{min-height:36px;padding:0 14px;font-size:14px}
 </style>
 </head>
 <body>
@@ -872,7 +873,7 @@ var altBar=function(){return owner()&&!clean()?'<div class="btns"><button class=
 /* one limit in words */
 function daysTxt(d){var off=DORD.filter(function(x){return d.indexOf(x)<0});return!off.length?'كل الأيام':off.length<3?'ما عدا '+off.map(function(x){return DNAME[x]}).join(' و'):DORD.filter(function(x){return d.indexOf(x)>=0}).map(function(x){return DNAME[x]}).join('، ')}
 function limTxt(f,v,k){if(v==null)return'';
- if(f==='hours')return'من '+latin(v.f)+' إلى '+latin(v.t)+'، '+daysTxt(v.d);
+ if(f==='hours')return(v.f2?'صباحي ':'')+'من '+latin(v.f)+' إلى '+latin(v.t)+(v.f2?'، مسائي من '+latin(v.f2)+' إلى '+latin(v.t2):'')+'، '+daysTxt(v.d);
  if(f==='zone')return v.map(function(id){var z=zoneOf(id);return z?esc(z.n):''}).filter(Boolean).join(' أو ');
  if(f==='speed')return v+' كم/س';
  if(f==='lost')return'بعد '+v+' ساعة';
@@ -888,7 +889,7 @@ function limits(){if(!CTL)return wrap(altBar()+'<div class="card">'+(U.ctlErr?'<
 /* the sheet of one limit */
 function ctlSheet(){var f=U.edit,l=LIMS.filter(function(x){return x[0]===f})[0],P=picked(),vals=P.map(function(c){return rule(c.k)[f]}),set=vals.some(function(v){return v!=null}),v=vals[0]!=null&&vals.every(function(x){return JSON.stringify(x)===JSON.stringify(vals[0])})?vals[0]:null,h='';
  var chip=function(a,val,t,on){return'<button class="chip" data-a="'+a+'" data-v="'+val+'" aria-pressed="'+!!on+'">'+t+'</button>'},inp2=function(id,t,x,ph){return'<label class="fld">'+t+'<input id="'+id+'" type="number" min="0" step="any" inputmode="decimal" value="'+(x==null?'':esc(x))+'" placeholder="'+(ph||'')+'"></label>'};
- if(f==='hours')h='<label class="fld">من<input id="l-f" type="time" value="'+(v?v.f:'')+'"></label><label class="fld">إلى<input id="l-t" type="time" value="'+(v?v.t:'')+'"></label><div class="wk" id="l-d">'+DORD.map(function(d){return chip('ltog',d,DNAME[d].replace('ال',''),v?v.d.indexOf(d)>=0:true)}).join('')+'</div><p class="note">إذا تحركت السيارة خارج هذا الوقت أو في يوم غير محدد يصلك إنذار. الوقت الذي يمتد بعد منتصف الليل يُكتب كما هو، مثل من '+latin('16:00')+' إلى '+latin('02:00')+'.</p>';
+ if(f==='hours'){var late=v&&!v.f2&&v.f>='12:00',sf=function(n,t,a,b){return'<div class="sf"><div class="row"><b class="g">'+t+'</b><button class="chip" data-a="sfno" data-v="'+n+'">مسح</button></div><label class="fld">من<input id="l-f'+n+'" type="time" value="'+(a||'')+'"></label><label class="fld">إلى<input id="l-t'+n+'" type="time" value="'+(b||'')+'"></label></div>'};h=sf('','صباحي',v&&!late&&v.f,v&&!late&&v.t)+sf('2','مسائي',v&&(late?v.f:v.f2),v&&(late?v.t:v.t2))+'<div class="wk" id="l-d">'+DORD.map(function(d){return chip('ltog',d,DNAME[d].replace('ال',''),v?v.d.indexOf(d)>=0:true)}).join('')+'</div><p class="note">يصلك إنذار إذا تحركت السيارة خارج الشفتين أو في يوم غير محدد. إذا كان شفت واحد فقط اترك الثاني فارغًا. المسائي يُكتب كما هو حتى لو انتهى بعد منتصف الليل، ويُحسب لليوم الذي بدأ فيه.</p>'}
  if(f==='zone'){var Z=CTL.rules.zones,pre=U.zpre||v||[];h=(Z.length?'<div id="l-z" style="display:flex;flex-direction:column;gap:8px">'+Z.map(function(z){return'<div class="zrow">'+chip('ltog',z.id,esc(z.n),pre.indexOf(z.id)>=0)+'<button class="chip" data-a="zedit" data-v="'+z.id+'">تعديل</button></div>'}).join('')+'</div>':'<p>لا توجد مناطق بعد. ارسم أول منطقة على الخريطة.</p>')+'<button class="btn'+(Z.length?'':' y')+'" data-a="znew">ارسم منطقة جديدة</button><p class="note">إذا خرجت السيارة من المنطقة يصلك إنذار. إذا اخترت أكثر من منطقة، يصلك الإنذار عند الخروج منها كلها.</p>'}
  if(f==='speed')h=inp2('l-v','أقصى سرعة (كم/س)',v,'100')+'<p class="note">يصلك إنذار بأعلى سرعة وصلتها السيارة ومكانها.</p>';
  if(f==='lost')h='<div class="wr" id="l-h">'+[6,12,18,24,48].map(function(x){return chip('lone',x,x+' ساعة',(v||18)===x)}).join('')+'</div><p class="note">جهاز السيارة الواقفة ينام وقد يسكت حتى 14 ساعة، فالأقل من 18 ساعة يرسل إنذارات كثيرة لسيارات واقفة فقط.</p>';
@@ -902,6 +903,8 @@ function limSave(patch,msg,btn,done){if(btn)btn.disabled=true;say(true,'جاري
  }).catch(function(e){if(btn)btn.disabled=false;say(false,'لم يتم الحفظ: '+e.message)})}
 var forAll=function(f,val){var s={};picked().forEach(function(c){var o={};o[f]=typeof val==='function'?val(c):val;s[c.k]=o});return{set:s}};
 var whoTxt=function(){var P=picked();return P.length===carKeys().length?'كل السيارات':P.length===1?P[0].n:P.length+' سيارات'};
+/* do two shifts share any minute? each can run past midnight */
+var meet=function(a,b,c,d){var m=function(s){return +s.slice(0,2)*60+ +s.slice(3)},len=function(x,y){return(m(y)-m(x)+1440)%1440},gap=function(x,y){return(m(y)-m(x)+1440)%1440};return gap(a,c)<len(a,b)||gap(c,a)<len(c,d)};
 var on=function(sel){return all(sel+' [aria-pressed=true]').map(function(b){return b.getAttribute('data-v')})};
 
 /* a car's route on one day, drawn from Wialon's own points */
@@ -939,9 +942,10 @@ var CACT={
  lim:function(v){U.edit=v;U.zpre=null;U.modal=true},
  ltog:function(v,e){e.setAttribute('aria-pressed',String(e.getAttribute('aria-pressed')!=='true'));return false},
  lone:function(v,e){all('#l-h .chip').forEach(function(b){b.setAttribute('aria-pressed',String(b===e))});return false},
+ sfno:function(v){$('#l-f'+v).value=$('#l-t'+v).value='';return false},
  limdel:function(v,e){var f=U.edit;limSave(forAll(f,null),'تمت إزالة الحد من '+whoTxt()+'.',e);return false},
  limsave:function(v,e){var f=U.edit,g=function(id){return $('#'+id).value.trim()},x;
-  if(f==='hours'){x={f:g('l-f').slice(0,5),t:g('l-t').slice(0,5),d:on('#l-d').map(Number)};if(!x.f||!x.t){say(false,'اكتب وقت البداية والنهاية.');return false}if(!x.d.length){say(false,'اختر يومًا واحدًا على الأقل.');return false}}
+  if(f==='hours'){var q=['l-f','l-t','l-f2','l-t2'].map(function(i){return g(i).slice(0,5)}),am=q[0]||q[1],pm=q[2]||q[3];x=am||!pm?{f:q[0],t:q[1]}:{f:q[2],t:q[3]};if(am&&pm){x.f2=q[2];x.t2=q[3]}x.d=on('#l-d').map(Number);if(!x.f||!x.t||(am&&pm&&(!x.f2||!x.t2))){say(false,'اكتب من وإلى في الشفت.');return false}if(x.f2&&(x.f===x.t||x.f2===x.t2||meet(x.f,x.t,x.f2,x.t2))){say(false,'الصباحي والمسائي متداخلان. راجع الأوقات.');return false}if(!x.d.length){say(false,'اختر يومًا واحدًا على الأقل.');return false}}
   if(f==='zone'){x=on('#l-z');if(!x.length){say(false,'اختر منطقة أو ارسم واحدة.');return false}}
   if(f==='speed'){x=num(g('l-v'));if(!x||x<20||x>200||x%1){say(false,'اكتب سرعة من 20 إلى 200.');return false}}
   if(f==='lost')x=+on('#l-h')[0];
