@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تصميم برنامج السواقين</title>
+<meta name="claude:search" content="تصميم تجربة لبرنامج متابعة السواقين: الخلفيات والخانات والتابات، فاتح وغامق، بأسماء وأرقام للتجربة">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="app.css"></head><body>
+<div id="kit"><span>الخلفية</span><div class="g2"><span class="s"></span><button data-k="map">خريطة</button><button data-k="glow">نور</button><button data-k="plain">سادة</button></div><button id="kd"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M20.500 14.300A8.600 8.600 0 0 1 9.700 3.500a8.600 8.600 0 1 0 10.800 10.800z"/></svg></button></div>
+<div id="phone" data-bg="map">
+<div id="load" class="full login" role="status"><div class="card"><b class="big">Fleet Control Center</b><p id="loadmsg">جاري تحميل البيانات…</p><button class="btn" data-a="ref">إعادة المحاولة</button></div></div>
+<div id="login" class="full login" hidden><form class="card" id="login-form"><b class="big">Fleet Control Center</b><p>مركز متابعة أسطول التوصيل</p><label for="login-pass"><b>كلمة السر</b></label><input id="login-pass" type="text" autocomplete="off" placeholder="أي كلمة تفتح التجربة" required><button class="btn k" type="submit">دخول</button><p class="msg" id="login-msg" role="alert"></p></form></div>
+<div id="app" hidden>
+<header class="hd"><div class="cap ti"><span class="bg">FC</span><div class="t"><h1>مركز متابعة أسطول التوصيل</h1><small>آخر تحميل <span id="loaded"></span><span id="fresh"></span></small></div></div><div class="cap ac"><button class="ib" data-a="filters" aria-label="الفلاتر"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button><button class="ib" data-a="ref" aria-label="تحديث"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg></button></div></header>
+<main>
+<div id="mapbox" class="map"><div id="lmap"></div><div class="top" id="mtop"></div><div class="zoom"><button data-a="zi" aria-label="تكبير">+</button><button data-a="zo" aria-label="تصغير">−</button><button data-a="fit" aria-label="كل السيارات"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="dock" id="dock"></div></div>
+<div id="view" class="scr" hidden></div>
+</main>
+<nav id="nav" aria-label="الأقسام"></nav>
+</div>
+<div id="toast" role="status"></div>
+<div id="modal"></div>
+</div>
+<script src="leaflet.js"></script><script src="app.js"></script></body></html>
