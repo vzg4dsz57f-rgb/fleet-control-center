@@ -221,6 +221,9 @@ bdi{word-spacing:.12em}
 html,body{height:auto;overflow:visible;background:#fff}#app{display:block;height:auto;overflow:visible;background:#fff}#app:before{display:none}main,.scr{position:static;overflow:visible;-webkit-mask:none;mask:none}.scr.go .in{animation:none}
 header.hd,nav,#toast,#modal,.noprint,#mapbox{display:none!important}.in{max-width:none;padding:0;gap:14px}.filt{margin:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .card,.ch,.kpi>div,.rk,.li,.ala,.hero,.facts{break-inside:avoid}h2,h3{break-after:avoid}.card,.ch,.list,.rank,.ins,.kpi>div:not(.wide),details.d{border:1px solid #d5d5da}}
+/* ---- الشاشات اللي بتطلع فوق الصفحة بتتحرك مع الصباع ---- */
+.modal>div,.sheet{touch-action:pan-y;overscroll-behavior:contain;will-change:transform}.sheet{position:relative;touch-action:none}
+.sheet:before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:9px;background:rgba(118,118,128,.4)}
 
 </style>
 </head>
@@ -655,7 +658,7 @@ function dockUI(){var day=U.day==null?B.today:DAYS[U.day],C=carsAt(),h='',q=U.ca
   if(n&&!clean())h+='<button class="story" data-a="tab" data-v="alerts">'+ic(IC.alerts)+'<span class="g">'+(n===1?'سيارة توصّل':n===2?'سيارتان توصّلان':n+' سيارات توصّل')+' والعدّاد صفر</span></button>';
   h+='<div class="box"><div class="stats"><div><b>'+f0(U.day==null?D.reduce(function(s,x){return s+(x.o||0)},0):boxDay(day))+'</b><span>بوكس</span></div><div><b>'+f0(D.reduce(function(s,x){return s+(x.km||0)},0))+'</b><span>كيلومتر</span></div><div><b>'+D.length+'</b><span>سيارات</span></div></div>'}
  U.sh=U.car;var D=$('#dock'),H=h+'<div class="time"><button data-a="play" aria-label="شغّل الأيام">'+ic(U.play?IC.pause:IC.play)+'</button><div class="cl">'+(U.day==null?'الآن':sday(day))+fr+'</div><input id="t" type="range" min="0" max="'+DAYS.length+'" value="'+(U.day==null?DAYS.length:U.day)+'" style="--p:'+((U.day==null?1:U.day/Math.max(1,DAYS.length))*100).toFixed(1)+'%" aria-label="اليوم"></div></div>';var K=H.replace(' still','');if(D._h!==K||!D.firstChild){D._h=K;D.innerHTML=H}}
-function mapUI(slide){if(U.tab!=='map')return;topUI();dockUI();markers(slide)}
+function mapUI(slide){if(U.tab!=='map')return;topUI();if(U.drag)U.late=true;else dockUI();markers(slide)}
 function stopPlay(){if(U.play){clearInterval(U.play);U.play=null}}
 
 /* ---------- screens ---------- */
@@ -736,6 +739,7 @@ function fresh(text,bad){var el=$('#fresh');el.textContent=text?'، '+text:'';el
 function show(role,data){
   ROLE=role;RAW=data;B=build(RAW);R=compute();derive();applyLive();
   $('#load').hidden=true;$('#login').hidden=true;$('#app').hidden=false;
+  if(U.drag){U.late=true;return}   /* a sheet is under the finger: redraw when it is let go */
   if(U.tab==='map'&&!U.drv&&!U.rep&&!U.print&&M){if(U.play||U.hold)return;draw()}
   else if(U.dirty||U.modal||U.print||(document.activeElement&&$('#view').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))){$('#loaded').innerHTML=latin(String(B.loaded).slice(5))}   /* never wipe what is being typed */
   else draw()}
@@ -831,6 +835,29 @@ var ACT={
   cardSave([[nw,driver,from,'بدل الكارت '+old+(note?' - '+note:'')],[old,'',from,'تم استبداله بالكارت '+nw]],'تم تغيير رقم الكارت.',e);return false},
  gpsAgain:function(v,e){e.disabled=true;say(true,'جاري الطلب…');call('resendGps').then(function(res){e.disabled=false;say(res.ok,res.ok?'تم الطلب. سيصلك إيميل تقرير الـ GPS بالأرقام الحالية خلال ربع ساعة تقريباً.':'لم يتم الطلب: '+(ERR[res.error]||res.error))}).catch(function(x){e.disabled=false;say(false,'لم يتم الطلب: '+x.message)});return false}
 };
+/* ---------- the sheets follow the finger: pull down past a third, or flick, and they close; a short pull springs back ---------- */
+function sheetDrag(box,find,shut){var sh=null,x0=0,y0=0,t0=0,dy=0,on=false,track=false,tap=0,pts=[],calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var setY=function(y){sh.style.transform=y?'translateY('+y+'px)':'';var k=Math.max(0,1-y/(sh.offsetHeight||1)),b=sh.parentNode;if(b.classList.contains('modal'))b.style.background='rgba(0,0,0,'+(.34*k).toFixed(3)+')';else sh.style.opacity=String(Math.min(1,k*1.6))};
+ var end=function(go){var s=sh,b=s.parentNode;on=false;track=false;tap=Date.now();
+  s.style.transition=calm?'none':'transform .26s cubic-bezier(.25,1,.4,1),opacity .26s';if(b.classList.contains('modal'))b.style.transition=calm?'none':'background .26s';
+  setY(go?s.offsetHeight+60:0);
+  setTimeout(function(){if(on)return;U.drag=false;var late=U.late;U.late=false;if(!s.isConnected)return;if(go)shut();else s.style.transition=b.style.transition='';if(late)draw()},calm?0:270)};
+ box.addEventListener('touchstart',function(e){if(on&&!sh.isConnected)on=U.drag=false;if(on||U.drag)return;sh=find();track=!!sh&&sh.contains(e.target)&&e.touches.length===1;if(track){x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();dy=0;pts=[[t0,0]]}},{passive:true});
+ box.addEventListener('touchmove',function(e){var hold=function(){if(e.cancelable)e.preventDefault()};
+  if(!sh||!sh.contains(e.target)){if(e.target.classList.contains('modal'))hold();return}   /* the dimmed part: the page behind stays still */
+  if(!track)return hold();
+  if(on&&e.touches.length>1)return hold();
+  dy=e.touches[0].clientY-y0;
+  if(!on){if(!e.cancelable)return;var long=sh.scrollHeight>sh.clientHeight+1;
+   if(dy>0&&sh.scrollTop<=0){hold();if(dy<=8||dy<Math.abs(e.touches[0].clientX-x0))return;on=true;U.drag=true;y0+=8;dy-=8;sh.style.animation=sh.parentNode.style.animation='none';sh.style.transition='none'}
+   else{if(!long)hold();return}}
+  hold();pts.push([Date.now(),dy]);if(pts.length>8)pts.shift();setY(Math.max(0,dy))},{passive:false});
+ box.addEventListener('touchend',function(e){if(!on){if(!e.touches.length)track=false;return}if(e.touches.length)return;
+  var n=Date.now(),p=pts.filter(function(q){return n-q[0]<=120})[0]||pts[pts.length-1],v=(dy-p[1])/Math.max(1,n-p[0]);end(dy>sh.offsetHeight/3||(v>.5&&dy>30))});
+ box.addEventListener('touchcancel',function(){track=false;if(on)end(false)});
+ box.addEventListener('click',function(e){if(U.drag||Date.now()-tap<350){e.stopPropagation();e.preventDefault()}},true)}   /* letting go of a pull is not a tap */
+sheetDrag($('#modal'),function(){return $('#modal .modal>div')},function(){ACT.closem();draw()});
+sheetDrag($('#dock'),function(){return $('#dock .sheet')},function(){ACT.nocar()});
 document.addEventListener('click',function(ev){var e=ev.target.closest('[data-a]');if(!e||!B&&e.getAttribute('data-a')!=='ref')return;var f=ACT[e.getAttribute('data-a')];if(f&&f(e.getAttribute('data-v'),e)!==false)draw()});
 document.addEventListener('change',function(ev){if(ev.target.id==='t'){U.hold=false;mapUI(true);return}var k=ev.target.getAttribute&&ev.target.getAttribute('data-f');if(!k)return;var v=ev.target.value;if((k==='from'||k==='to')&&!isDay(v))return;
  S[k]=k==='price'?Number(v):v;if(k==='from'&&S.to<S.from)S.to=S.from;if(k==='to'&&S.from>S.to)S.from=S.to;keep();draw()});
