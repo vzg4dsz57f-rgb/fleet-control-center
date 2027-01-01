@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Map</title><link rel="stylesheet" href="leaflet/leaflet.css"><style>html,body,#m{height:100%;margin:0}</style><div id="m"></div><script src="leaflet/leaflet.js"></script><script>
+var h=location.search.slice(1).split(',').map(Number),m=L.map('m',{zoomControl:false,fadeAnimation:false,attributionControl:false}).setView([h[0],h[1]],h[2]);
+var t=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(m);t.on('load',function(){document.title='ready '+m.getBounds().toBBoxString()+' '+innerWidth+'x'+innerHeight});
+</script>
