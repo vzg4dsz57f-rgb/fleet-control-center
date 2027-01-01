@@ -9,6 +9,7 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (e.request.mode === 'navigate' && !/\/(index\.html)?$/.test(u.pathname)) return;   /* only the app itself opens from the kept copy */
   var key = e.request.mode === 'navigate' ? './' : e.request;
   e.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(key).then(function (hit) {
