@@ -814,11 +814,14 @@ var ACT={
  report:function(){var m=$('#rep-month').value;if(!/^\d{4}-\d{2}$/.test(m))m=defMonth();U.month=m;U.rep=m;U.open={}},norep:function(){U.rep='';U.print=false},
  print:function(){U.print=true;draw();setTimeout(function(){window.print()},350);return false},dopr:function(){window.print();return false},noprint:function(){U.print=false},
  csv:function(){
+  /* the whole month picked in the report month box, the same range as the monthly report, whatever the page's own filters show */
+  var box=$('#rep-month'),old=U.rep,m=box?box.value:old;if(!/^\d{4}-\d{2}$/.test(m))m=old||defMonth();
+  U.month=U.rep=m;var k=repSet(),C=compute();Object.assign(S,k);U.rep=old;
   var q=function(v){return'"'+String(v==null?'':v).replace(/"/g,'""')+'"'};
-  var rows=[['Driver','Working days','Boxes','Km','Km per box','Fuel KD','Fills','Fuel fils per box','Fuel fils per km','L per 100km','Score']].concat(R.sel.map(function(x){return[x.name,x.daysA,x.orders,x.km,x.kpo,x.fuel,x.fills,x.fpo,x.fpk,x.l100,x.score]}));
+  var rows=[['Driver','Working days','Boxes','Km','Km per box','Fuel KD','Fills','Fuel fils per box','Fuel fils per km','L per 100km','Score']].concat(C.sel.map(function(x){return[x.name,x.daysA,x.orders,x.km,x.kpo,x.fuel,x.fills,x.fpo,x.fpk,x.l100,x.score]}));
   var a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(function(r){return r.map(q).join(',')}).join('\r\n')],{type:'text/csv;charset=utf-8'}));
-  a.download='fleet_'+R.rg.from+'_'+R.rg.to+'.csv';document.body.appendChild(a);a.click();a.remove();return false},
+  a.download='fleet_'+C.rg.from+'_'+(C.rg.to>B.today&&C.rg.from<=B.today?B.today:C.rg.to)+'.csv';document.body.appendChild(a);a.click();a.remove();return false},
  saveDrv:function(v,e){var d=e.closest('[data-drv]'),nm=d.getAttribute('data-drv')||val(d,'name'),s=val(d,'salary'),rn=val(d,'rent'),start=val(d,'start'),repl=val(d,'repl'),stop=val(d,'stop');
   if(!nm){say(false,'اكتب اسم السواق أولاً.');return false}
   if(repl&&!start){say(false,'اكتب تاريخ "بدأ من" مع اسم السواق القديم.');return false}
