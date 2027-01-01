@@ -137,6 +137,7 @@ input[type=range]::-moz-range-thumb{width:23px;height:23px;border-radius:9px;bac
 @keyframes pu{50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.dot.pulse{animation:none}.car.mv{transition:none}}
 #fresh.bad{color:#A8121A;font-weight:800}
+bdi{word-spacing:.18em}.sheet .stats{margin:10px 0 12px}
 .full{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;overflow-y:auto}
 .login input{border:2.5px solid #1A1A17;border-radius:12px;min-height:50px;padding:6px 12px;text-align:center;font-size:18px;width:100%;background:#fff;color:#1A1A17}
 .login .msg{min-height:24px;font-weight:800;color:#C01C23}
@@ -567,7 +568,7 @@ function markers(slide){if(!M)return;var A=spread(carsAt()),seen={};
    var at=k.getLatLng();if(at.lat!==q.p[0]||at.lng!==q.p[1]){if(slide&&k._icon){k._icon.classList.add('mv');setTimeout(function(){if(k._icon)k._icon.classList.remove('mv')},1300)}k.setLatLng(q.p)}}
   k.setZIndexOffset(on?2000:q.bus?-500:0)});
  Object.keys(MK).forEach(function(n){if(!seen[n]){MK[n].remove();delete MK[n]}})}
-function fitAll(){if(!M)return;var C=carsAt();if(!C.length)return;M.stop();M.fitBounds(L.latLngBounds(C.map(function(q){return q.p})),{paddingTopLeft:[46,120],paddingBottomRight:[70,Math.min(300,(($('#dock')||{}).offsetHeight||200)+30)],maxZoom:15,animate:false})}
+function fitAll(){if(!M)return;var C=carsAt();if(!C.length)return;M.stop();M.fitBounds(L.latLngBounds(C.map(function(q){return q.p})),{paddingTopLeft:[46,120],paddingBottomRight:[70,Math.min(300,(($('#dock')||{}).offsetHeight||200)+64)],maxZoom:15,animate:false})}
 function center(p,z){z=Math.max(M.getZoom(),z||0);var d=(($('#dock')||{}).offsetHeight||200)/2-20,q=M.project(p,z);q.y+=d;M.setView(M.unproject(q,z),z)}
 function pick(n){U.car=U.car===n?null:n;U.follow=!!U.car;mapUI();if(U.car){var q=carsAt().filter(function(x){return x.n===n})[0];if(q)center(q.p,14)}}
 var ago=function(){return LIVE&&Date.now()-LIVE.got<95e3};
