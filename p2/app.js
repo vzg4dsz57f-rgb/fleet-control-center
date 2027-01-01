@@ -333,7 +333,7 @@ var H=function(t,p){return'<div class="lead"><h2>'+t+'</h2>'+(p?'<p>'+p+'</p>':'
 
 
 /* ---------- state of the screens ---------- */
-try{var sv=JSON.parse(localStorage.getItem('fcc-design-s')||'{}');Object.keys(DEF).forEach(function(k){if(sv[k]!=null)S[k]=sv[k]})}catch(e){}
+S.period='last7';try{var sv=JSON.parse(localStorage.getItem('fcc-design-s')||'{}');Object.keys(DEF).forEach(function(k){if(sv[k]!=null)S[k]=sv[k]})}catch(e){}
 var keep=function(){if(U.rep)return;try{localStorage.setItem('fcc-design-s',JSON.stringify(S))}catch(e){}};
 var U={tab:'map',car:null,drv:null,day:null,play:null,open:{},sel:{},rep:'',print:false,modal:false,dark:false,dirty:false,fit:false};
 var $=function(s){return document.querySelector(s)},all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
@@ -387,7 +387,7 @@ function carsAt(){var live=U.day==null,src=live?B.live:B.log.filter(function(r){
   var km=num(live?r['Km today']:r['Km']);return{n:n,p:p,km:km,o:num(r['Orders']),sp:live?num(r['Speed']):null,c:live?r['Course']:null,st:live?r['Status']:(km>0?'Day':'Stopped'),last:String(r['Last signal']||''),url:r['Location'],bus:r['Type']==='Bus'}}).filter(Boolean)}
 var boxDay=function(d){return B.days.filter(function(o){return o.date===d&&(!S.driver||o.driver===S.driver)}).reduce(function(s,o){return s+o.total},0)};
 var M=null,MK={};
-var PIC={z11:[[28.922232,47.340775],[29.516708,48.659134]],z12:[[29.106276,47.690277],[29.403413,48.349457]],n13:[[29.255702,47.835159],[29.404161,48.164749]],s13:[[29.115575,47.835159],[29.264238,48.164749]]},PL_={},PD=null;
+var PIC={z11:[[28.922232,47.587967],[29.516708,48.411942]],z12:[[29.121274,47.803917],[29.418367,48.215904]],n13:[[29.255702,47.907085],[29.404161,48.113079]],s13:[[29.110626,47.907085],[29.259296,48.113079]]},PL_={},PD=null;
 function pics(){if(!M)return;var z=M.getZoom(),want={z11:1,z12:z>=11.5,n13:z>=12.5,s13:z>=12.5};
  Object.keys(PIC).forEach(function(k,i){var u=k+(U.dark?'-d':'')+'.jpg';if(!PL_[k]&&want[k])PL_[k]=L.imageOverlay(u,PIC[k],{zIndex:i+1,attribution:'© OpenStreetMap'});else if(PL_[k]&&PD!==U.dark)PL_[k].setUrl(u);if(PL_[k]){if(want[k])PL_[k].addTo(M);else PL_[k].remove()}});PD=U.dark}
 function mapInit(){if(M||!window.L)return;
