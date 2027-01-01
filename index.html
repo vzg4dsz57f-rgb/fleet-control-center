@@ -225,6 +225,21 @@ header.hd,nav,#toast,#modal,.noprint,#mapbox{display:none!important}.in{max-widt
 .modal>div,.sheet{touch-action:pan-y;overscroll-behavior:contain;will-change:transform}.sheet{position:relative;touch-action:none}
 .sheet:before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:9px;background:rgba(118,118,128,.4)}
 
+/* ---- حدود السيارات ومشوار اليوم ---- */
+.btns:has([data-a=alt]){background:var(--soft);border-radius:28px;padding:4px;gap:0;flex-wrap:nowrap}
+.btns .btn[data-a=alt]{background:none;border-radius:24px;font-size:15px;padding:7px 10px;min-height:44px}.btns .btn.y[data-a=alt]{background:var(--y)}
+.wr{display:flex;flex-wrap:wrap;gap:8px}.modal .chip{background:#fff}.dark .modal .chip{background:var(--soft)}.modal .chip[aria-pressed=true],.chip.pk[aria-pressed=true]{background:var(--y);color:#111}
+.wk{display:flex;gap:5px}.wk .chip{flex:1 1 0;padding:0;justify-content:center;font-size:13px}
+.lim{width:100%;border:0;background:none;text-align:start;min-height:58px}.lim .g b{display:block;font-size:16px}.lim small{display:block;font-size:13.5px;color:var(--m);line-height:1.45}.lim small.on{color:var(--gt);font-weight:600}
+.lim:after{content:"";width:8px;height:8px;border:solid var(--m);border-width:0 0 2px 2px;transform:rotate(45deg);flex:none;margin-left:3px}
+.zrow{display:flex;gap:8px}.zrow .chip:first-child{flex:1;justify-content:flex-start}
+.stp{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px;touch-action:pan-x;direction:rtl}.stp::-webkit-scrollbar{display:none}
+.stp button{flex:none;border:0;background:var(--soft);border-radius:18px;padding:6px 12px;text-align:start;font-size:13px;line-height:1.4;color:var(--m)}.stp b{display:block;font:600 14.5px/1.35 var(--n);color:var(--ink);direction:ltr;text-align:right}
+.dayp{display:flex;align-items:center;gap:8px;margin-top:10px}.dayp .ib{background:var(--soft)}.dayp .ib[disabled]{opacity:.35}.dayp .fld{justify-content:center;min-height:44px;background:var(--soft);padding:0 12px}.dayp .fld input{min-height:42px;text-align:center;flex:0 1 auto;width:auto}
+.sn{width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#111;color:#fff;font:700 13px/22px var(--n);text-align:center;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}.sn.on{background:var(--y);color:#111}
+.zp{width:34px;height:34px;margin:-17px 0 0 -17px;display:flex;align-items:center;justify-content:center}.zp:before{content:"";width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #111;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.modal{padding-bottom:calc(8px + var(--kb,0px))}.dock.up{bottom:max(calc(var(--tab) + 24px + var(--sb)),calc(10px + var(--kb,0px)))}
+.dock .btns .btn{min-height:46px}
 </style>
 </head>
 <body>
@@ -583,7 +598,7 @@ function fuel(){return'<h3>رصيد كروت أولى (آخر رصيد معرو�
 function bus(){return R.bus.map(function(x){return'<div class="card"><div class="row">'+plate(x.name)+'<b>'+esc(x.name)+'</b></div>'+facts([[f0(x.km),'كم'],[f3(x.fuel),'بنزين (د.ك)'],[f0(x.fills),'تعبئات'],[f0(x.fpk),'فلس/كم'],[(x.last||'-').slice(5),'آخر إشارة GPS']],'nb')+'</div>'}).join('')}
 function alerts(big){if(clean())return'<div class="hero ok"><div><b>نسخة الإدارة</b><div>التنبيهات لا تظهر فيها.</div></div></div>';
  var F=FROZEN.filter(function(f){return!S.driver||f.name===S.driver});
- return(big?'<div class="hero"><span class="n">'+R.alerts.length+'</span><div><b>تنبيهات تحتاج مراجعة</b><div>'+lbl(R.rg.from)+(R.rg.to!==R.rg.from?' إلى '+lbl(R.rg.to):'')+'</div></div></div>':'')
+ return(big?'<div class="hero"><span class="n">'+R.alerts.length+'</span><div><b>تنبيهات تحتاج مراجعة</b><div>'+lbl(R.rg.from)+(R.rg.to!==R.rg.from?' إلى '+lbl(R.rg.to):'')+'</div></div></div>'+ctlAlerts():'')
  +(F.length?'<div class="al"><h3>توصّل والعدّاد صفر</h3>'+F.map(function(f){return'<button class="ala" data-a="drv" data-v="'+esc(f.name)+'">'+plate(f.name,'red')+'<span class="g"><b>'+esc(f.name)+': عدّاد الـ GPS متوقف</b><small>من '+sday(f.from)+' وصّل '+f0(f.box)+' بوكس والكيلومترات صفر</small></span></button>'}).join('')+'</div>':'')
  +'<div class="al"><h3>التنبيهات</h3>'+(R.alerts.length?R.alerts.map(function(x){return'<button class="ala" data-a="drv" data-v="'+esc(x.name)+'"><span class="g"><b>'+esc(x.name)+': '+x.kind+'</b><small>'+esc(x.detail||'-')+'</small></span><time>'+sday(x.date)+'</time></button>'}).join(''):'<div class="card">لا توجد تنبيهات في هذه الفترة</div>')+'</div><p class="note">التنبيه يظهر عند: أكثر من '+LIM.fillsPerDay+' تعبئة لنفس الكارت في يوم، تعبئة أكبر من '+LIM.bigFillKd+' د.ك، تعبئة في يوم عدّاده صفر، انقطاع إشارة الـ GPS، أو بنزين كيلو أعلى من '+LIM.effFactor+' مرة وسيط الفريق بعد '+LIM.effMinDays+' أيام قراءة. هذا القسم يختفي في نسخة الإدارة.</p>'}
 var inp=function(l,v,t,ph){return'<label class="fld">'+l+'<input type="'+(t||'number')+'" value="'+esc(v==null?'':v)+'" placeholder="'+(ph||'')+'"></label>'};
@@ -594,7 +609,7 @@ var H=function(t,p){return'<div class="lead"><h2>'+t+'</h2>'+(p?'<p>'+p+'</p>':'
 /* ---------- state of the screens ---------- */
 try{var sv=JSON.parse(localStorage.getItem('fcc')||'{}');Object.keys(DEF).forEach(function(k){if(sv[k]!=null)S[k]=sv[k]})}catch(e){}
 var keep=function(){if(U.rep)return;try{localStorage.setItem('fcc',JSON.stringify(S))}catch(e){}};
-var U={tab:'map',car:null,drv:null,day:null,play:null,open:{},sel:{},rep:'',print:false,modal:false,dark:false,dirty:false,fit:false};
+var U={tab:'map',car:null,drv:null,day:null,play:null,open:{},sel:{},rep:'',print:false,modal:false,dark:false,dirty:false,fit:false,pk:{},alt:'',edit:null,rt:null,zd:null};
 var $=function(s){return document.querySelector(s)},all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 var PL={},FROZEN=[],LASTFUEL='',DAYS=[],LIVE=null;
 var owner=function(){return ROLE==='owner'};
@@ -641,8 +656,8 @@ function tools(){return'<div class="card"><label class="fld">شهر التقري
 
 /* ---------- map ---------- */
 var pos=function(u){var m=/q=(-?[\d.]+),(-?[\d.]+)/.exec(u||'');return m?[+m[1],+m[2]]:null};
-function carsAt(){var live=U.day==null,src=live?B.live:B.log.filter(function(r){return r['Date']===DAYS[U.day]}),seen={};
- return src.map(function(r){var n=live?r['Name']:B.nm(r['Name']),p=pos(r['Location']);if(!p||seen[n]||(S.driver&&n!==S.driver&&r['Type']!=='Bus'))return null;seen[n]=1;
+function carsAt(){if(U.rt&&U.rt.day!==B.today)return[];var live=U.day==null,src=live?B.live:B.log.filter(function(r){return r['Date']===DAYS[U.day]}),seen={};
+ return src.map(function(r){var n=live?r['Name']:B.nm(r['Name']),p=pos(r['Location']);if(!p||seen[n]||(U.rt?n!==U.rt.n:S.driver&&n!==S.driver&&r['Type']!=='Bus'))return null;seen[n]=1;
   var km=num(live?r['Km today']:r['Km']);return{n:n,p:p,km:km,o:num(r['Orders']),sp:live?num(r['Speed']):null,c:live?r['Course']:null,st:live?r['Status']:(km>0?'Day':'Stopped'),last:String(r['Last signal']||''),url:r['Location'],bus:r['Type']==='Bus'}}).filter(Boolean)}
 var boxDay=function(d){return B.days.filter(function(o){return o.date===d&&(!S.driver||o.driver===S.driver)}).reduce(function(s,o){return s+o.total},0)};
 var M=null,MK={};
@@ -650,7 +665,7 @@ function mapInit(){if(M||!window.L)return;
  M=L.map('lmap',{zoomControl:false,attributionControl:false,minZoom:8,maxZoom:18,zoomSnap:.5}).setView([29.25,48.02],10.5);
  L.control.attribution({position:'topleft',prefix:false}).addTo(M);
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(M);
- M.on('zoomend',function(){markers()});M.on('dragstart',function(){U.follow=false});M.on('click',function(){if(U.car){U.car=null;mapUI()}})}
+ M.on('zoomend',function(){markers()});M.on('dragstart',function(){U.follow=false});M.on('click',function(e){if(U.zd)return zoneTap(e);if(U.car){U.car=null;mapUI()}})}
 var COLR={Moving:'#1F7A45',Day:'#1F7A45',Stopped:'#8A8170',Offline:'#D8232A'};
 /* plates move away from each other, a line ties each one to its car */
 function spread(C){var A=C.map(function(q){var p=M.project(q.p);return{q:q,x:p.x,y:p.y,lx:p.x,ly:p.y-27,w:q.n.length*8.8+18}}).sort(function(a,b){return a.y-b.y});
@@ -670,19 +685,19 @@ function markers(slide){if(!M||!B)return;var A=spread(carsAt()),seen={};
  Object.keys(MK).forEach(function(n){if(!seen[n]){MK[n].remove();delete MK[n]}})}
 function fitAll(){if(!M)return;var C=carsAt();if(!C.length)return;M.stop();M.fitBounds(L.latLngBounds(C.map(function(q){return q.p})),{paddingTopLeft:[44,158],paddingBottomRight:[66,Math.min(460,(($('#dock')||{}).offsetHeight||200)+104)],maxZoom:15,animate:false})}
 function center(p,z){z=Math.max(M.getZoom(),z||0);var d=(($('#dock')||{}).offsetHeight||200)/2-4,q=M.project(p,z);q.y+=d;M.setView(M.unproject(q,z),z)}
-function pick(n){U.car=U.car===n?null:n;U.follow=!!U.car;mapUI();if(U.car){var q=carsAt().filter(function(x){return x.n===n})[0];if(q)center(q.p,14)}}
+function pick(n){if(U.zd||U.rt)return;U.car=U.car===n?null:n;U.follow=!!U.car;mapUI();if(U.car){var q=carsAt().filter(function(x){return x.n===n})[0];if(q)center(q.p,14)}}
 var ago=function(){return LIVE&&Date.now()-LIVE.got<95e3};
-function topUI(){var C=carsAt(),n=function(s){return C.filter(function(x){return x.st===s}).length},c=function(s,t){return'<span class="chip"><u class="dot" style="background:'+COLR[s]+'"></u>'+n(s)+' '+t+'</span>'};
+function topUI(){if(U.zd||U.rt){$('#mtop').innerHTML='<span class="chip">'+(U.zd?'رسم منطقة':'مشوار '+esc(U.rt.n)+' يوم '+sday(U.rt.day))+'</span>';return}var C=carsAt(),n=function(s){return C.filter(function(x){return x.st===s}).length},c=function(s,t){return'<span class="chip"><u class="dot" style="background:'+COLR[s]+'"></u>'+n(s)+' '+t+'</span>'};
  $('#mtop').innerHTML=U.day==null?'<span class="chip'+(ago()?' lv':'')+'" id="lvc">'+(ago()?'<u class="dot pulse"></u>مباشر':'آخر قراءة '+latin(String((B.live[0]||{})['Updated']||'').slice(11)))+'</span>'+c('Moving','متحركة')+c('Stopped','واقفة')+c('Offline','غير متصلة'):'<span class="chip">آخر مكان لكل سيارة يوم '+sday(DAYS[U.day])+'</span>'}
-function dockUI(){var day=U.day==null?B.today:DAYS[U.day],C=carsAt(),h='',q=U.car&&C.filter(function(x){return x.n===U.car})[0],fr=dow(day)===5?'<br><small>الجمعة</small>':'';
+function dockUI(){var D0=$('#dock');D0.classList.toggle('up',!!U.zd);if(U.zd||U.rt){var H0=U.zd?zoneDock():rtDock(),K0=H0.replace(' still','');U.sh=U.rt?'rt':null;if(D0._h!==K0||!D0.firstChild){D0._h=K0;D0.innerHTML=H0;if(U.zd)$('#zn').value=U.zd.n}return}var day=U.day==null?B.today:DAYS[U.day],C=carsAt(),h='',q=U.car&&C.filter(function(x){return x.n===U.car})[0],fr=dow(day)===5?'<br><small>الجمعة</small>':'';
  if(U.car){var f=fz(U.car),st=q&&STAT[q.st];h='<div class="box sheet'+(U.sh===U.car?' still':'')+'"><div class="row">'+plate(U.car)+'<div class="g"><b>'+esc(U.car)+(q&&q.bus?' (باص)':'')+'</b><div class="sm">'+(q?(st?'<span class="stt '+st[1]+'">'+st[0]+'</span> ':'')+'آخر إشارة '+latin(q.last.slice(5,16)):'لا توجد إشارة في هذا اليوم')+'</div></div><button class="x" data-a="nocar" aria-label="اقفل">'+ic(IC.x)+'</button></div>'
    +(q?'<div class="stats">'+(q.sp!=null?'<div><b>'+nz(f0(q.sp))+'</b><span>كم/س</span></div>':'')+'<div><b>'+nz(f0(q.km))+'</b><span>كم '+(U.day==null?'اليوم':'في اليوم')+'</span></div>'+(q.bus?'':'<div><b>'+nz(f0(q.o))+'</b><span>بوكس</span></div>')+'</div>':'')
-   +(f&&!clean()?'<div class="sm bad"><b>عدّاد الـ GPS متوقف من '+sday(f.from)+'</b></div>':'')+'<div class="btns">'+(q&&q.bus?'':'<button class="btn y" data-a="drv" data-v="'+esc(U.car)+'">كل أرقامه</button>')+(q?'<a class="btn" href="'+esc(q.url)+'" target="_blank" rel="noopener">خرائط جوجل</a>':'')+'</div></div><div class="box">'}
+   +(f&&!clean()?'<div class="sm bad"><b>عدّاد الـ GPS متوقف من '+sday(f.from)+'</b></div>':'')+'<div class="btns">'+(q&&q.bus?'':'<button class="btn y" data-a="drv" data-v="'+esc(U.car)+'">كل أرقامه</button>')+(keyOf(U.car)&&RAW.track?'<button class="btn" data-a="rt" data-v="'+esc(keyOf(U.car)+'|'+day)+'">مشوار اليوم</button>':'')+(keyOf(U.car)&&owner()&&!clean()?'<button class="btn" data-a="carlim" data-v="'+esc(U.car)+'">حدودها</button>':'')+(q?'<a class="btn" href="'+esc(q.url)+'" target="_blank" rel="noopener">خرائط جوجل</a>':'')+'</div></div><div class="box">'}
  else{var D=C.filter(function(x){return!x.bus}),n=FROZEN.filter(function(x){return(!S.driver||x.name===S.driver)&&day>=x.from}).length;
   if(n&&!clean())h+='<button class="story" data-a="tab" data-v="alerts">'+ic(IC.alerts)+'<span class="g">'+(n===1?'سيارة توصّل':n===2?'سيارتان توصّلان':n+' سيارات توصّل')+' والعدّاد صفر</span></button>';
   h+='<div class="box"><div class="stats"><div><b>'+f0(U.day==null?D.reduce(function(s,x){return s+(x.o||0)},0):boxDay(day))+'</b><span>بوكس</span></div><div><b>'+f0(D.reduce(function(s,x){return s+(x.km||0)},0))+'</b><span>كيلومتر</span></div><div><b>'+D.length+'</b><span>سيارات</span></div></div>'}
  U.sh=U.car;var D=$('#dock'),H=h+'<div class="time"><button data-a="play" aria-label="شغّل الأيام">'+ic(U.play?IC.pause:IC.play)+'</button><div class="cl">'+(U.day==null?'الآن':sday(day))+fr+'</div><input id="t" type="range" min="0" max="'+DAYS.length+'" value="'+(U.day==null?DAYS.length:U.day)+'" style="--p:'+((U.day==null?1:U.day/Math.max(1,DAYS.length))*100).toFixed(1)+'%" aria-label="اليوم"></div></div>';var K=H.replace(' still','');if(D._h!==K||!D.firstChild){D._h=K;D.innerHTML=H}}
-function mapUI(slide){if(U.tab!=='map')return;topUI();if(U.drag)U.late=true;else dockUI();markers(slide)}
+function mapUI(slide){if(U.tab!=='map')return;topUI();if(!U.zd)zoneDraw();if(U.drag)U.late=true;else dockUI();markers(slide)}
 function stopPlay(){if(U.play){clearInterval(U.play);U.play=null}}
 
 /* ---------- screens ---------- */
@@ -694,7 +709,7 @@ function driversTab(){return wrap(H('الآن على الطريق')+'<p class="s
 function drvPage(){var keepD=S.driver,n=U.drv;S.driver=n;R=compute();var x=R.sel[0],l=B.live.filter(function(q){return q['Name']===n})[0],s=l?STAT[l['Status']]:null,f=fz(n);
  var h=wrap('<div class="row"><button class="ib" data-a="nodrvp" aria-label="رجوع">'+ic(IC.back)+'</button>'+plate(n)+'<h2 class="g">'+(PL[n]?esc(n):'')+'</h2>'+(s?'<span class="stt '+s[1]+'">'+s[0]+'</span>':'')+'</div>'+period()
  +(f&&!clean()?'<div class="hero"><div><b>عدّاد الـ GPS متوقف من '+sday(f.from)+'</b><div>وصّل '+f0(f.box)+' بوكس والكيلومترات صفر</div></div></div>':'')
- +(l?'<div class="card"><h3>اليوم</h3><div class="stats"><div><b>'+nz(f0(num(l['Speed'])))+'</b><span>كم/س</span></div><div><b>'+nz(f0(num(l['Km today'])))+'</b><span>كيلومتر</span></div><div><b>'+nz(f0(num(l['Orders'])))+'</b><span>بوكس</span></div></div><div class="li" style="border:0;padding:0"><span class="sm g">آخر إشارة '+latin(l['Last signal'])+'</span><button class="chip on" data-a="onmap" data-v="'+esc(n)+'">على الخريطة</button></div></div>':'')
+ +(l?'<div class="card"><h3>اليوم</h3><div class="stats"><div><b>'+nz(f0(num(l['Speed'])))+'</b><span>كم/س</span></div><div><b>'+nz(f0(num(l['Km today'])))+'</b><span>كيلومتر</span></div><div><b>'+nz(f0(num(l['Orders'])))+'</b><span>بوكس</span></div></div><div class="li" style="border:0;padding:0"><span class="sm g">آخر إشارة '+latin(l['Last signal'])+'</span><button class="chip on" data-a="onmap" data-v="'+esc(n)+'">على الخريطة</button>'+(keyOf(n)&&RAW.track?'<button class="chip on" data-a="rt" data-v="'+esc(keyOf(n))+'">مشوار اليوم</button>':'')+'</div></div>':'')
  +(x?facts(dfacts(x),'wh'):'')+bars('o','البوكسات في اليوم','orders',f0,'بوكس')+bars('k','الكيلومترات في اليوم','km',f0,'كم')+bars('f','البنزين في اليوم (د.ك)','fuel',f1,'د.ك')+H('شركاته')+companies()+areas()+(R.cost.cpb!=null?H('تكلفة البوكس')+cost():'')+H('البنزين')+fuel()
  +(R.alerts.length&&!clean()?H('تنبيهاته')+'<div class="al">'+R.alerts.map(function(a){return'<div class="ala"><span class="g"><b>'+a.kind+'</b><small>'+esc(a.detail||'-')+'</small></span><time>'+sday(a.date)+'</time></div>'}).join('')+'</div>':''));
  S.driver=keepD;R=compute();return h}
@@ -716,17 +731,17 @@ var tint=function(map){var m=document.querySelector('meta[name=theme-color]');if
 var key='';
 function draw(){if(!B)return;if(!owner())S.view='clean';if(clean()&&U.tab==='alerts')U.tab='numbers';
  R=compute();var v=$('#view'),y=v.scrollTop,sx=all('#view .filt').map(function(e){return e.scrollLeft}),op={};all('#view details[open]').forEach(function(d){op[d.getAttribute('data-drv')||d.getAttribute('data-card')||d.querySelector('summary').textContent]=1});
- var k=[U.tab,U.drv,U.rep,U.print].join(),same=k===key,isMap=U.tab==='map'&&!U.drv&&!U.rep&&!U.print;key=k;
+ var k=[U.tab,U.tab==='alerts'&&U.alt||'',U.drv,U.rep,U.print].join(),same=k===key,isMap=U.tab==='map'&&!U.drv&&!U.rep&&!U.print;key=k;
  document.body.className=(U.dark?'dark':'')+(U.print?' prn':'');$('#loaded').innerHTML=latin(String(B.loaded).slice(5));
  $('#mapbox').hidden=!isMap;v.hidden=isMap;
  if(isMap){v.innerHTML='';mapInit();topUI();dockUI();}
- else{v.innerHTML=U.print&&!U.rep?printScreen():U.rep?reportScreen():U.drv?drvPage():U.tab==='alerts'?wrap(period()+alerts(true)):U.tab==='drivers'?driversTab():U.tab==='numbers'?numbers():more();
+ else{v.innerHTML=U.print&&!U.rep?printScreen():U.rep?reportScreen():U.drv?drvPage():U.tab==='alerts'?(U.alt==='lim'&&owner()?limits():wrap(altBar()+period()+alerts(true))):U.tab==='drivers'?driversTab():U.tab==='numbers'?numbers():more();
   if(same){v.classList.remove('go');v.scrollTop=y;all('#view .filt').forEach(function(e,i){if(sx[i])e.scrollLeft=sx[i]});all('#view details').forEach(function(d){if(op[d.getAttribute('data-drv')||d.getAttribute('data-card')||d.querySelector('summary').textContent])d.open=true})}
   else{v.scrollTop=0;v.classList.remove('go');void v.offsetWidth;v.classList.add('go');all('#view .filt').forEach(function(e){var c=e.querySelector('[aria-pressed=true]');if(c)e.scrollLeft=c.offsetLeft-e.clientWidth+c.offsetWidth+40})}}
  tint(isMap);U.dirty=false;var n=R.alerts.length;
- navUI(n);
- $('#modal').innerHTML=U.modal?filters():'';if(U.modal&&!U.mo)$('#modal .modal').classList.add('open');U.mo=U.modal;
- if(isMap&&M){M.invalidateSize();if(!U.fit){U.fit=true;fitAll()}markers()}}   /* after the bar below is drawn, so the height is the real one */
+ navUI(n+unseen());
+ $('#modal').innerHTML=U.modal?(U.edit&&CTL?ctlSheet():filters()):'';if(U.modal&&!U.mo)$('#modal .modal').classList.add('open');U.mo=U.modal;
+ if(isMap&&M){M.invalidateSize();if(!U.fit&&!U.rt&&!U.zd){U.fit=true;fitAll()}markers();rtDraw();zoneDraw()}}   /* after the bar below is drawn, so the height is the real one */
 
 /* ---------- tab bar: built once, so the selected capsule can slide ---------- */
 var IF={map:'<path d="M8.6 4 3.9 6.1c-.5.2-.9.8-.9 1.3v11c0 .8.8 1.3 1.5 1l4.1-1.8zM10 4l4 2v14l-4-2zM15.4 6.4l4.1-1.8c.7-.3 1.5.2 1.5 1v11c0 .5-.4 1.1-.9 1.3L15.4 20z"/>',alerts:'<path d="M12 2.8a6 6 0 0 0-6 6v4.3l-1.7 2.8c-.5.8.1 1.9 1 1.9h13.4c.9 0 1.5-1.1 1-1.9L18 13.1V8.800a6 6 0 0 0-6-6zM9.700 19.200h4.600a2.300 2.300 0 0 1-4.600 0z"/>',drivers:'<path d="M3.500 6A1.500 1.500 0 0 0 2 7.500v8A1.500 1.500 0 0 0 3.500 17h.100a3.200 3.200 0 0 1 6.300 0H14V6zM15.400 8.500v6.200a3.200 3.200 0 0 1 4.900 2.300h.700a1 1 0 0 0 1-1v-3.300c0-.4-.1-.7-.4-1l-2.300-2.700a1.500 1.500 0 0 0-1.100-.5z"/><circle cx="6.750" cy="17.500" r="2"/><circle cx="17.200" cy="17.500" r="2"/>',numbers:'<rect x="3.400" y="11.500" width="4.800" height="8.500" rx="1.700"/><rect x="9.600" y="4" width="4.800" height="16" rx="1.700"/><rect x="15.800" y="8" width="4.800" height="12" rx="1.700"/>',more:'<path fill-rule="evenodd" d="M6.200 4.300h11.600a3.300 3.300 0 0 1 0 6.600H6.200a3.300 3.300 0 0 1 0-6.600zm11.500 1.500a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zM6.200 13.100h11.600a3.300 3.300 0 0 1 0 6.600H6.200a3.300 3.300 0 0 1 0-6.600zm.1 1.500a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/>'};
@@ -753,7 +768,7 @@ var API_URL='https://script.google.com/macros/s/AKfycbwwMpbYK9Kr2YHOVL9FZiWipjfq
 try{PASS=localStorage.getItem('fcc-pass')||''}catch(e){}
 var ERR={auth:'كلمة السر غير صحيحة.',locked:'محاولات خاطئة كثيرة. حاول مرة أخرى بعد 10 دقائق.',setup:'كلمة السر لم تُضبط بعد في إعدادات السكريبت.',owner:'هذه العملية لصاحب الحساب فقط.'};
 function call(action,args){
-  var body=JSON.stringify({pass:PASS,action:action,args:args||[]}),save=action!=='data'&&action!=='month';if(save)saves++;
+  var body=JSON.stringify({pass:PASS,action:action,args:args||[]}),save=['data','month','control','saveRules'].indexOf(action)<0;if(save)saves++;
   var p=fetch(API_URL,{method:'POST',body:body,redirect:'follow'}).then(function(r){return r.json()});
   if(save)p.then(function(){saves++;setTimeout(keepData,0)},function(){saves++});
   return p}
@@ -766,12 +781,13 @@ function fresh(text,bad){var el=$('#fresh');el.textContent=text?'، '+text:'';el
 function show(role,data){
   ROLE=role;RAW=data;B=build(RAW);R=compute();derive();applyLive();
   $('#load').hidden=true;$('#login').hidden=true;$('#app').hidden=false;
+  ctlLoad();
   if(U.drag){U.late=true;return}   /* a sheet is under the finger: redraw when it is let go */
-  if(U.tab==='map'&&!U.drv&&!U.rep&&!U.print&&M){if(U.play||U.hold)return;draw()}
+  if(U.tab==='map'&&!U.drv&&!U.rep&&!U.print&&M){if(U.play||U.hold||U.zd)return;draw()}
   else if(U.dirty||U.modal||U.print||(document.activeElement&&$('#view').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))){$('#loaded').innerHTML=latin(String(B.loaded).slice(5))}   /* never wipe what is being typed */
   else draw()}
 function showLogin(msg){tint(false);stopPlay();$('#load').hidden=true;$('#app').hidden=true;$('#login').hidden=false;$('#login-msg').textContent=msg||''}
-function forget(){PASS='';LIVE=null;dropData();try{localStorage.removeItem('fcc-pass')}catch(e){}}
+function forget(){PASS='';LIVE=null;CTL=null;ctlAt=0;U.rt=U.zd=U.edit=null;U.pk={};U.alt='';rtDraw();zoneDraw();dropData();try{localStorage.removeItem('fcc-pass')}catch(e){}}
 function load(first){
   if(!PASS)return showLogin('');
   if(first&&!B){var k=keptData();if(k)try{show(k.role,k.data)}catch(e){B=RAW=null;dropData()}}
@@ -825,6 +841,136 @@ function liveUI(){if(U.hold||U.play||U.print||U.rep||U.drv)return;
  if(U.tab==='map'){if(U.day!=null)return;mapUI(true);if(U.car&&U.follow){var q=carsAt().filter(function(x){return x.n===U.car})[0];if(q)center(q.p)}}
  else if(U.tab==='drivers'&&$('#lvl')){$('#lvl').innerHTML=liveList();$('#lvt').innerHTML=updated()}}
 
+/* ---------- limits of each car, their alerts, the day's route and the zones (Jan 2, 2027) ----------
+   The limits are kept by the server (tab "Control" of Fleet Settings). The checker in the GPS project compares
+   the cars with them every 5 minutes, and repeats them in Wialon. This page only shows and edits them. */
+var CTL=null,ctlAt=0,ctlBusy=false,RT=null,ZL=null;
+var LIMS=[['hours','وقت الشغل','إنذار إذا تحركت السيارة خارجه'],['zone','المنطقة','إنذار إذا خرجت السيارة منها'],['speed','السرعة','إنذار إذا تجاوزت الحد'],['lost','انقطاع الإشارة','إنذار إذا سكت جهاز التتبع'],['fuel','البنزين','إنذار إذا زادت تعبئة اليوم'],['svc','الصيانة والزيت','تذكير حسب الكيلومترات']];
+var KIND={hours:'خارج وقت الشغل',speed:'تجاوز السرعة',zone:'خارج المنطقة',lost:'انقطاع الإشارة',fuel:'حد البنزين',svc:'موعد الصيانة'};
+var DNAME=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],DORD=[6,0,1,2,3,4,5];
+var carKeys=function(){return B.map.filter(function(m){return m['Wialon unit']&&String(m['Active (Y/N)']||'Y').toUpperCase()!=='N'}).map(function(m){return{k:m['Wialon unit'].split(/\s+/)[0],n:m['Name'],bus:m['Type']==='Bus'}})};
+var keyOf=function(n){var c=carKeys().filter(function(x){return x.n===n})[0];return c?c.k:''},nameOf=function(k){var c=carKeys().filter(function(x){return x.k===k})[0];return c?c.n:k};
+var picked=function(){var C=carKeys(),p=C.filter(function(c){return U.pk[c.k]});return p.length?p:C};
+var rule=function(k){return CTL&&CTL.rules.cars[k]||{}},zoneOf=function(id){return CTL.rules.zones.filter(function(z){return z.id===id})[0]};
+/* two questions at the same moment: the second can be turned away while the ticket is being read, so it asks again */
+function track(o,n){var w=RAW&&RAW.track;if(!w||!w.url||!w.t)return Promise.reject(new Error('track'));o.t=w.t;return fetch(w.url,{method:'POST',body:JSON.stringify(o),redirect:'follow'}).then(function(r){return r.json()}).then(function(x){if(x.ok||!/^(ticket|live)$/.test(x.error)||n>1)return x;return new Promise(function(y){setTimeout(y,4000)}).then(function(){return track(o,(n||0)+1)})})}
+function ctlLoad(force){if(!B||!PASS||!owner()||ctlBusy||(!force&&Date.now()-ctlAt<4*60e3))return;ctlBusy=true;ctlAt=Date.now();var pass=PASS,n=saves;
+ call('control').then(function(r){ctlBusy=false;if(pass!==PASS||!B||n!==saves)return;if(!r.ok){if(!CTL){U.ctlErr=true;ctlUI()}return}
+  U.ctlErr=false;CTL=Object.assign(CTL||{at:0,wia:'',odo:{}},{rules:r.rules,alerts:r.alerts.map(function(a){return{time:a[0],key:a[1],name:a[2],k:a[3],d:a[4],u:+a[5]||0}}).reverse()});ctlUI();ctlStatus()
+ }).catch(function(){ctlBusy=false;if(!CTL){U.ctlErr=true;ctlUI()}})}
+function ctlStatus(){var pass=PASS;track({what:'status'}).then(function(x){if(pass!==PASS||!CTL||!x.ok||!x.odo)return;CTL.at=x.at;CTL.wia=x.wia;CTL.odo=x.odo;ctlUI()}).catch(function(){})}
+var newest=function(){return CTL?CTL.alerts.reduce(function(m,a){return Math.max(m,a.u)},0):0},unseen=function(){if(!CTL||clean())return 0;var s=0;try{s=+localStorage.getItem('fcc-seen')||0}catch(e){}return CTL.alerts.filter(function(a){return a.u>s}).length};
+function ctlUI(){if(!B||!R)return;if(U.tab==='alerts'&&!U.drv&&!U.rep&&!U.print&&!U.modal&&!U.drag)draw();else navUI(R.alerts.length+unseen())}
+
+/* the alerts of these limits, in the chosen period */
+function ctlAlerts(){if(!CTL){return U.ctlErr?'<div class="al"><h3>إنذارات الحدود</h3><div class="card"><span>تعذر تحميل إنذارات الحدود.</span><button class="btn" data-a="ctlref">إعادة المحاولة</button></div></div>':''}
+ var A=CTL.alerts.filter(function(a){var d=a.time.slice(0,10);return d>=R.rg.from&&d<=R.rg.to&&(!S.driver||a.name===S.driver)}),n=U.more?A.length:30,any=Object.keys(CTL.rules.cars).length;
+ if(A.length)try{localStorage.setItem('fcc-seen',Math.max(newest(),+localStorage.getItem('fcc-seen')||0))}catch(e){}
+ return'<div class="al"><h3>إنذارات الحدود</h3>'+(A.length?A.slice(0,n).map(function(a){return'<button class="ala" data-a="rt" data-v="'+esc(a.key+'|'+a.time.slice(0,10))+'"><span class="g"><b>'+esc(a.name)+': '+esc(KIND[a.k]||a.k)+'</b><small>'+esc(a.d)+'</small></span><time>'+sday(a.time.slice(0,10))+'<br>'+latin(a.time.slice(11))+'</time></button>'}).join(''):'<div class="card"><span>'+(any?'لا توجد إنذارات في هذه الفترة':'لم تحدد أي حد بعد')+'</span>'+(any?'':'<button class="btn y" data-a="alt" data-v="lim">حدود السيارات</button>')+'</div>')+'</div>'+(A.length>n?'<button class="btn" data-a="more">عرض الكل ('+A.length+')</button>':'')}
+var altBar=function(){return owner()&&!clean()?'<div class="btns"><button class="btn'+(U.alt==='lim'?'':' y')+'" data-a="alt" data-v="">التنبيهات</button><button class="btn'+(U.alt==='lim'?' y':'')+'" data-a="alt" data-v="lim">حدود السيارات</button></div>':''};
+
+/* one limit in words */
+function daysTxt(d){var off=DORD.filter(function(x){return d.indexOf(x)<0});return!off.length?'كل الأيام':off.length<3?'ما عدا '+off.map(function(x){return DNAME[x]}).join(' و'):DORD.filter(function(x){return d.indexOf(x)>=0}).map(function(x){return DNAME[x]}).join('، ')}
+function limTxt(f,v,k){if(v==null)return'';
+ if(f==='hours')return'من '+latin(v.f)+' إلى '+latin(v.t)+'، '+daysTxt(v.d);
+ if(f==='zone')return v.map(function(id){var z=zoneOf(id);return z?esc(z.n):''}).filter(Boolean).join(' أو ');
+ if(f==='speed')return v+' كم/س';
+ if(f==='lost')return'بعد '+v+' ساعة';
+ if(f==='fuel')return[v.kd?v.kd+' د.ك في اليوم':'',v.n?v.n+(v.n>10||v.n<3?' تعبئة':' تعبئات')+' في اليوم':''].filter(Boolean).join('، ');
+ var o=k&&CTL.odo[k],left=o?v.at+v.every-o[0]:null;return'كل '+f0(v.every)+' كم'+(left==null?'':left>0?'، باقي '+f0(left)+' كم':'، فات موعدها بـ '+f0(-left)+' كم')}
+function limits(){if(!CTL)return wrap(altBar()+'<div class="card">'+(U.ctlErr?'<span>تعذر تحميل الحدود.</span><button class="btn" data-a="ctlref">إعادة المحاولة</button>':'جاري التحميل…')+'</div>');
+ var C=carKeys(),P=picked(),allOn=P.length===C.length,has=C.filter(function(c){return Object.keys(rule(c.k)).length});
+ return wrap(altBar()+'<div class="lead"><h3>اختر السيارات</h3><p>سيارة واحدة أو أكثر، أو الكل</p></div><div class="wr"><button class="chip pk" data-a="cpk" data-v="" aria-pressed="'+allOn+'">الكل</button>'+C.map(function(c){return'<button class="chip pk" data-a="cpk" data-v="'+esc(c.k)+'" aria-pressed="'+(!allOn&&!!U.pk[c.k])+'">'+esc(c.n)+(c.bus?' (باص)':'')+'</button>'}).join('')+'</div>'
+ +'<div class="list">'+LIMS.map(function(l){var t=P.map(function(c){return limTxt(l[0],rule(c.k)[l[0]],P.length===1?c.k:'')}),same=t.every(function(x){return x===t[0]});return'<button class="li lim" data-a="lim" data-v="'+l[0]+'"><span class="g"><b>'+l[1]+'</b><small class="'+(t.some(Boolean)?'on':'')+'">'+(same?t[0]||'غير محدد':'مختلف بين السيارات')+'</small></span></button>'}).join('')+'</div>'
+ +(has.length?'<h3>السيارات التي لها حدود</h3><div class="list">'+has.map(function(c){var r=rule(c.k);return'<button class="li lim" data-a="cone" data-v="'+esc(c.k)+'">'+plate(c.n)+'<span class="g"><b>'+esc(c.n)+'</b><small>'+LIMS.filter(function(l){return r[l[0]]!=null}).map(function(l){return l[1]+': '+limTxt(l[0],r[l[0]],c.k)}).join('<br>')+'</small></span></button>'}).join('')+'</div>':'')
+ +'<h3>وصول الإنذارات</h3><div class="card"><span>تظهر في التنبيهات هنا'+(CTL.rules.email!==false?'، وتصلك على الإيميل':'')+(CTL.wia==='on'?'، وعلى تطبيق Wialon':'')+'، حتى لو البرنامج مقفول.</span><button class="btn" data-a="cmail">'+(CTL.rules.email!==false?'إيقاف الإيميل':'تشغيل الإيميل')+'</button><p class="note">'+(CTL.at?'آخر فحص للسيارات '+latin(kwt(CTL.at).slice(5))+'، والفحص كل 5 دقائق. ':'')+({on:'الحدود والمناطق مسجلة على Wialon أيضًا.',off:'مفتاح Wialon لا يسمح بتسجيل الحدود عليه حاليًا، والفحص يعمل من البرنامج.',error:'تعذر تسجيل آخر تعديل على Wialon، وتتكرر المحاولة تلقائيًا.'}[CTL.wia]||'')+' البنزين والصيانة يُفحصان من البرنامج فقط.</p></div>')}
+
+/* the sheet of one limit */
+function ctlSheet(){var f=U.edit,l=LIMS.filter(function(x){return x[0]===f})[0],P=picked(),vals=P.map(function(c){return rule(c.k)[f]}),set=vals.some(function(v){return v!=null}),v=vals[0]!=null&&vals.every(function(x){return JSON.stringify(x)===JSON.stringify(vals[0])})?vals[0]:null,h='';
+ var chip=function(a,val,t,on){return'<button class="chip" data-a="'+a+'" data-v="'+val+'" aria-pressed="'+!!on+'">'+t+'</button>'},inp2=function(id,t,x,ph){return'<label class="fld">'+t+'<input id="'+id+'" type="number" min="0" step="any" inputmode="decimal" value="'+(x==null?'':esc(x))+'" placeholder="'+(ph||'')+'"></label>'};
+ if(f==='hours')h='<label class="fld">من<input id="l-f" type="time" value="'+(v?v.f:'')+'"></label><label class="fld">إلى<input id="l-t" type="time" value="'+(v?v.t:'')+'"></label><div class="wk" id="l-d">'+DORD.map(function(d){return chip('ltog',d,DNAME[d].replace('ال',''),v?v.d.indexOf(d)>=0:true)}).join('')+'</div><p class="note">إذا تحركت السيارة خارج هذا الوقت أو في يوم غير محدد يصلك إنذار. الوقت الذي يمتد بعد منتصف الليل يُكتب كما هو، مثل من '+latin('16:00')+' إلى '+latin('02:00')+'.</p>';
+ if(f==='zone'){var Z=CTL.rules.zones,pre=U.zpre||v||[];h=(Z.length?'<div id="l-z" style="display:flex;flex-direction:column;gap:8px">'+Z.map(function(z){return'<div class="zrow">'+chip('ltog',z.id,esc(z.n),pre.indexOf(z.id)>=0)+'<button class="chip" data-a="zedit" data-v="'+z.id+'">تعديل</button></div>'}).join('')+'</div>':'<p>لا توجد مناطق بعد. ارسم أول منطقة على الخريطة.</p>')+'<button class="btn'+(Z.length?'':' y')+'" data-a="znew">ارسم منطقة جديدة</button><p class="note">إذا خرجت السيارة من المنطقة يصلك إنذار. إذا اخترت أكثر من منطقة، يصلك الإنذار عند الخروج منها كلها.</p>'}
+ if(f==='speed')h=inp2('l-v','أقصى سرعة (كم/س)',v,'100')+'<p class="note">يصلك إنذار بأعلى سرعة وصلتها السيارة ومكانها.</p>';
+ if(f==='lost')h='<div class="wr" id="l-h">'+[6,12,18,24,48].map(function(x){return chip('lone',x,x+' ساعة',(v||18)===x)}).join('')+'</div><p class="note">جهاز السيارة الواقفة ينام وقد يسكت حتى 14 ساعة، فالأقل من 18 ساعة يرسل إنذارات كثيرة لسيارات واقفة فقط.</p>';
+ if(f==='fuel')h=inp2('l-kd','د.ك في اليوم',v&&v.kd||null,'بدون حد')+inp2('l-n','عدد التعبئات في اليوم',v&&v.n||null,'بدون حد')+'<p class="note">يُحسب من حركات كروت أولى المسجلة، وتُفحص كل ساعة.</p>';
+ if(f==='svc'){var one=P.length===1?P[0]:null,o=one&&CTL.odo[one.k];h=inp2('l-e','كل كم كيلومتر',v&&v.every||(set&&vals.filter(Boolean).every(function(x){return x.every===vals.filter(Boolean)[0].every})?vals.filter(Boolean)[0].every:null),'5000')+(one?inp2('l-at','العدّاد عند آخر صيانة',v?v.at:o?o[0]:null):'')+'<p class="note">'+(one?(o?'العدّاد الآن على Wialon: '+latin(f0(o[0]))+' كم. ':''):'السيارة التي ليس لها حد سابق تبدأ العد من الآن. ')+'عدّاد Wialon قد يختلف عن عدّاد لوحة السيارة. يصلك تذكير قبل الموعد بـ 300 كم وعند الموعد.</p>'+(set?'<button class="btn" data-a="svcdone">تمت الصيانة اليوم</button>':'')}
+ return'<div class="modal" data-a="closem"><div data-a="stay"><div class="row"><div class="g"><h2>'+l[1]+'</h2><p class="sm">'+(P.length===carKeys().length?'كل السيارات ('+P.length+')':P.map(function(c){return esc(c.n)}).join('، '))+(set&&v==null?'، والحد الحالي مختلف بينها':'')+'</p></div><button class="x" data-a="closem" aria-label="اقفل">'+ic(IC.x)+'</button></div>'+h+'<div class="btns">'+(set?'<button class="btn" data-a="limdel">إزالة الحد</button>':'')+(f==='zone'&&!CTL.rules.zones.length?'':'<button class="btn y" data-a="limsave">حفظ</button>')+'</div></div></div>'}
+function limSave(patch,msg,btn,done){if(btn)btn.disabled=true;say(true,'جاري الحفظ…');
+ call('saveRules',[patch]).then(function(r){if(!r.ok){if(btn)btn.disabled=false;return say(false,'لم يتم الحفظ: '+({hours:'راجع الوقت والأيام.',number:'الرقم غير مقبول.',shape:'المنطقة تحتاج 3 نقاط واسمًا.',full:'وصلت لأقصى عدد مسموح.',owner:ERR.owner,auth:ERR.auth}[r.error]||r.error))}
+  ctlAt=Date.now();CTL.rules=r.rules;if(done)done(r);U.modal=false;U.edit=null;U.zpre=null;draw();say(true,msg);
+  track({what:'apply'}).then(function(x){if(!CTL||!x.ok)return;if(x.wia==='later')return setTimeout(ctlStatus,9000);CTL.wia=x.wia;ctlUI()}).catch(function(){})
+ }).catch(function(e){if(btn)btn.disabled=false;say(false,'لم يتم الحفظ: '+e.message)})}
+var forAll=function(f,val){var s={};picked().forEach(function(c){var o={};o[f]=typeof val==='function'?val(c):val;s[c.k]=o});return{set:s}};
+var whoTxt=function(){var P=picked();return P.length===carKeys().length?'كل السيارات':P.length===1?P[0].n:P.length+' سيارات'};
+var on=function(sel){return all(sel+' [aria-pressed=true]').map(function(b){return b.getAttribute('data-v')})};
+
+/* a car's route on one day, drawn from Wialon's own points */
+var mins=function(s){var m=Math.round(s/60);return m<60?m+' د':Math.floor(m/60)+' س'+(m%60?' '+m%60+' د':'')},hm=function(s){return new Date(Math.min(s,86399)*1000).toISOString().slice(11,16)};
+function rtOpen(k,day){stopPlay();U.zd=null;U.rt={k:k,n:nameOf(k),day:day>B.today?B.today:day,d:null,fit:true};U.tab='map';U.drv=null;U.day=null;U.car=null;U.stop=null;draw();rtLoad()}
+function rtLoad(quiet){var q=U.rt;if(!q)return;q.got=Date.now();if(!quiet){q.d=null;q.err='';mapUI()}var day=q.day;
+ track({what:'route',car:q.k,day:day}).then(function(x){if(U.rt!==q||q.day!==day)return;if(!x.ok||!x.line)throw new Error(x.error);q.d=x;if(!x.line.length)q.fit=false;rtDraw();mapUI()}).catch(function(e){if(U.rt!==q||q.day!==day||q.d)return;if(e&&e.message==='ticket'&&!busy)load(false);q.err='تعذر تحميل المشوار.';mapUI()})}
+function rtDraw(){if(!M)return;if(RT){RT.remove();RT=null}var q=U.rt;if(!q||!q.d||!q.d.line.length)return;RT=L.layerGroup().addTo(M);var P=q.d.line,lim=owner()?rule(q.k).speed||0:0,run=[],hot=false;
+ var put=function(){if(run.length>1){L.polyline(run,{color:'#fff',weight:8,opacity:.85,interactive:false}).addTo(RT);L.polyline(run,{color:hot?'#D8232A':'#0A6CFF',weight:4.5,opacity:.95,interactive:false}).addTo(RT)}};
+ P.forEach(function(p,i){var h=lim>0&&p[3]>lim;if(i&&h!==hot){put();run=[run[run.length-1]]}hot=i?h:false;run.push([p[0],p[1]])});put();
+ q.d.stops.forEach(function(s,i){L.marker([s[0],s[1]],{icon:L.divIcon({className:'',html:'<div class="sn'+(U.stop===i?' on':'')+'">'+(i+1)+'</div>',iconSize:[0,0]}),zIndexOffset:U.stop===i?900:i}).on('click',function(e){L.DomEvent.stopPropagation(e);ACT.stop(i)}).addTo(RT)});
+ if(q.fit){q.fit=false;rtFit()}}
+function rtFit(){var q=U.rt;if(!M||!q||!q.d||!q.d.line.length)return;M.stop();M.fitBounds(L.latLngBounds(q.d.line.map(function(p){return[p[0],p[1]]})),{paddingTopLeft:[30,130],paddingBottomRight:[40,Math.min(470,(($('#dock')||{}).offsetHeight||260)+104)],maxZoom:16,animate:false})}
+function rtDock(){var q=U.rt,d=q.d,t=B.today;
+ return'<div class="box sheet'+(U.sh==='rt'?' still':'')+'"><div class="row">'+plate(q.n)+'<div class="g"><b>'+esc(q.n)+'</b><div class="sm">'+(d&&d.first!=null&&d.line.length>1?'أول إشارة '+latin(hm(d.first))+'، آخر إشارة '+latin(hm(d.last)):'مشوار اليوم')+'</div></div><button class="x" data-a="nocar" aria-label="اقفل">'+ic(IC.x)+'</button></div>'
+ +(d&&d.line.length>1?'<div class="stats"><div><b>'+f1(d.km)+'</b><span>كم</span></div><div><b>'+d.stops.length+'</b><span>وقفات</span></div><div><b>'+d.top+'</b><span>أعلى سرعة</span></div></div>'+(d.stops.length?'<div class="stp">'+d.stops.map(function(s,i){return'<button data-a="stop" data-v="'+i+'"><b>'+(i+1)+'. '+hm(s[2])+'</b>وقفت '+mins(s[3]-s[2])+'</button>'}).join('')+'</div>':'')
+  :'<p class="sm" style="padding:14px 0;text-align:center">'+(q.err||(d?'لا توجد حركة مسجلة لهذه السيارة في هذا اليوم.':'جاري تحميل المشوار…'))+'</p>'+(q.err?'<div class="btns"><button class="btn" data-a="rtre">إعادة المحاولة</button></div>':''))
+ +'<div class="dayp"><button class="ib" data-a="rtday" data-v="-1" aria-label="اليوم السابق">'+ic(IC.back)+'</button><label class="fld g"><input id="rt-day" type="date" max="'+t+'" value="'+q.day+'" aria-label="اليوم"></label><button class="ib" data-a="rtday" data-v="1" aria-label="اليوم التالي"'+(q.day>=t?' disabled':'')+'>'+ic('<path d="M15 5l-7 7 7 7" stroke-width="2.6"/>')+'</button></div></div>'}
+
+/* drawing a zone: each tap on the map adds a corner, a corner can be dragged */
+function zoneOpen(z){stopPlay();U.zd=z?{id:z.id,n:z.n,p:z.p.map(function(q){return q.slice()})}:{id:null,n:'',p:[]};U.rt=null;U.modal=false;U.edit=null;U.tab='map';U.drv=null;U.day=null;U.car=null;draw();zoneDraw();
+ if(z&&M)M.fitBounds(L.latLngBounds(z.p),{paddingTopLeft:[50,150],paddingBottomRight:[60,Math.min(420,(($('#dock')||{}).offsetHeight||260)+104)],maxZoom:16,animate:false})}
+function zoneDraw(){if(!M)return;if(ZL){ZL.remove();ZL=null}var z=U.zd,show=!z&&!U.rt&&U.car&&CTL&&owner()&&!clean()?(rule(keyOf(U.car)).zone||[]).map(zoneOf).filter(Boolean):[];if(!z&&!show.length)return;ZL=L.layerGroup().addTo(M);
+ var poly=function(p,f){return L.polygon(p,{color:'#111',weight:2.5,fillColor:'#FFC914',fillOpacity:f,interactive:false}).addTo(ZL)};
+ if(!z)return show.forEach(function(q){poly(q.p,.18)});
+ if(CTL)CTL.rules.zones.forEach(function(q){if(q.id!==z.id)L.polygon(q.p,{color:'#55555c',weight:1.5,dashArray:'5 5',fillOpacity:.05,interactive:false}).addTo(ZL)});
+ var P=poly(z.p,.3);z.p.forEach(function(q,i){L.marker(q,{draggable:true,icon:L.divIcon({className:'',html:'<div class="zp"></div>',iconSize:[0,0]}),zIndexOffset:3000}).on('drag',function(e){var a=e.target.getLatLng();z.p[i]=[a.lat,a.lng];P.setLatLngs(z.p)}).on('click',function(e){L.DomEvent.stopPropagation(e)}).addTo(ZL)})}
+function zoneDock(){var z=U.zd,n=z.p.length;return'<div class="box"><div class="row"><div class="g"><b>'+(z.id?'تعديل المنطقة':'منطقة جديدة')+'</b><div class="sm">'+(n<3?'اضغط على الخريطة لتحديد أركان المنطقة'+(n?'، باقي '+(3-n):''):'اضغط لإضافة ركن، أو اسحب أي ركن لتعديله')+'</div></div><button class="x" data-a="zcancel" aria-label="إلغاء">'+ic(IC.x)+'</button></div><label class="fld" style="background:var(--soft);margin:12px 0">اسم المنطقة<input id="zn" type="text" maxlength="30" autocomplete="off"></label><div class="btns">'+(z.id?'<button class="btn" data-a="zdel">حذف المنطقة</button>':'')+(n&&!z.id?'<button class="btn" data-a="zundo">تراجع عن آخر ركن</button>':'')+'<button class="btn y" data-a="zsave"'+(n<3?' disabled':'')+'>حفظ</button></div></div>'}
+function zoneTap(e){var z=U.zd;if(z.p.length>=60)return;z.p.push([e.latlng.lat,e.latlng.lng]);zoneDraw();dockUI()}
+
+var CACT={
+ alt:function(v){U.alt=v;U.more=false;ctlLoad()},more:function(){U.more=true},ctlref:function(){U.ctlErr=false;ctlLoad(true)},
+ cpk:function(v){if(!v)U.pk={};else if(U.pk[v])delete U.pk[v];else U.pk[v]=1},cone:function(v){U.pk={};U.pk[v]=1;draw();$('#view').scrollTop=0;return false},
+ carlim:function(v){U.pk={};U.pk[keyOf(v)]=1;U.tab='alerts';U.alt='lim';U.car=null;U.rt=null;U.drv=null;ctlLoad()},
+ lim:function(v){U.edit=v;U.zpre=null;U.modal=true},
+ ltog:function(v,e){e.setAttribute('aria-pressed',String(e.getAttribute('aria-pressed')!=='true'));return false},
+ lone:function(v,e){all('#l-h .chip').forEach(function(b){b.setAttribute('aria-pressed',String(b===e))});return false},
+ limdel:function(v,e){var f=U.edit;limSave(forAll(f,null),'تمت إزالة الحد من '+whoTxt()+'.',e);return false},
+ limsave:function(v,e){var f=U.edit,g=function(id){return $('#'+id).value.trim()},x;
+  if(f==='hours'){x={f:g('l-f').slice(0,5),t:g('l-t').slice(0,5),d:on('#l-d').map(Number)};if(!x.f||!x.t){say(false,'اكتب وقت البداية والنهاية.');return false}if(!x.d.length){say(false,'اختر يومًا واحدًا على الأقل.');return false}}
+  if(f==='zone'){x=on('#l-z');if(!x.length){say(false,'اختر منطقة أو ارسم واحدة.');return false}}
+  if(f==='speed'){x=num(g('l-v'));if(!x||x<20||x>200||x%1){say(false,'اكتب سرعة من 20 إلى 200.');return false}}
+  if(f==='lost')x=+on('#l-h')[0];
+  if(f==='fuel'){x={kd:num(g('l-kd'))||0,n:num(g('l-n'))||0};if(!x.kd&&!x.n){say(false,'اكتب حدًا واحدًا على الأقل.');return false}if(x.n%1){say(false,'عدد التعبئات رقم صحيح.');return false}}
+  if(f==='svc'){var ev=num(g('l-e')),at=$('#l-at')?num(g('l-at')):null;if(!ev||ev<500||ev>100000||ev%1){say(false,'اكتب عدد الكيلومترات من 500 إلى 100000.');return false}
+   if($('#l-at')&&(at==null||at<0)){say(false,'اكتب قراءة العدّاد.');return false}
+   if(!$('#l-at')&&picked().some(function(c){return!rule(c.k).svc&&!CTL.odo[c.k]})){say(false,'قراءة العدّاد لم تصل من Wialon بعد. حاول بعد لحظات.');ctlStatus();return false}
+   x=function(c){return{every:ev,at:at!=null?Math.round(at):rule(c.k).svc?rule(c.k).svc.at:CTL.odo[c.k][0]}}}
+  limSave(forAll(f,x),'تم الحفظ على '+whoTxt()+'.',e);return false},
+ svcdone:function(v,e){var P=picked().filter(function(c){return rule(c.k).svc}),s={};if(P.some(function(c){return!CTL.odo[c.k]})){say(false,'قراءة العدّاد لم تصل من Wialon بعد. حاول بعد لحظات.');ctlStatus();return false}
+  P.forEach(function(c){s[c.k]={svc:{every:rule(c.k).svc.every,at:CTL.odo[c.k][0]}}});limSave({set:s},'تم تسجيل الصيانة، والعد بدأ من جديد.',e);return false},
+ cmail:function(v,e){var go=CTL.rules.email===false;limSave({email:go},go?'الإنذارات ستصلك على الإيميل.':'توقف إيميل الإنذارات.',e);return false},
+ znew:function(){zoneOpen(null);return false},zedit:function(v){zoneOpen(zoneOf(v));return false},
+ zundo:function(){U.zd.p.pop();zoneDraw();dockUI();return false},
+ zcancel:function(){U.zd=null;zoneDraw();U.tab='alerts';U.alt='lim';U.edit='zone';U.modal=true},
+ zsave:function(v,e){var z=U.zd,n=$('#zn').value.trim();if(!n){say(false,'اكتب اسم المنطقة.');$('#zn').focus();return false}var p={zone:{id:z.id,n:n,p:z.p}};
+  if(!z.id)p.set=forAll('zone',function(c){return(rule(c.k).zone||[]).concat('new')}).set;
+  limSave(p,z.id?'تم تعديل المنطقة.':'تم حفظ المنطقة على '+whoTxt()+'.',e,function(){U.zd=null;zoneDraw();U.tab='alerts';U.alt='lim'});return false},
+ zdel:function(v,e){if(!U.zd.sure){U.zd.sure=true;e.textContent='تأكيد الحذف';say(true,'المنطقة ستُحذف من كل السيارات. اضغط تأكيد الحذف.');return false}limSave({delZone:U.zd.id},'تم حذف المنطقة.',e,function(){U.zd=null;zoneDraw();U.tab='alerts';U.alt='lim'});return false},
+ rt:function(v){var p=v.split('|');rtOpen(p[0],p[1]||B.today);return false},
+ rtday:function(v){U.rt.day=add(U.rt.day,+v);U.rt.fit=true;U.stop=null;rtLoad();return false},rtre:function(){rtLoad();return false},
+ stop:function(v){U.stop=+v;var s=U.rt.d.stops[+v];rtDraw();center([s[0],s[1]],15);return false}
+};
+document.addEventListener('change',function(ev){if(ev.target.id==='rt-day'&&U.rt&&isDay(ev.target.value)){U.rt.day=ev.target.value>B.today?B.today:ev.target.value;U.rt.fit=true;U.stop=null;rtLoad()}});
+document.addEventListener('input',function(ev){if(ev.target.id==='zn'&&U.zd)U.zd.n=ev.target.value});
+/* the keyboard of the phone must not cover a sheet */
+if(window.visualViewport)visualViewport.addEventListener('resize',function(){var k=Math.max(0,window.innerHeight-visualViewport.height-visualViewport.offsetTop);document.documentElement.style.setProperty('--kb',(k>80?k:0)+'px')});
+
+
 /* ---------- buttons ---------- */
 var val=function(box,k){var e=box.querySelector('[data-k="'+k+'"]');return e?String(e.value).trim():''};
 var fail=function(res){return'لم يتم الحفظ: '+(ERR[res.error]||res.error)};
@@ -832,19 +978,19 @@ function cardSave(steps,done,btn){var i=0;say(true,'جاري الحفظ…');btn
  var next=function(){if(i>=steps.length){U.dirty=false;draw();return say(true,done+' سيظهر في الأرقام بعد مزامنة البنزين التالية.')}
   call('saveCard',steps[i++]).then(function(res){if(!res.ok){btn.disabled=false;return say(false,fail(res))}RAW.cards=res.cards;next()}).catch(function(e){btn.disabled=false;say(false,'لم يتم الحفظ: '+e.message)})};next()}
 var ACT={
- tab:function(v){stopPlay();if(v==='map'&&U.tab==='map'&&!U.drv){U.day=null;U.car=null;U.fit=false}U.tab=v;U.drv=null;U.rep='';U.open={}},
+ tab:function(v){stopPlay();if(U.rt||U.zd){U.rt=U.zd=null;rtDraw();zoneDraw();U.car=null;U.fit=false}U.edit=null;U.more=false;if(v==='map'&&U.tab==='map'&&!U.drv){U.day=null;U.car=null;U.fit=false}U.tab=v;U.drv=null;U.rep='';U.open={}},
  ref:function(){lastAsk=0;load(false);poll(true);return false},
  per:function(v){if(v==='custom'&&S.period!=='custom'){var g=range();S.from=g.kind==='all'?add(g.to,-29):g.from;S.to=g.to}S.period=v;U.sel={};keep()},
- filters:function(){U.modal=true},closem:function(){U.modal=false},stay:function(){return false},
+ filters:function(){U.edit=null;U.modal=true},closem:function(){U.modal=false;U.edit=null;U.zpre=null},stay:function(){return false},
  nodrv:function(){S.driver='';keep()},noco:function(){S.company='';keep()},full:function(){S.view='full';keep()},view:function(v){S.view=v;keep()},
- reset:function(){Object.assign(S,DEF);U.modal=false;U.sel={};keep()},
+ reset:function(){Object.assign(S,DEF);U.modal=false;U.edit=null;U.sel={};keep()},
  met:function(v){S.metric=v;keep()},rk:function(v){U.open[v]=!U.open[v]},only:function(v){S.driver=S.driver===v?'':v;keep()},
  bar:function(v,e){U.sel[e.getAttribute('data-id')]=+v},
  drv:function(v){if((B.types[v.toLowerCase()]||'')==='Bus'){stopPlay();U.drv=null;U.tab='numbers';draw();var e=all('#view h2').pop();if(e)e.scrollIntoView();return false}stopPlay();U.drv=v;U.sel={}},
  nodrvp:function(){U.drv=null;U.sel={}},
- onmap:function(v){U.drv=null;U.tab='map';U.day=null;U.car=null;draw();pick(v);return false},
- nocar:function(){U.car=null;mapUI();return false},
- zi:function(){if(M)M.zoomIn(1);return false},zo:function(){if(M)M.zoomOut(1);return false},fit:function(){U.car=null;mapUI();fitAll();return false},
+ onmap:function(v){U.rt=U.zd=null;U.drv=null;U.tab='map';U.day=null;U.car=null;draw();pick(v);return false},
+ nocar:function(){if(U.rt){U.rt=null;rtDraw()}U.car=null;mapUI();return false},
+ zi:function(){if(M)M.zoomIn(1);return false},zo:function(){if(M)M.zoomOut(1);return false},fit:function(){if(U.rt){rtFit();return false}U.car=null;mapUI();fitAll();return false},
  play:function(){if(U.play){stopPlay();mapUI();return false}if(!DAYS.length)return false;U.car=null;if(U.day==null||U.day>=DAYS.length-1)U.day=0;U.play=setInterval(function(){if(U.tab!=='map'||U.drv)return stopPlay();if(U.day>=DAYS.length-1){U.day=null;stopPlay()}else U.day++;mapUI(true)},900);mapUI(true);return false},
  dark:function(){U.dark=!U.dark;try{localStorage.setItem('fcc-theme',U.dark?'dark':'light')}catch(e){}},
  logout:function(){forget();B=null;fresh('');U.tab='map';U.drv=null;U.car=null;U.day=null;U.fit=false;Object.keys(MK).forEach(function(n){MK[n].remove();delete MK[n]});showLogin('');return false},
@@ -875,6 +1021,7 @@ var ACT={
   cardSave([[nw,driver,from,'بدل الكارت '+old+(note?' - '+note:'')],[old,'',from,'تم استبداله بالكارت '+nw]],'تم تغيير رقم الكارت.',e);return false},
  gpsAgain:function(v,e){e.disabled=true;say(true,'جاري الطلب…');call('resendGps').then(function(res){e.disabled=false;say(res.ok,res.ok?'تم الطلب. سيصلك إيميل تقرير الـ GPS بالأرقام الحالية خلال ربع ساعة تقريباً.':'لم يتم الطلب: '+(ERR[res.error]||res.error))}).catch(function(x){e.disabled=false;say(false,'لم يتم الطلب: '+x.message)});return false}
 };
+Object.assign(ACT,CACT);
 /* ---------- the sheets follow the finger: pull down past a third, or flick, and they close; a short pull springs back ---------- */
 function sheetDrag(box,find,shut){var sh=null,x0=0,y0=0,t0=0,dy=0,on=false,track=false,tap=0,pts=[],calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  var setY=function(y){sh.style.transform=y?'translateY('+y+'px)':'';var k=Math.max(0,1-y/(sh.offsetHeight||1)),b=sh.parentNode;if(b.classList.contains('modal'))b.style.background='rgba(0,0,0,'+(.34*k).toFixed(3)+')';else sh.style.opacity=String(Math.min(1,k*1.6))};
@@ -912,7 +1059,7 @@ var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeou
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&B){poll(true)}});
 U.dark=(function(){try{return localStorage.getItem('fcc-theme')==='dark'}catch(e){return false}})();document.body.className=U.dark?'dark':'';
 setInterval(function(){if(!document.hidden||!B)load(false)},5*60*1000);
-setInterval(function(){poll();if(B&&U.tab==='map'&&!U.drv&&U.day==null&&LIVE&&!ago()&&$('#lvc')&&$('#lvc').classList.contains('lv'))topUI()},5000);
+setInterval(function(){poll();if(U.rt&&U.rt.d&&U.rt.day===B.today&&!document.hidden&&Date.now()-U.rt.got>120e3)rtLoad(true);if(B&&U.tab==='map'&&!U.drv&&U.day==null&&LIVE&&!ago()&&$('#lvc')&&$('#lvc').classList.contains('lv'))topUI()},5000);
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 load(true);
