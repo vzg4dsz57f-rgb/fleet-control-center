@@ -248,6 +248,7 @@ var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, f
 var fmt = function (d) { return function (v) { return v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('en-US', {maximumFractionDigits: d}); }; };
 var f0 = fmt(0), f1 = fmt(1), f2 = fmt(2), f3 = fmt(3);
 var LIM = {fillsPerDay: 2, bigFillKd: 8, effFactor: 1.5, effMinDays: 3};
+var KM_FROM = '2026-11-20';   /* first day every car has a full GPS reading */
 var GPS_FULL = {all: '2026-11-19', eswa: '2026-11-20', nany: '2026-11-20'};
 var COMP = {macro: 'Macro', pure: 'Pure Health', balance: 'Balanced Bite', diet: 'DietSteps', tasty: 'Tasty'};
 var CKEYS = ['macro', 'pure', 'balance', 'diet', 'tasty'];
@@ -260,6 +261,7 @@ var isDay = function (s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s)); };
 var dim = function (d) { return new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7), 0)).getUTCDate(); };
 var dow = function (d) { return new Date(d + 'T00:00:00Z').getUTCDay(); };
 var dayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
+var monName = function (d) { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {month: 'long', timeZone: 'UTC'}).format(new Date(d + 'T00:00:00Z')); };
 var lbl = function (d) { return dayFmt.format(new Date(d + 'T00:00:00Z')); };
 function range() {
   var t = B.today, from = t.slice(0, 8) + '01', to = t, k = S.period;
@@ -270,7 +272,8 @@ function range() {
   else if (k === 'all') from = '2026-01-01';
   else if (k === 'custom' && isDay(S.from) && isDay(S.to) && S.from <= S.to) { from = S.from; to = S.to; }
   var len = Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1;
-  return {kind: k, from: from, to: to, len: len, prevFrom: add(from, -len), prevTo: add(from, -1)};
+  var whole = from.slice(8) === '01' && to === from.slice(0, 8) + String(dim(from)).padStart(2, '0'), prevTo = add(from, -1);   /* a whole month is compared with the whole month before it */
+  return {kind: k, from: from, to: to, len: len, whole: whole, prevFrom: whole ? prevTo.slice(0, 8) + '01' : add(from, -len), prevTo: prevTo};
 }
 var num = function (v) { if (v === '' || v == null) return null; var x = Number(String(v).replace(/,/g, '')); return isFinite(x) ? x : null; };
 var n0 = function (v) { return num(v) || 0; };
@@ -302,10 +305,26 @@ function build(raw) {
   b.days = []; b.areas = [];
   (raw.days || []).forEach(function (t) { parseOrders(t, false, b.days); });
   (raw.areas || []).forEach(function (t) { parseOrders(t, true, b.areas); });
+  Object.keys(raw.months || {}).forEach(function (m) { unpackMonth(raw.months[m].p, b); });
   /* same driver written with different letter case in the sheets = one driver */
   b.days.concat(b.areas).forEach(function (o) { o.driver = b.nm(o.driver); });
   b.cache = {};
+  /* since when each number is recorded, and the days driver fuel is missing (4 order days or more in a row without one fill) */
+  var first = function (list) { return list.reduce(function (m, x) { return !m || x.date < m ? x.date : m; }, ''); };
+  b.from = {orders: first(b.days), km: KM_FROM, fuel: first(b.fuel), areas: first(b.areas)};
+  b.noFuel = {};
+  var filled = {}, work = {}, run = [];
+  b.fuel.forEach(function (f) { if ((b.types[f.name.toLowerCase()] || '') === 'Driver') filled[f.date] = 1; });
+  b.days.forEach(function (o) { if (o.total > 0 && o.date <= b.today && o.date >= b.from.fuel) work[o.date] = 1; });
+  Object.keys(work).concat(Object.keys(filled)).sort().forEach(function (d, i, all) { if (all[i - 1] === d) return; if (filled[d]) { run = []; return; } run.push(d); if (run.length > 3) run.forEach(function (x) { b.noFuel[x] = 1; }); });
   return b;
+}
+/* a finished month, kept whole by the server: numbers in a row, names once */
+function unpackMonth(p, b) {
+  var K = ['macro', 'pure', 'balance', 'diet', 'tasty'], D = K.concat(['morning', 'evening', 'night', 'total']), A = K.concat(['total']);
+  var go = function (src, skip, cols, out) { Object.keys(src).forEach(function (day) { var r = src[day], n = skip + cols.length;
+    for (var i = 0; i < r.length; i += n) { var o = {date: day, driver: p.dr[r[i]], area: skip > 1 ? p.ar[r[i + 1]] : '', morning: 0, evening: 0, night: 0}; for (var j = 0; j < cols.length; j++) o[cols[j]] = r[i + skip + j]; out.push(o); } }); };
+  go(p.d, 1, D, b.days); go(p.a, 2, A, b.areas);
 }
 function parseOrders(t, isArea, out) {
   var head = null;
@@ -400,7 +419,12 @@ function compute() {
   var tot = function (a) { var q = ratios(a); return {orders: a.hasO ? a.orders : null, km: a.hasK ? Math.round(a.km) : null, fuel: a.any ? Math.round(a.fuel * 1000) / 1000 : null, fills: a.any ? a.fills : null, liters: a.any ? Math.round(a.fuel * 1000 / price) : null, kpo: q.kpo, fpo: q.fpo, fpk: q.fpk, l100: q.l100}; };
   var c = tot(cur), p = tot(prev);
   r.tot = c;
-  r.d = {orders: pct(c.orders, p.orders), km: pct(c.km, p.km), fuel: pct(c.fuel, p.fuel), fpo: pct(c.fpo, p.fpo), kpo: pct(c.kpo, p.kpo), l100: pct(c.l100, p.l100)};
+  /* compare only when both periods are fully recorded; otherwise say so */
+  var since = function (k) { return !!B.from[k] && rg.prevFrom >= B.from[k]; }, gap = function (a, z) { return Object.keys(B.noFuel).some(function (d) { return d >= a && d <= z; }); };
+  var oO = since('orders'), oK = since('km'), gapNow = gap(rg.from, rg.to), oF = since('fuel') && !gapNow && !gap(rg.prevFrom, rg.prevTo);
+  var when = function (good, x, y) { return good ? pct(x, y) : null; };
+  r.d = {orders: when(oO, c.orders, p.orders), km: when(oK, c.km, p.km), fuel: when(oF, c.fuel, p.fuel), fpo: when(oO && oF, c.fpo, p.fpo), kpo: when(oO && oK, c.kpo, p.kpo), l100: when(oK && oF, c.l100, p.l100)};
+  r.prev = {name: rg.whole ? 'عن ' + monName(rg.prevFrom) : 'عن الفترة السابقة', ok: {orders: oO, km: oK, fuel: oF, fpo: oO && oF, kpo: oO && oK, l100: oK && oF}, gapNow: gapNow};
   /* companies, shifts, daily company split */
   var cs = {macro: 0, pure: 0, balance: 0, diet: 0, tasty: 0}, sh = {morning: 0, evening: 0, night: 0};
   B.days.forEach(function (o) {
@@ -523,19 +547,19 @@ function take(){var r=R,t=r.tot,pl=r.rg.kind==='all'?'كل الفترة المس
  return '<p class="take"><b>'+pl+'</b>'+(r.who?'، '+esc(r.who):'')+(r.co?'، '+COMP[r.co]:'')+': <b>'+f0(t.orders)+'</b> بوكس، <b>'+f0(t.km)+'</b> كم، <b>'+f3(t.fuel)+'</b> د.ك بنزين.'+(clean()?'':' حالات تحتاج مراجعة: <b>'+r.alerts.length+'</b>.')+'</p>'}
 var insights=function(){return'<ul class="ins">'+R.ins.map(function(s){return'<li>'+s+'</li>'}).join('')+'</ul>'};
 function kpis(noBig){var r=R,t=r.tot,c=r.cost,k=[];
- var a=function(l,v,s,cls){k.push([l,v,s,cls||''])},prev=' عن الفترة السابقة';
- a('البوكسات الموصّلة',f0(t.orders),dv(r.d.orders,false)+prev,'wide');
- a('الكيلومترات',f0(t.km),dv(r.d.km,null)+prev);
- a('البنزين (د.ك)',f3(t.fuel),dv(r.d.fuel,true)+' حوالي '+f0(t.liters)+' لتر في '+f0(t.fills)+' تعبئة');
- a('بنزين البوكس (فلس)',f0(t.fpo),dv(r.d.fpo,true)+' الهدف: '+f0(c.tFpo));
- a('كم لكل بوكس',f2(t.kpo),dv(r.d.kpo,true)+prev);
- a('لتر لكل 100 كم (تقديري)',f1(t.l100),dv(r.d.l100,true)+prev);
+ var a=function(l,v,s,cls){k.push([l,v,s,cls||''])},vs=function(x,down,more){var t=r.prev.ok[x]?dv(r.d[x],down)+' '+r.prev.name:more?'':'لا توجد مقارنة';return t+(t&&more?'، ':'')+(more||'')};
+ a('البوكسات الموصّلة',f0(t.orders),vs('orders',false),'wide');
+ a('الكيلومترات',f0(t.km),vs('km',null));
+ a('البنزين (د.ك)',f3(t.fuel),vs('fuel',true,'حوالي '+f0(t.liters)+' لتر في '+f0(t.fills)+' تعبئة'));
+ a('بنزين البوكس (فلس)',f0(t.fpo),vs('fpo',true,'الهدف: '+f0(c.tFpo)));
+ a('كم لكل بوكس',f2(t.kpo),vs('kpo',true));
+ a('لتر لكل 100 كم (تقديري)',f1(t.l100),vs('l100',true));
  a('تكلفة البوكس (فلس)',f1(c.cpb),'رواتب + إيجار + بنزين، الهدف: '+f0(c.tCpb));
  if(r.fc){a('توقع بنزين نهاية الشهر (د.ك)',f0(r.fc.fuel),'بمعدل الأيام الماضية من الشهر');if(r.fc.orders!=null)a('توقع بوكسات نهاية الشهر',f0(r.fc.orders),'المسجل + متوسط '+r.fc.od+' يوم × '+r.fc.left+' يوم شغل باقي')}
  if(!clean())a('تنبيهات الفترة',String(r.alerts.length),'لا تظهر في نسخة الإدارة');
  if(noBig)k.shift();var odd=(k.length-(noBig?0:1))%2,n=k.length;if(odd)k[n-1][3]='wide sl';
  return '<div class="kpi">'+k.map(function(x,i){var last=i===n-1||(!odd&&i===n-2);var c=x[3]?0:(noBig?i:i-1)%2===0?1:0;return'<div class="'+x[3]+(last?' last':'')+(c?' rt':'')+'"><span>'+x[0]+'</span><b'+(x[3]==='wide sl'?' style="font-size:30px"':'')+'>'+nz(x[1])+'</b><small>'+x[2].replace(/—/g,'-')+'</small></div>'}).join('')+'</div>'}
-var kpiNote=function(){return'<p class="note">الأرقام للسواقين فقط والباص في قسمه. البنزين مسجل من 14 أكتوبر 2026، البوكسات من 15 نوفمبر 2026، والكيلومترات من 19 نوفمبر 2026.'+(R.co?' عند اختيار شركة واحدة لا تظهر نسب البنزين والتكلفة لأنها لا تتقسم على الشركات.':'')+'</p>'};
+var kpiNote=function(){return'<p class="note">الأرقام للسواقين فقط والباص في قسمه. البنزين مسجل من '+lbl(B.from.fuel||'2026-10-14')+'، البوكسات من '+lbl(B.from.orders||B.today)+'، والكيلومترات من 19 نوفمبر 2026. المقارنة تظهر فقط عندما تكون الفترتان مسجلتين بالكامل.'+(R.co?' عند اختيار شركة واحدة لا تظهر نسب البنزين والتكلفة لأنها لا تتقسم على الشركات.':'')+'</p>'};
 function bars(id,title,key,fm,unit,cls){var T=R.trend,mx=Math.max.apply(null,T.map(function(t){return t[key]||0}).concat([1])),hi=T.findIndex(function(t){return(t[key]||0)===mx}),i=U.sel[id]!=null&&T[U.sel[id]]?U.sel[id]:hi,t=T[i];
  if(hi<0||!T.some(function(t){return t[key]>0}))return'<div class="ch lead"><h3>'+title+'</h3><p class="note">لا توجد قراءات في هذه الفترة</p></div>';
  return'<div class="ch lead"><div class="row"><h3>'+title+'</h3><output>'+f1(t[key])+' '+unit+'<small class="sm"> '+sday(t.date)+'</small></output></div><div class="bars '+(cls||'')+'">'+T.map(function(t,j){return'<button class="'+(j===i?'hi':'')+'" data-a="bar" data-id="'+id+'" data-v="'+j+'" aria-label="'+sday(t.date)+' '+f1(t[key])+' '+unit+'"><s style="height:'+((t[key]||0)/mx*100).toFixed(1)+'%"></s></button>'}).join('')+'</div>'+axis(T)+'</div>'}
@@ -729,7 +753,7 @@ var API_URL='https://script.google.com/macros/s/AKfycbwwMpbYK9Kr2YHOVL9FZiWipjfq
 try{PASS=localStorage.getItem('fcc-pass')||''}catch(e){}
 var ERR={auth:'كلمة السر غير صحيحة.',locked:'محاولات خاطئة كثيرة. حاول مرة أخرى بعد 10 دقائق.',setup:'كلمة السر لم تُضبط بعد في إعدادات السكريبت.',owner:'هذه العملية لصاحب الحساب فقط.'};
 function call(action,args){
-  var body=JSON.stringify({pass:PASS,action:action,args:args||[]}),save=action!=='data';if(save)saves++;
+  var body=JSON.stringify({pass:PASS,action:action,args:args||[]}),save=action!=='data'&&action!=='month';if(save)saves++;
   var p=fetch(API_URL,{method:'POST',body:body,redirect:'follow'}).then(function(r){return r.json()});
   if(save)p.then(function(){saves++;setTimeout(keepData,0)},function(){saves++});
   return p}
@@ -755,7 +779,7 @@ function load(first){
   busy=true;again=false;if(B)fresh('جاري التحديث…');
   var n=saves,pass=PASS;
   var end=function(){busy=false;if(PASS&&(again||n!==saves||pass!==PASS)){load(false);return false}return true};
-  call('data').then(function(res){
+  call('data',['','months']).then(function(res){
     if(pass!==PASS||(res.ok&&n!==saves))return end();   /* signed out, or something was saved meanwhile: read again */
     if(!res.ok){busy=false;if(res.error==='auth')forget();if(ERR[res.error]){B=null;return showLogin(ERR[res.error])}throw new Error(res.error)}
     show(res.role,res.data);keepData();
@@ -770,7 +794,17 @@ function check(){
   var at=Number(RAW.checked),now=Date.parse(String(RAW.loaded).replace(' ','T')+':00+03:00');
   if(checking||!at||!(now-at>20*3600e3))return;
   checking=true;
-  call('data',['full']).then(function(res){checking=false;if(res.ok&&res.data.checked>at)load(false)},function(){checking=false})}
+  call('data',['full','months']).then(function(res){checking=false;if(res.ok&&res.data.checked>at)load(false);monthCheck(oldestMonth())},function(){checking=false})}
+/* finished months are kept by the server; the sheet stays the source. A month is read from it again when it is picked for a report, and once a day the one checked longest ago. A corrected number then replaces the kept one here */
+var mBusy={},mAt={};
+var oldestMonth=function(){var M=RAW&&RAW.months||{};return Object.keys(M).sort(function(a,b){return M[a].at-M[b].at})[0]};
+function monthCheck(m){
+  if(!m||!RAW||!RAW.months||!RAW.months[m]||mBusy[m]||Date.now()-(mAt[m]||0)<5*60e3)return;
+  mBusy[m]=1;var pass=PASS;
+  call('month',[m]).then(function(res){mBusy[m]=0;var x=res.ok&&res.month;if(pass!==PASS||!B||!x||!x.p)return;mAt[m]=Date.now();
+   var now=RAW.months[m];if(now&&JSON.stringify(now.p)===JSON.stringify(x.p)){now.at=x.at;return}
+   RAW.months[m]={at:x.at,p:x.p};keepData();show(ROLE,RAW);if(!U.print)say(true,'تم تحديث أرقام '+monName(m+'-01')+' من الشيت. إن كنت نزّلت ملف الشهر من قبل، نزّله مرة أخرى.')
+  }).catch(function(){mBusy[m]=0})}
 
 /* ---------- live positions: asked every 30 seconds while the map or the live list is on screen ---------- */
 var LIVE_EVERY=30000,asking=false,lastAsk=0;
@@ -814,12 +848,12 @@ var ACT={
  play:function(){if(U.play){stopPlay();mapUI();return false}if(!DAYS.length)return false;U.car=null;if(U.day==null||U.day>=DAYS.length-1)U.day=0;U.play=setInterval(function(){if(U.tab!=='map'||U.drv)return stopPlay();if(U.day>=DAYS.length-1){U.day=null;stopPlay()}else U.day++;mapUI(true)},900);mapUI(true);return false},
  dark:function(){U.dark=!U.dark;try{localStorage.setItem('fcc-theme',U.dark?'dark':'light')}catch(e){}},
  logout:function(){forget();B=null;fresh('');U.tab='map';U.drv=null;U.car=null;U.day=null;U.fit=false;Object.keys(MK).forEach(function(n){MK[n].remove();delete MK[n]});showLogin('');return false},
- report:function(){var m=$('#rep-month').value;if(!/^\d{4}-\d{2}$/.test(m))m=defMonth();U.month=m;U.rep=m;U.open={}},norep:function(){U.rep='';U.print=false},
- print:function(){var b=$('#rep-month');if(b&&!U.rep)U.month=/^\d{4}-\d{2}$/.test(b.value)?b.value:defMonth();U.print=true;draw();setTimeout(function(){window.print()},350);return false},dopr:function(){window.print();return false},noprint:function(){U.print=false},
+ report:function(){var m=$('#rep-month').value;if(!/^\d{4}-\d{2}$/.test(m))m=defMonth();U.month=m;U.rep=m;U.open={};monthCheck(m)},norep:function(){U.rep='';U.print=false},
+ print:function(){var b=$('#rep-month');if(b&&!U.rep)U.month=/^\d{4}-\d{2}$/.test(b.value)?b.value:defMonth();monthCheck(U.month||defMonth());U.print=true;draw();setTimeout(function(){window.print()},350);return false},dopr:function(){window.print();return false},noprint:function(){U.print=false},
  csv:function(){
   /* the whole month picked in the report month box, the same range as the monthly report, whatever the page's own filters show */
   var box=$('#rep-month'),old=U.rep,m=box?box.value:old;if(!/^\d{4}-\d{2}$/.test(m))m=old||defMonth();
-  U.month=U.rep=m;var k=repSet(),C=compute();Object.assign(S,k);U.rep=old;
+  monthCheck(m);U.month=U.rep=m;var k=repSet(),C=compute();Object.assign(S,k);U.rep=old;
   var q=function(v){return'"'+String(v==null?'':v).replace(/"/g,'""')+'"'};
   var rows=[['Driver','Working days','Boxes','Km','Km per box','Fuel KD','Fills','Fuel fils per box','Fuel fils per km','L per 100km','Score']].concat(C.sel.map(function(x){return[x.name,x.daysA,x.orders,x.km,x.kpo,x.fuel,x.fills,x.fpo,x.fpk,x.l100,x.score]}));
   var a=document.createElement('a');
@@ -865,7 +899,7 @@ function sheetDrag(box,find,shut){var sh=null,x0=0,y0=0,t0=0,dy=0,on=false,track
 sheetDrag($('#modal'),function(){return $('#modal .modal>div')},function(){ACT.closem();draw()});
 sheetDrag($('#dock'),function(){return $('#dock .sheet')},function(){ACT.nocar()});
 document.addEventListener('click',function(ev){var e=ev.target.closest('[data-a]');if(!e||!B&&e.getAttribute('data-a')!=='ref')return;var f=ACT[e.getAttribute('data-a')];if(f&&f(e.getAttribute('data-v'),e)!==false)draw()});
-document.addEventListener('change',function(ev){if(ev.target.id==='t'){U.hold=false;mapUI(true);return}var k=ev.target.getAttribute&&ev.target.getAttribute('data-f');if(!k)return;var v=ev.target.value;if((k==='from'||k==='to')&&!isDay(v))return;
+document.addEventListener('change',function(ev){if(ev.target.id==='t'){U.hold=false;mapUI(true);return}if(ev.target.id==='rep-month'){if(/^\d{4}-\d{2}$/.test(ev.target.value))U.month=ev.target.value;monthCheck(ev.target.value);return}var k=ev.target.getAttribute&&ev.target.getAttribute('data-f');if(!k)return;var v=ev.target.value;if((k==='from'||k==='to')&&!isDay(v))return;
  S[k]=k==='price'?Number(v):v;if(k==='from'&&S.to<S.from)S.to=S.from;if(k==='to'&&S.from>S.to)S.from=S.to;keep();draw()});
 document.addEventListener('input',function(ev){var e=ev.target;if(e.id==='t'){stopPlay();U.hold=true;var v=+e.value;U.day=v>=DAYS.length?null:v;e.style.setProperty('--p',v/Math.max(1,DAYS.length)*100+'%');topUI();markers(true);$('#dock .cl').innerHTML=U.day==null?'الآن':sday(DAYS[U.day]);clearTimeout(U.dt);U.dt=setTimeout(function(){U.hold=false;mapUI()},500);return}
  if($('#view').contains(e)&&!e.getAttribute('data-f'))U.dirty=true});
