@@ -681,7 +681,10 @@ function repSet(){var k=Object.assign({},S),m=U.rep;S.period='custom';S.from=m+'
 function reportScreen(){var k=repSet();R=compute();
  var h=wrap('<div class="noprint row"><button class="ib" data-a="norep" aria-label="خروج من التقرير">'+ic(IC.back)+'</button><b class="g">خروج من التقرير</b><button class="btn y" data-a="print">طباعة / حفظ PDF</button></div><div class="lead"><h2>التقرير الشهري لأسطول التوصيل، '+monFmt.format(new Date(U.rep+'-01T00:00:00Z'))+'</h2><p>Balance Group, General Services, Fleet Control Center</p><p>تاريخ الإصدار: '+lbl(B.today)+(S.to>B.today?'، الشهر لم ينتهِ، الأرقام حتى '+lbl(B.today):'')+'</p></div>'+sheets(false));
  Object.assign(S,k);R=compute();return h}
-function printScreen(){return wrap('<div class="noprint row"><button class="ib" data-a="noprint" aria-label="رجوع">'+ic(IC.back)+'</button><b class="g">رجوع</b><button class="btn y" data-a="dopr">طباعة / حفظ PDF</button></div><div class="lead"><h2>مركز متابعة أسطول التوصيل</h2><p>Balance Group, General Services, Fleet Control Center</p></div>'+sheets(true))}
+/* the month picked in the report month box, all drivers, in the view he is using (with or without alerts) */
+function printScreen(){var w=S.view,k;U.rep=U.month||defMonth();k=repSet();if(U.rep===B.today.slice(0,7))S.period='month';U.rep='';S.view=w;R=compute();
+ var h=wrap('<div class="noprint row"><button class="ib" data-a="noprint" aria-label="رجوع">'+ic(IC.back)+'</button><b class="g">رجوع</b><button class="btn y" data-a="dopr">طباعة / حفظ PDF</button></div><div class="lead"><h2>مركز متابعة أسطول التوصيل</h2><p>Balance Group, General Services, Fleet Control Center</p></div>'+sheets(true));
+ Object.assign(S,k);R=compute();return h}
 function filters(){var o=function(v,t,c){return'<option value="'+esc(v)+'"'+(String(c)===String(v)?' selected':'')+'>'+esc(t)+'</option>'};
  return'<div class="modal" data-a="closem"><div data-a="stay"><div class="row"><h2 class="g">الفلاتر</h2><button class="x" data-a="closem" aria-label="اقفل">'+ic(IC.x)+'</button></div><label class="fld">السواق<select data-f="driver">'+o('','كل السواقين',S.driver)+B.drivers.map(function(d){return o(d,d,S.driver)}).join('')+'</select></label><label class="fld">الشركة<select data-f="company">'+o('','كل الشركات',S.company)+CKEYS.map(function(k){return o(k,COMP[k],S.company)}).join('')+'</select></label><label class="fld">سعر لتر البنزين<select data-f="price">'+[85,105,110].map(function(p){return o(p,p+' فلس',S.price)}).join('')+'</select></label>'+(owner()?'<label class="fld">طريقة العرض<select data-f="view">'+o('full','متابعتي (مع التنبيهات)',S.view)+o('clean','نسخة الإدارة (بدون تنبيهات)',S.view)+'</select></label>':'')+'<div class="btns"><button class="btn" data-a="reset">رجوع للوضع الأساسي</button><button class="btn y" data-a="closem">تم</button></div></div></div>'}
 var TABS=[['map','الخريطة'],['alerts','التنبيهات'],['drivers','السواقين'],['numbers','الأرقام'],['more','الإدارة']];
@@ -812,7 +815,7 @@ var ACT={
  dark:function(){U.dark=!U.dark;try{localStorage.setItem('fcc-theme',U.dark?'dark':'light')}catch(e){}},
  logout:function(){forget();B=null;fresh('');U.tab='map';U.drv=null;U.car=null;U.day=null;U.fit=false;Object.keys(MK).forEach(function(n){MK[n].remove();delete MK[n]});showLogin('');return false},
  report:function(){var m=$('#rep-month').value;if(!/^\d{4}-\d{2}$/.test(m))m=defMonth();U.month=m;U.rep=m;U.open={}},norep:function(){U.rep='';U.print=false},
- print:function(){U.print=true;draw();setTimeout(function(){window.print()},350);return false},dopr:function(){window.print();return false},noprint:function(){U.print=false},
+ print:function(){var b=$('#rep-month');if(b&&!U.rep)U.month=/^\d{4}-\d{2}$/.test(b.value)?b.value:defMonth();U.print=true;draw();setTimeout(function(){window.print()},350);return false},dopr:function(){window.print();return false},noprint:function(){U.print=false},
  csv:function(){
   /* the whole month picked in the report month box, the same range as the monthly report, whatever the page's own filters show */
   var box=$('#rep-month'),old=U.rep,m=box?box.value:old;if(!/^\d{4}-\d{2}$/.test(m))m=old||defMonth();
