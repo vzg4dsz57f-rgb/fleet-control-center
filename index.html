@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<script>try{if(localStorage.getItem('fcc-lang')==='en'){var dh=document.documentElement;dh.lang='en';dh.dir='ltr';dh.className='wt'}}catch(e){}</script>
 <title>Fleet Control Center</title>
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <style>
@@ -241,13 +242,31 @@ header.hd,nav,#toast,#modal,.noprint,#mapbox{display:none!important}.in{max-widt
 .modal{padding-bottom:calc(8px + var(--kb,0px))}.dock.up{bottom:max(calc(var(--tab) + 24px + var(--sb)),calc(10px + var(--kb,0px)))}
 .dock .btns .btn{min-height:46px}
 .wk .ot{color:var(--m);opacity:.55}.sf .two{display:flex;gap:8px}.modal .two .fld.fld{margin:0;border-radius:20px;padding:0 14px;gap:8px}.modal .two .fld:before{display:none}.sf{display:flex;flex-direction:column;gap:16px}.sf>.row{margin-bottom:-8px}.sf .chip{min-height:36px;padding:0 14px;font-size:14px}
+
+/* ---- زرار اللغة، والصفحة من الشمال لليمين لما تكون إنجليزي ---- */
+.lng{font:700 15px/1 var(--f)}.wt #load .card>*{visibility:hidden}
+.login .lng{position:absolute;top:calc(14px + var(--st));inset-inline-end:16px;z-index:1;background:var(--glass);box-shadow:var(--rim),var(--lift)}
+[dir=ltr] .hd .ti{padding:5px 14px 5px 7px}[dir=ltr] .kpi b,[dir=ltr] .stp b{text-align:left}[dir=ltr] .legend u{margin:0 6px 0 0}
+[dir=ltr] .fld input,[dir=ltr] .fld input::-webkit-date-and-time-value{text-align:right}[dir=ltr] .fld select{text-align:right;text-align-last:right;padding:0 20px 0 0}[dir=ltr] .fld:has(select):after{left:auto;right:16px}
+[dir=ltr] .dayp .fld input,[dir=ltr] .dayp .fld input::-webkit-date-and-time-value{text-align:center}
+[dir=ltr] details.d>summary .ar{margin:0 3px 0 auto;border-width:0 2px 2px 0;transform:rotate(-45deg)}[dir=ltr] details.d[open]>summary .ar{transform:rotate(45deg)}
+[dir=ltr] .story:after,[dir=ltr] .lim:after{border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 3px 0 0}
+[dir=ltr] .stats div+div{border-right:0;border-left:.5px solid var(--l)}[dir=ltr] .stp{direction:ltr}
+[dir=ltr] input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--y) var(--p),rgba(118,118,128,.28) var(--p))}
+[dir=ltr] input[type=range]::-moz-range-track{background:linear-gradient(to right,var(--y) var(--p),rgba(118,118,128,.28) var(--p))}
+[dir=ltr] .login select{background-position:right 16px center}
+[dir=ltr] .ib[data-a=nodrvp] svg,[dir=ltr] .ib[data-a=norep] svg,[dir=ltr] .ib[data-a=noprint] svg,[dir=ltr] .ib[data-a=rtday] svg{transform:scaleX(-1)}
+[dir=ltr] .fld input::-webkit-calendar-picker-indicator{margin:0 0 0 3px;padding:0;width:16px}[dir=ltr] .modal .two .fld.fld{padding:0 10px;gap:4px}[dir=ltr] .two input[type=time]{font-size:15px;letter-spacing:-.2px}
+@media(max-width:460px){.hd .ac{padding:5px 4px}.hd .ac .ib{width:38px}.hd .ti{gap:8px;padding-left:10px}[dir=ltr] .hd .ti{padding:5px 10px 5px 7px}.hd h1{font-size:14px;letter-spacing:-.1px}[dir=ltr] .map .top{gap:4px}[dir=ltr] .map .chip{font-size:12px;padding:0 7px;gap:4px;letter-spacing:-.1px}}
+@media(max-width:380px){[dir=ltr] .map .chip{font-size:11.5px;padding:0 6px}}
+@media(max-width:365px){.hd .ac .ib{width:35px}.hd .ti{gap:6px;padding:5px 6px 5px 7px}[dir=ltr] .hd .ti{padding:5px 7px 5px 6px}.hd h1{font-size:12.8px}.hd small{font-size:11.5px}.hd .bg{width:36px;height:36px;line-height:36px;font-size:14px}[dir=ltr] .map .chip{font-size:11px;padding:0 5px;letter-spacing:-.2px}[dir=ltr] .map .top{gap:3px}[dir=ltr] .two input[type=time]{font-size:13.5px}[dir=ltr] .modal .two .fld.fld{padding:0 8px;font-size:13.5px}[dir=ltr] .flds .fld input[type=date]{font-size:14px;letter-spacing:-.2px}}
 </style>
 </head>
 <body>
 <div id="load" class="full login" role="status"><div class="card"><b class="big">Fleet Control Center</b><p id="loadmsg">جاري تحميل البيانات…</p><button class="btn" data-a="ref">إعادة المحاولة</button></div></div>
-<div id="login" class="full login" hidden><form class="card" id="login-form"><b class="big">Fleet Control Center</b><p>مركز متابعة أسطول التوصيل</p><label for="login-user"><b>المستخدم</b></label><select id="login-user"><option value="ahmed">أحمد</option><option value="malik">المالك</option></select><label for="login-pass"><b>كلمة السر</b></label><input id="login-pass" type="password" autocomplete="current-password" required><button class="btn k" type="submit">دخول</button><p class="msg" id="login-msg" role="alert"></p></form></div>
+<div id="login" class="full login" hidden><button class="ib lng" type="button" data-lang></button><form class="card" id="login-form"><b class="big">Fleet Control Center</b><p data-en="Delivery fleet follow-up">مركز متابعة أسطول التوصيل</p><label for="login-user"><b>المستخدم</b></label><select id="login-user"><option value="ahmed">أحمد</option><option value="malik">المالك</option></select><label for="login-pass"><b>كلمة السر</b></label><input id="login-pass" type="password" autocomplete="current-password" required><button class="btn k" type="submit">دخول</button><p class="msg" id="login-msg" role="alert"></p></form></div>
 <div id="app" hidden>
-<header class="hd"><div class="cap ti"><span class="bg">FC</span><div class="t"><h1>مركز متابعة أسطول التوصيل</h1><small>آخر تحميل <span id="loaded"></span><span id="fresh"></span></small></div></div><div class="cap ac"><button class="ib" data-a="filters" aria-label="الفلاتر"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button><button class="ib" data-a="ref" aria-label="تحديث"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg></button></div></header>
+<header class="hd"><div class="cap ti"><span class="bg">FC</span><div class="t"><h1>مركز متابعة أسطول التوصيل</h1><small>آخر تحميل <span id="loaded"></span><span id="fresh"></span></small></div></div><div class="cap ac"><button class="ib lng" type="button" data-lang></button><button class="ib" data-a="filters" aria-label="الفلاتر"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button><button class="ib" data-a="ref" aria-label="تحديث"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg></button></div></header>
 <main>
 <div id="mapbox" class="map"><div id="lmap"></div><div class="top" id="mtop"></div><div class="zoom"><button data-a="zi" aria-label="تكبير">+</button><button data-a="zo" aria-label="تصغير">−</button><button data-a="fit" aria-label="كل السيارات"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="dock" id="dock"></div></div>
 <div id="view" class="scr" hidden></div>
@@ -259,6 +278,470 @@ header.hd,nav,#toast,#modal,.noprint,#mapbox{display:none!important}.in{max-widt
 <script src="leaflet/leaflet.js"></script>
 <script>
 (function(){
+/* ---------- English or Arabic ----------
+   The page is written in Arabic. T() gives the same words in English when this device chose English, and the words as they are otherwise.
+   Names, zones and notes that people typed are shown as they were typed. The choice is kept on this device only (fcc-lang). */
+var EN=(function(){try{return localStorage.getItem('fcc-lang')==='en'}catch(e){return false}})(),WORDS=[],TC={};
+var DICT={"عن الفترة السابقة":"vs the previous period",
+"عن":"vs",
+"الصباح":"Morning",
+"المساء":"Evening",
+"الليل":"Night",
+"بدل":"replaced",
+"من":"from",
+"إلى":"to",
+"(نفس الشغل والعربية والبنزين، الراتب فقط اتغير)":"(same work, car and fuel, only the salary changed)",
+"بدأ من":"started on",
+"توقف من":"stopped from",
+"انقطاع إشارة GPS":"GPS signal lost",
+"آخر إشارة":"Last signal",
+"تعبئة بدون حركة":"Fill without movement",
+"د.ك والعدّاد صفر كم":"KD with 0 km on the meter",
+"تعبئات كثيرة في يوم":"Many fills in one day",
+"تعبئات بمجموع":"fills, total",
+"د.ك":"KD",
+"تعبئة كبيرة":"Large fill",
+"د.ك الساعة":"KD at",
+"بنزين الكيلو أعلى من المعتاد":"Fuel per km above normal",
+"فلس/كم مقابل":"fils/km against",
+"لوسيط الفريق":"for the team median",
+"الأعلى في البوكسات:":"Most boxes:",
+"أعلى يوم:":"Busiest day:",
+"بوكس)":"boxes)",
+"أكثر منطقة:":"Top area:",
+"% من البوكسات":"% of the boxes",
+"المساء =":"Evening =",
+"أقل كم لكل بوكس:":"Fewest km per box:",
+"متحركة":"Moving",
+"واقفة":"Stopped",
+"غير متصلة":"Offline",
+"بدون GPS":"No GPS",
+"بوكس":"boxes",
+"عدد البوكسات":"Number of boxes",
+"كم":"km",
+"الكيلومترات":"Kilometres",
+"البنزين (د.ك)":"Fuel (KD)",
+"كم/بوكس":"km/box",
+"كم لكل بوكس":"Km per box",
+"فلس/بوكس":"fils/box",
+"بنزين البوكس (فلس)":"Fuel per box (fils)",
+"فلس/كم":"fils/km",
+"بنزين الكيلو (فلس)":"Fuel per km (fils)",
+"من 100":"out of 100",
+"الدرجة من 100":"Score out of 100",
+"اليوم":"Today",
+"أمس":"Yesterday",
+"آخر 7 أيام":"Last 7 days",
+"الشهر الحالي":"This month",
+"الشهر الماضي":"Last month",
+"كل الفترة":"All dates",
+"من تاريخ إلى تاريخ":"From date to date",
+"السواق والشركة وسعر اللتر":"Driver, company and litre price",
+"نسخة الإدارة ✕":"Management copy ✕",
+"رجوع للوضع الأساسي":"Back to default",
+"كل الفترة المسجلة":"All recorded dates",
+"،":",",
+"بوكس،":"boxes,",
+"كم،":"km,",
+"د.ك بنزين.":"KD of fuel.",
+"حالات تحتاج مراجعة:":"Cases to review:",
+"لا توجد مقارنة":"No comparison",
+"البوكسات الموصّلة":"Boxes delivered",
+"حوالي":"About",
+"لتر في":"litres in",
+"تعبئة":"fills",
+"الهدف:":"Target:",
+"لتر لكل 100 كم (تقديري)":"Litres per 100 km (estimate)",
+"تكلفة البوكس (فلس)":"Cost per box (fils)",
+"رواتب + إيجار + بنزين، الهدف:":"Salaries + rent + fuel, target:",
+"توقع بنزين نهاية الشهر (د.ك)":"Fuel forecast for month end (KD)",
+"بمعدل الأيام الماضية من الشهر":"At the rate of the month so far",
+"توقع بوكسات نهاية الشهر":"Boxes forecast for month end",
+"المسجل + متوسط":"Recorded + average of",
+"يوم ×":"days ×",
+"يوم شغل باقي":"working days left",
+"تنبيهات الفترة":"Alerts in this period",
+"لا تظهر في نسخة الإدارة":"Not shown in the management copy",
+"الأرقام للسواقين فقط والباص في قسمه. البنزين مسجل من":"The numbers are for the drivers only, and the bus has its own section. Fuel is recorded from",
+"، البوكسات من":", boxes from",
+"، والكيلومترات من 19 نوفمبر 2026. المقارنة تظهر فقط عندما تكون الفترتان مسجلتين بالكامل.":", and kilometres from 19 November 2026. The comparison shows only when both periods are fully recorded.",
+"عند اختيار شركة واحدة لا تظهر نسب البنزين والتكلفة لأنها لا تتقسم على الشركات.":"When one company is chosen, the fuel and cost ratios are not shown, because they cannot be split between companies.",
+"لا توجد قراءات في هذه الفترة":"No readings in this period",
+"البوكسات حسب الشركة في اليوم":"Boxes per day by company",
+"البوكسات في اليوم":"Boxes per day",
+"الكيلومترات في اليوم":"Kilometres per day",
+"البنزين في اليوم (د.ك)":"Fuel per day (KD)",
+"الخريطة":"Map",
+"(باص)":"(bus)",
+"السرعة":"Speed",
+"كم/س، آخر إشارة":"km/h, last signal",
+"كم اليوم":"km today",
+"بوكسات":"boxes",
+"أيام الشغل":"days worked",
+"بنزين (د.ك)":"fuel (KD)",
+"تعبئات":"fills",
+"لتر/100كم":"L/100 km",
+"الدرجة":"score",
+"ارجع لكل السواقين":"Back to all drivers",
+"كل أرقام":"Only",
+"وحده":"",
+"اضغط على أي سواق لعرض كل أرقامه.":"Tap any driver to see all their numbers.",
+"البوكسات لكل وردية (كل الشركات)":"Boxes per shift (all companies)",
+"أعلى 15 منطقة في عدد البوكسات":"Top 15 areas by number of boxes",
+"أسماء المناطق كما تكتبها كل شركة، فالمنطقة الواحدة قد تظهر بأكثر من كتابة.":"Area names are as each company writes them, so one area can appear with more than one spelling.",
+"فلس":"fils",
+"حصة الفترة من الرواتب (د.ك)":"Salaries for this period (KD)",
+"الشهري:":"Monthly:",
+"حصة الفترة من الإيجارات (د.ك)":"Rents for this period (KD)",
+"بنزين نفس الأيام (د.ك)":"Fuel on the same days (KD)",
+"إجمالي التكلفة (د.ك)":"Total cost (KD)",
+"على":"over",
+"التكلفة = رواتب السواقين + إيجار السيارات + البنزين ÷ عدد البوكسات. الحساب على":"Cost = (driver salaries + car rents + fuel) ÷ number of boxes. Counted over",
+"يوم: من أول يوم مسجل فيه بوكسات داخل الفترة حتى اليوم، والراتب والإيجار الشهري يتوزعان على أيام الشهر. السواق/العربية الموقوفة لا يُحتسب راتبها ولا إيجارها من تاريخ الإيقاف.":"days: from the first day with recorded boxes in the period until today. The monthly salary and rent are spread over the days of the month. The salary and rent of a stopped driver or car are not counted from the stop date.",
+"تغييرات السواقين والسيارات في الفترة:":"Driver and car changes in this period:",
+". الراتب والإيجار محسوبان لكل واحد على أيام شغله فقط.":". Salary and rent are counted for each one only on the days they worked.",
+"رصيد كروت أولى (آخر رصيد معروف)":"Oula card balances (last known)",
+"آخر تعبئة":"Last fill",
+"، تم شحنه":", recharged",
+"الرصيد = رصيد الكارت قبل آخر تعبئة ناقص قيمتها. بعد شحن الكارت لا يُعرف الرصيد الجديد إلا مع أول تعبئة بعده.":"Balance = the card balance before the last fill minus that fill. After a card is recharged, the new balance is known only with the first fill after it.",
+"آخر 30 تعبئة في الفترة":"Last 30 fills in this period",
+"، الرصيد قبلها":", balance before it",
+"آخر إشارة GPS":"last GPS signal",
+"نسخة الإدارة":"Management copy",
+"التنبيهات لا تظهر فيها.":"Alerts are not shown in it.",
+"تنبيهات تحتاج مراجعة":"Alerts to review",
+"توصّل والعدّاد صفر":"Delivering with the meter at zero",
+": عدّاد الـ GPS متوقف":": the GPS meter has stopped",
+"وصّل":"Delivered",
+"بوكس والكيلومترات صفر":"boxes with zero kilometres",
+"التنبيهات":"Alerts",
+"لا توجد تنبيهات في هذه الفترة":"No alerts in this period",
+"التنبيه يظهر عند: أكثر من":"An alert shows for: more than",
+"تعبئة لنفس الكارت في يوم، تعبئة أكبر من":"fills on the same card in a day, a fill above",
+"د.ك، تعبئة في يوم عدّاده صفر، انقطاع إشارة الـ GPS، أو بنزين كيلو أعلى من":"KD, a fill on a day with zero km, a lost GPS signal, or fuel per km above",
+"مرة وسيط الفريق بعد":"times the team median after",
+"أيام قراءة. هذا القسم يختفي في نسخة الإدارة.":"days of readings. This section is hidden in the management copy.",
+"طريقة حساب الأرقام":"How the numbers are calculated",
+"البوكسات من شيت Driver daily report (تاب لكل يوم). الكيلومترات من عدّاد Wialon، ومحسوبة من أول يوم GPS كامل (19 نوفمبر 2026، و20 نوفمبر لسواقين اثنين). البنزين: عمليات الشراء فقط من كروت أولى المربوطة بسواق.":"Boxes come from the Driver daily report sheet (one tab per day). Kilometres come from the Wialon meter, counted from the first full GPS day (19 November 2026, and 20 November for two drivers). Fuel: only the purchases on Oula cards linked to a driver.",
+"كم لكل بوكس وبنزين الكيلو ولتر/100كم على الأيام التي لها قراءة GPS فقط. بنزين البوكس = بنزين الأيام التي لها بوكسات مسجلة ÷ بوكساتها. اللترات تقديرية = الدينار ÷ سعر اللتر المختار.":"Km per box, fuel per km and L/100 km use only the days with a GPS reading. Fuel per box = the fuel of the days with recorded boxes ÷ their boxes. Litres are an estimate = dinars ÷ the chosen litre price.",
+"تكلفة البوكس = (حصة الأيام من الرواتب والإيجارات الشهرية + بنزين نفس الأيام) ÷ البوكسات، من أول يوم مسجل فيه بوكسات داخل الفترة حتى اليوم.":"Cost per box = (the share of those days in the monthly salaries and rents + the fuel of the same days) ÷ boxes, from the first day with recorded boxes in the period until today.",
+"الدرجة من 100: نصفها من كم لكل بوكس ونصفها من بنزين الكيلو مقارنة بوسيط الفريق؛ المساوي للوسيط يأخذ 83. التوقع لنهاية الشهر: متوسط اليوم المسجل × الأيام الباقية (بدون الجمعة للبوكسات).":"Score out of 100: half from km per box and half from fuel per km, compared with the team median. A driver equal to the median gets 83. Month end forecast: the recorded daily average × the days left (without Fridays for the boxes).",
+"آخر تعبئة مسجلة للسواقين كانت":"The last recorded driver fill was on",
+"، فالبنزين وتكلفة البوكس بعدها أقل من الحقيقة.":", so the fuel and the cost per box after it are lower than the real ones.",
+"متوقفة":"Stopped",
+"راتب":"Salary",
+"، إيجار":", rent",
+"إيجار":"Rent",
+"سواق جديد":"New driver",
+"اسم السواق":"Driver name",
+"الراتب":"Salary",
+"إيجار السيارة":"Car rent",
+"بدأ من (اختياري)":"Started (optional)",
+"بديل عن (اختياري)":"Replaces (optional)",
+"اسم القديم":"Old name",
+"متوقفة من (اختياري)":"Stopped (optional)",
+"حفظ":"Save",
+"إضافة":"Add",
+"الرواتب والإيجارات الشهرية لكل سواق (د.ك)":"Monthly salary and rent of each driver (KD)",
+"كيف أوقف سواق أو أبدّله؟":"How do I stop or replace a driver?",
+"متوقفة من":"Stopped from",
+"بديل عن":"Replaces",
+"الأهداف (فلس)":"Targets (fils)",
+"اتركها فارغة إن لم يكن هناك هدف.":"Leave them empty if there is no target.",
+"هدف بنزين البوكس":"Fuel per box target",
+"هدف تكلفة البوكس":"Cost per box target",
+"حفظ الأهداف":"Save the targets",
+"موقوف (لا يُحسب)":"Off (not counted)",
+"السواق":"Driver",
+"من تاريخ":"From date",
+"ملاحظة (اختياري)":"Note (optional)",
+"كروت ظهرت في أولى وغير مسجلة على سواق:":"Cards seen in Oula that are not set to a driver:",
+"(آخر حركة":"(last used",
+". أضفها من «كارت جديد»، على سواق أو «موقوف».":". Add them from «New card», to a driver or as «Off».",
+"موقوف":"Off",
+"نشط":"Active",
+"تغيير رقم الكارت":"Change the card number",
+"الرقم الجديد":"New number",
+"تأكيد":"Confirm",
+"كارت جديد":"New card",
+"رقم الكارت":"Card number",
+"إرسال تقرير الـ GPS الآن":"Send the GPS report now",
+"اختر السواق والتاريخ واضغط حفظ. «موقوف» = الكارت لا يُحسب على أي سواق ولا يظهر في تقرير البنزين من التاريخ المختار، وما قبله لا يتغير. التعديل يظهر في الأرقام وفي إيميل تقرير الـ GPS بعد مزامنة البنزين التالية (كل ساعة).":"Choose the driver and the date, then press Save. «Off» = the card is not counted for any driver and does not show in the fuel report from the chosen date, and nothing before it changes. The change shows in the numbers and in the GPS report email after the next fuel sync (every hour).",
+"شهر التقرير":"Report month",
+"تقرير شهري":"Monthly report",
+"طباعة / PDF":"Print / PDF",
+"تنزيل Excel (CSV)":"Download Excel (CSV)",
+"الوضع النهاري":"Light mode",
+"الوضع الليلي":"Dark mode",
+"خروج":"Sign out",
+"طريقة العرض":"View",
+"متابعتي (مع التنبيهات)":"My view (with alerts)",
+"نسخة الإدارة (بدون تنبيهات)":"Management copy (no alerts)",
+"رسم منطقة":"Drawing a zone",
+"مشوار":"Route of",
+"مباشر":"Live",
+"آخر قراءة":"Last reading",
+"آخر مكان لكل سيارة يوم":"Last place of each car on",
+"الجمعة":"Friday",
+"لا توجد إشارة في هذا اليوم":"No signal on this day",
+"اقفل":"Close",
+"كم/س":"km/h",
+"في اليوم":"per day",
+"عدّاد الـ GPS متوقف من":"GPS meter stopped since",
+"كل أرقامه":"All numbers",
+"مشوار اليوم":"Day route",
+"حدودها":"Limits",
+"خرائط جوجل":"Google Maps",
+"سيارة توصّل":"1 car is delivering",
+"سيارتان توصّلان":"2 cars are delivering",
+"سيارات توصّل":"cars are delivering",
+"والعدّاد صفر":"with the meter at zero",
+"كيلومتر":"km",
+"سيارات":"cars",
+"شغّل الأيام":"Play the days",
+"الآن":"Now",
+"الأرقام":"Numbers",
+"الشغل يوم بيوم":"Work day by day",
+"الشركات والورديات والمناطق":"Companies, shifts and areas",
+"تكلفة البوكس":"Cost per box",
+"البنزين":"Fuel",
+"باص الموظفين":"Staff bus",
+"الإدارة":"Admin",
+"أنت داخل باسم المالك، للعرض فقط.":"You are signed in as the owner, view only.",
+"كلمة السر":"Password",
+"الرواتب والأهداف":"Salaries and targets",
+"كروت البنزين":"Fuel cards",
+"الجديدة":"New password",
+"الجديدة مرة أخرى":"Repeat it",
+"كلمة سر أحمد":"Ahmed's password",
+"الحالية":"Current password",
+"8 حروف أو أرقام على الأقل. بعد الحفظ يخرج أي جهاز آخر مفتوح باسمك، وهذا الجهاز يظل مفتوحًا.":"At least 8 letters or numbers. After saving, any other device open in your name is signed out, and this device stays open.",
+"كلمة سر المالك":"Owner's password",
+"محددة":"Set",
+"غير محددة":"Not set",
+"المالك لا يستطيع الدخول قبل تحديدها.":"The owner cannot sign in before it is set.",
+"8 حروف أو أرقام على الأقل. يختار «المالك» عند الدخول ويكتبها، ويشاهد كل شيء بدون أي تعديل. عند تغييرها يخرج من كل أجهزته.":"At least 8 letters or numbers. They choose «Owner» at sign in and type it, and they see everything without changing anything. Changing it signs them out of all their devices.",
+"غير مسجل على سواق":"Not set to a driver",
+"، من":", from",
+"الآن على الطريق":"On the road now",
+"آخر قراءة من العربيات:":"Last reading from the cars:",
+"ترتيب السواقين":"Drivers ranking",
+"رجوع":"Back",
+"على الخريطة":"On the map",
+"شركاته":"Companies",
+"تنبيهاته":"Alerts",
+"خروج من التقرير":"Leave the report",
+"طباعة / حفظ PDF":"Print / save PDF",
+"التقرير الشهري لأسطول التوصيل،":"Delivery fleet monthly report,",
+"تاريخ الإصدار:":"Issued on:",
+"، الشهر لم ينتهِ، الأرقام حتى":", the month has not ended, numbers until",
+"مركز متابعة أسطول التوصيل":"Fleet Control Center",
+"الفلاتر":"Filters",
+"كل السواقين":"All drivers",
+"الشركة":"Company",
+"كل الشركات":"All companies",
+"سعر لتر البنزين":"Petrol price per litre",
+"تم":"Done",
+"السواقين":"Drivers",
+"كلمة السر غير صحيحة.":"The password is wrong.",
+"محاولات خاطئة كثيرة. حاول مرة أخرى بعد 10 دقائق.":"Too many wrong tries. Try again in 10 minutes.",
+"كلمة السر لم تُضبط بعد في إعدادات السكريبت.":"The password is not set yet in the script settings.",
+"حسابك للعرض فقط، بدون تعديل.":"Your account is view only, with no changes.",
+"كلمة السر تغيرت. ادخل بكلمة السر الجديدة.":"The password has changed. Sign in with the new password.",
+"كلمة سر المالك غير محددة بعد. أحمد يحددها من صفحة الإدارة داخل البرنامج.":"The owner's password is not set yet. Ahmed sets it from the Admin page in the app.",
+"كلمة السر 8 حروف أو أرقام على الأقل.":"The password needs at least 8 letters or numbers.",
+"كلمة السر الحالية غير صحيحة.":"The current password is wrong.",
+"اختر كلمة سر مختلفة عن كلمة المستخدم الآخر.":"Choose a password different from the other user's.",
+"جاري التحديث…":"updating…",
+"تعذر التحديث":"could not update",
+"تعذر تحميل البيانات:":"Could not load the data:",
+"تم تحديث أرقام":"The numbers of",
+"من الشيت. إن كنت نزّلت ملف الشهر من قبل، نزّله مرة أخرى.":"were updated from the sheet. If you downloaded this month's file before, download it again.",
+"وقت الشغل":"Work hours",
+"إنذار إذا تحركت السيارة خارجه":"Alert if the car moves outside them",
+"المنطقة":"Zone",
+"إنذار إذا خرجت السيارة منها":"Alert if the car leaves it",
+"إنذار إذا تجاوزت الحد":"Alert if it goes over the limit",
+"انقطاع الإشارة":"Signal lost",
+"إنذار إذا سكت جهاز التتبع":"Alert if the tracker goes silent",
+"إنذار إذا زادت تعبئة اليوم":"Alert if the day's fills go over",
+"الصيانة والزيت":"Service and oil",
+"تذكير حسب الكيلومترات":"Reminder by kilometres",
+"خارج وقت الشغل":"Outside work hours",
+"تجاوز السرعة":"Over the speed limit",
+"خارج المنطقة":"Outside the zone",
+"حد البنزين":"Fuel limit",
+"موعد الصيانة":"Service due",
+"الأحد":"Sunday",
+"الاثنين":"Monday",
+"الثلاثاء":"Tuesday",
+"الأربعاء":"Wednesday",
+"الخميس":"Thursday",
+"السبت":"Saturday",
+"إنذارات الحدود":"Limit alerts",
+"تعذر تحميل إنذارات الحدود.":"Could not load the limit alerts.",
+"إعادة المحاولة":"Try again",
+"لا توجد إنذارات في هذه الفترة":"No limit alerts in this period",
+"لم تحدد أي حد بعد":"You have not set any limit yet",
+"لا توجد حدود محددة بعد":"No limits are set yet",
+"حدود السيارات":"Car limits",
+"عرض الكل (":"Show all (",
+"كل الأيام":"every day",
+"ما عدا":"except",
+"و":"and",
+"صباحي":"Morning",
+"، مسائي من":", evening",
+": بدون شغل":": no work",
+"أو":"or",
+"بعد":"After",
+"ساعة":"hours",
+"د.ك في اليوم":"KD per day",
+"كل":"Every",
+"، باقي":",",
+"، فات موعدها بـ":", overdue by",
+"تعذر تحميل الحدود.":"Could not load the limits.",
+"جاري التحميل…":"Loading…",
+"اختر السيارات":"Choose the cars",
+"سيارة واحدة أو أكثر، أو الكل":"One car or more, or all of them",
+"الكل":"All",
+"غير محدد":"Not set",
+"مختلف بين السيارات":"Different between the cars",
+"السيارات التي لها حدود":"Cars with limits",
+"وصول الإنذارات":"Where the alerts arrive",
+"تظهر في التنبيهات هنا":"They show here in Alerts",
+"، وتصلك على الإيميل":", reach you by email",
+"، وعلى إيميل أحمد":", in Ahmed's email",
+"، وعلى تطبيق Wialon":", and in the Wialon app",
+"، حتى لو البرنامج مقفول.":", even when this app is closed.",
+"إيقاف الإيميل":"Stop the email",
+"تشغيل الإيميل":"Turn on the email",
+"آخر فحص للسيارات":"Last check of the cars",
+"، والفحص كل 5 دقائق.":", and the check runs every 5 minutes.",
+"الحدود والمناطق مسجلة على Wialon أيضًا.":"The limits and zones are also saved on Wialon.",
+"مفتاح Wialon لا يسمح بتسجيل الحدود عليه حاليًا، والفحص يعمل من البرنامج.":"The Wialon key does not allow saving the limits there now, and the check runs from this app.",
+"تعذر تسجيل آخر تعديل على Wialon، وتتكرر المحاولة تلقائيًا.":"The last change could not be saved on Wialon, and it is tried again automatically.",
+"البنزين والصيانة يُفحصان من البرنامج فقط.":"Fuel and service are checked by this app only.",
+"أيام أخرى":"Other days",
+"باقي الأيام":"The rest of the week",
+"اختر يومًا واحدًا على الأقل.":"Choose at least one day.",
+"اكتب من وإلى في الشفت.":"Fill in From and To for the shift.",
+"الصباحي والمسائي متداخلان. راجع الأوقات.":"The morning and evening shifts overlap. Check the times.",
+"مسح":"Clear",
+"مسائي":"Evening",
+"حذف هذه الأوقات":"Delete these hours",
+"أيام بأوقات مختلفة":"Days with different hours",
+"اليوم الباهت له أوقات أخرى، وإذا اخترته هنا ينتقل لهذه الأوقات.":"A faded day has other hours, and if you choose it here it moves to these hours.",
+"يصلك إنذار إذا تحركت السيارة خارج الشفتين أو في يوم غير محدد. لشفت واحد اترك الآخر فارغًا. المسائي قد ينتهي بعد منتصف الليل، ويُحسب لليوم الذي بدأ فيه.":"You get an alert if the car moves outside the two shifts or on a day that is not chosen. For one shift, leave the other empty. The evening shift can end after midnight, and it counts for the day it started.",
+"تعديل":"Edit",
+"لا توجد مناطق بعد. ارسم أول منطقة على الخريطة.":"No zones yet. Draw the first zone on the map.",
+"ارسم منطقة جديدة":"Draw a new zone",
+"إذا خرجت السيارة من المنطقة يصلك إنذار. إذا اخترت أكثر من منطقة، يصلك الإنذار عند الخروج منها كلها.":"You get an alert if the car leaves the zone. If you choose more than one zone, the alert comes when it leaves all of them.",
+"أقصى سرعة (كم/س)":"Top speed (km/h)",
+"يصلك إنذار بأعلى سرعة وصلتها السيارة ومكانها.":"You get an alert with the highest speed the car reached and where.",
+"جهاز السيارة الواقفة ينام وقد يسكت حتى 14 ساعة، فالأقل من 18 ساعة يرسل إنذارات كثيرة لسيارات واقفة فقط.":"The tracker of a parked car sleeps and can be silent for up to 14 hours, so less than 18 hours sends many alerts for cars that are only parked.",
+"بدون حد":"No limit",
+"عدد التعبئات في اليوم":"Fills per day",
+"يُحسب من حركات كروت أولى المسجلة، وتُفحص كل ساعة.":"Counted from the recorded Oula card transactions, checked every hour.",
+"كل كم كيلومتر":"Every how many km",
+"العدّاد عند آخر صيانة":"Meter at the last service",
+"العدّاد الآن على Wialon:":"The meter on Wialon now:",
+"كم.":"km.",
+"السيارة التي ليس لها حد سابق تبدأ العد من الآن.":"A car with no earlier limit starts counting from now.",
+"عدّاد Wialon قد يختلف عن عدّاد لوحة السيارة. يصلك تذكير قبل الموعد بـ 300 كم وعند الموعد.":"The Wialon meter can differ from the car's dashboard. You get a reminder 300 km before it is due and when it is due.",
+"تمت الصيانة اليوم":"Serviced today",
+"كل السيارات (":"All cars (",
+"، والحد الحالي مختلف بينها":", and their current limits are different",
+"إزالة الحد":"Remove the limit",
+"جاري الحفظ…":"Saving…",
+"لم يتم الحفظ:":"Not saved:",
+"راجع الوقت والأيام.":"Check the time and the days.",
+"الرقم غير مقبول.":"The number is not accepted.",
+"المنطقة تحتاج 3 نقاط واسمًا.":"A zone needs 3 points and a name.",
+"وصلت لأقصى عدد مسموح.":"You have reached the highest number allowed.",
+"كل السيارات":"All cars",
+"د":"min",
+"س":"h",
+"تعذر تحميل المشوار.":"Could not load the route.",
+"أول إشارة":"First signal",
+"، آخر إشارة":", last signal",
+"وقفات":"stops",
+"أعلى سرعة":"top speed",
+"وقفت":"Stopped",
+"لا توجد حركة مسجلة لهذه السيارة في هذا اليوم.":"No movement is recorded for this car on this day.",
+"جاري تحميل المشوار…":"Loading the route…",
+"اليوم السابق":"Previous day",
+"اليوم التالي":"Next day",
+"تعديل المنطقة":"Edit the zone",
+"منطقة جديدة":"New zone",
+"اضغط على الخريطة لتحديد أركان المنطقة":"Tap the map to mark the corners of the zone",
+"اضغط لإضافة ركن، أو اسحب أي ركن لتعديله":"Tap to add a corner, or drag any corner to move it",
+"إلغاء":"Cancel",
+"اسم المنطقة":"Zone name",
+"حذف المنطقة":"Delete the zone",
+"تراجع عن آخر ركن":"Undo the last corner",
+"اختر الأيام، وبعدها اكتب أوقاتها.":"Choose the days, then type their hours.",
+"رجعت أيامها للأوقات الأخرى.":"Its days went back to the other hours.",
+"تم.":"Done.",
+"تمت إزالة الحد من":"The limit was removed from",
+"اختر منطقة أو ارسم واحدة.":"Choose a zone or draw one.",
+"اكتب سرعة من 20 إلى 200.":"Type a speed from 20 to 200.",
+"اكتب حدًا واحدًا على الأقل.":"Type at least one limit.",
+"عدد التعبئات رقم صحيح.":"The number of fills must be a whole number.",
+"اكتب عدد الكيلومترات من 500 إلى 100000.":"Type the kilometres, from 500 to 100000.",
+"اكتب قراءة العدّاد.":"Type the meter reading.",
+"قراءة العدّاد لم تصل من Wialon بعد. حاول بعد لحظات.":"The meter reading has not arrived from Wialon yet. Try again in a moment.",
+"تم الحفظ على":"Saved for",
+"تم تسجيل الصيانة، والعد بدأ من جديد.":"The service is recorded, and the count starts again.",
+"الإنذارات ستصلك على الإيميل.":"The alerts will reach you by email.",
+"توقف إيميل الإنذارات.":"The alerts email is stopped.",
+"اكتب اسم المنطقة.":"Type the zone name.",
+"تم تعديل المنطقة.":"The zone is changed.",
+"تم حفظ المنطقة على":"The zone is saved for",
+"تأكيد الحذف":"Confirm delete",
+"المنطقة ستُحذف من كل السيارات. اضغط تأكيد الحذف.":"The zone will be deleted from all cars. Press Confirm delete.",
+"تم حذف المنطقة.":"The zone is deleted.",
+"سيظهر في الأرقام بعد مزامنة البنزين التالية.":"It shows in the numbers after the next fuel sync.",
+"اكتب اسم السواق أولاً.":"Type the driver name first.",
+"تاريخ الإيقاف لازم يكون بعد تاريخ البداية.":"The stop date must be after the start date.",
+"تم حفظ":"Saved",
+"(متوقفة من":"(stopped from",
+"تم حفظ الأهداف.":"The targets are saved.",
+"اختر التاريخ أولاً.":"Choose the date first.",
+"اكتب رقم الكارت.":"Type the card number.",
+"تم حفظ الكارت":"Saved card",
+"اكتب رقم الكارت الجديد.":"Type the new card number.",
+"الرقم الجديد هو نفس الرقم الحالي.":"The new number is the same as the current one.",
+"تم تغيير رقم الكارت.":"The card number is changed.",
+"جاري الطلب…":"Asking…",
+"تم الطلب. سيصلك إيميل تقرير الـ GPS بالأرقام الحالية خلال ربع ساعة تقريباً.":"Done. The GPS report email with the current numbers will reach you in about 15 minutes.",
+"لم يتم الطلب:":"Not done:",
+"اكتب كلمة السر الحالية.":"Type the current password.",
+"الكلمتان غير متطابقتين. اكتبهما مرة أخرى.":"The two passwords do not match. Type them again.",
+"تم تغيير كلمة السر. استخدم الجديدة في أي دخول قادم.":"The password is changed. Use the new one from now on.",
+"تم حفظ كلمة سر المالك. يدخل بها الآن باختيار «المالك».":"The owner's password is saved. They can sign in with it now by choosing «Owner».",
+"جاري تحميل البيانات…":"Loading the data…",
+"المستخدم":"User",
+"أحمد":"Ahmed",
+"المالك":"Owner",
+"دخول":"Sign in",
+"آخر تحميل":"Last load",
+"تحديث":"Refresh",
+"تكبير":"Zoom in",
+"تصغير":"Zoom out",
+"الأقسام":"Sections"};
+function T(s,o){if(!EN||!s)return s;if(typeof o==='string')return o;if(!o&&TC[s]!=null)return TC[s];
+ var r=s.replace(/[^<>"]*[\u0600-\u06FF][^<>"]*/g,function(x){var k=x.trim(),e=o&&o[k]!=null?o[k]:DICT[k];return e==null?x:x.replace(k,function(){return e})});
+ if(!o)TC[s]=r;return r}
+var LOC=function(){return EN?'en-GB':'ar-EG-u-nu-latn'},word=function(f){WORDS.push(f);f()};
+/* sentences that the checker and this page save in Arabic, shown in the chosen language */
+var ALT=[[/^تحركت الساعة (\S+?)، وهذا اليوم بدون شغل/,'Moved at $1, on a day with no work'],[/^تحركت الساعة (\S+?)، ووقت الشغل من (\S+) إلى (\S+) ومن (\S+) إلى (\S+)/,'Moved at $1, work hours are $2 to $3 and $4 to $5'],[/^تحركت الساعة (\S+?)، ووقت الشغل من (\S+) إلى (\S+)/,'Moved at $1, work hours are $2 to $3'],
+ [/^وصلت (\S+) كم\/س الساعة (\S+?)، والحد (\S+)/,'Reached $1 km/h at $2, the limit is $3'],[/^وصلت (\S+)$/,'Reached $1'],[/^آخر إشارة (.+)/,'Last signal $1'],[/^مشت (\S+) كم من آخر صيانة، والحد (\S+)/,'Drove $1 km since the last service, the limit is $2'],[/^باقي (\S+) كم على موعد الصيانة/,'$1 km left until the service'],
+ [/^عبّت بـ (\S+) د\.ك يوم (\S+?)، والحد (\S+)/,'Filled $1 KD on $2, the limit is $3'],[/^(\S+) تعبئات يوم (\S+?)، والحد (\S+)/,'$1 fills on $2, the limit is $3']];
+function alertT(s){s=String(s==null?'':s);if(!EN)return s;
+ var z=/^(موجودة خارج|خرجت من) (.*) الساعة (\S+)$/.exec(s);if(z)return(z[1]==='خرجت من'?'Left ':'Is outside ')+z[2].split(' أو ').join(' or ')+' at '+z[3];
+ for(var i=0;i<ALT.length;i++)if(ALT[i][0].test(s))return s.replace(ALT[i][0],ALT[i][1]);return s}
+function noteT(s){return EN?String(s).replace(/^بدل الكارت (\d+)/,'Replaces card $1').replace(/^تم استبداله بالكارت (\d+)/,'Replaced by card $1'):s}
+
 /* نفس حسابات البرنامج الحالي، منسوخة منه كما هي */
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); };
 var fmt = function (d) { return function (v) { return v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('en-US', {maximumFractionDigits: d}); }; };
@@ -276,8 +759,8 @@ var add = function (day, n) { var d = new Date(day + 'T00:00:00Z'); d.setUTCDate
 var isDay = function (s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s)); };
 var dim = function (d) { return new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7), 0)).getUTCDate(); };
 var dow = function (d) { return new Date(d + 'T00:00:00Z').getUTCDay(); };
-var dayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
-var monName = function (d) { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {month: 'long', timeZone: 'UTC'}).format(new Date(d + 'T00:00:00Z')); };
+var dayFmt; word(function () { dayFmt = new Intl.DateTimeFormat(LOC(), {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}); });
+var monName = function (d) { return new Intl.DateTimeFormat(LOC(), {month: 'long', timeZone: 'UTC'}).format(new Date(d + 'T00:00:00Z')); };
 var lbl = function (d) { return dayFmt.format(new Date(d + 'T00:00:00Z')); };
 function range() {
   var t = B.today, from = t.slice(0, 8) + '01', to = t, k = S.period;
@@ -440,7 +923,7 @@ function compute() {
   var oO = since('orders'), oK = since('km'), gapNow = gap(rg.from, rg.to), oF = since('fuel') && !gapNow && !gap(rg.prevFrom, rg.prevTo);
   var when = function (good, x, y) { return good ? pct(x, y) : null; };
   r.d = {orders: when(oO, c.orders, p.orders), km: when(oK, c.km, p.km), fuel: when(oF, c.fuel, p.fuel), fpo: when(oO && oF, c.fpo, p.fpo), kpo: when(oO && oK, c.kpo, p.kpo), l100: when(oK && oF, c.l100, p.l100)};
-  r.prev = {name: rg.whole ? 'عن ' + monName(rg.prevFrom) : 'عن الفترة السابقة', ok: {orders: oO, km: oK, fuel: oF, fpo: oO && oF, kpo: oO && oK, l100: oK && oF}, gapNow: gapNow};
+  r.prev = {name: rg.whole ? T('عن ') + monName(rg.prevFrom) : T('عن الفترة السابقة'), ok: {orders: oO, km: oK, fuel: oF, fpo: oO && oF, kpo: oO && oK, l100: oK && oF}, gapNow: gapNow};
   /* companies, shifts, daily company split */
   var cs = {macro: 0, pure: 0, balance: 0, diet: 0, tasty: 0}, sh = {morning: 0, evening: 0, night: 0};
   B.days.forEach(function (o) {
@@ -451,7 +934,7 @@ function compute() {
   });
   var call = CKEYS.reduce(function (s, k) { return s + cs[k]; }, 0), sall = sh.morning + sh.evening + sh.night;
   r.companies = CKEYS.map(function (k) { return {key: k, label: COMP[k], orders: cs[k], share: call ? Math.round(cs[k] / call * 1000) / 10 : null}; });
-  r.shifts = [['morning', 'الصباح'], ['evening', 'المساء'], ['night', 'الليل']].map(function (x) { return {label: x[1], orders: sh[x[0]], share: sall ? Math.round(sh[x[0]] / sall * 1000) / 10 : null}; });
+  r.shifts = [['morning', T('الصباح')], ['evening', T('المساء')], ['night', T('الليل')]].map(function (x) { return {label: x[1], orders: sh[x[0]], share: sall ? Math.round(sh[x[0]] / sall * 1000) / 10 : null}; });
   r.trend = Object.keys(trend).sort().map(function (k) { var t = trend[k]; t.km = t.km == null ? null : Math.round(t.km); t.fuel = Math.round(t.fuel * 1000) / 1000; return t; });
   /* areas */
   var ar = {};
@@ -484,8 +967,8 @@ function compute() {
   r.changes = [];
   chg.forEach(function (c) {
     if (who && c.name !== who && B.nm(c.name) !== who) return;
-    if (c.start && c.start >= rg.from && c.start <= rg.to) r.changes.push({date: c.start, text: c.replaces ? c.name + ' بدل ' + c.replaces + ' من ' + lbl(c.start) + ' (نفس الشغل والعربية والبنزين، الراتب فقط اتغير)' : c.name + ' بدأ من ' + lbl(c.start)});
-    if (c.stop && c.stop >= rg.from && c.stop <= rg.to && !B.alias[c.name.toLowerCase()]) r.changes.push({date: c.stop, text: c.name + ' توقف من ' + lbl(c.stop)});
+    if (c.start && c.start >= rg.from && c.start <= rg.to) r.changes.push({date: c.start, text: c.replaces ? c.name + T(' بدل ') + c.replaces + T(' من ') + lbl(c.start) + T(' (نفس الشغل والعربية والبنزين، الراتب فقط اتغير)') : c.name + T(' بدأ من ') + lbl(c.start)});
+    if (c.stop && c.stop >= rg.from && c.stop <= rg.to && !B.alias[c.name.toLowerCase()]) r.changes.push({date: c.stop, text: c.name + T(' توقف من ') + lbl(c.stop)});
   });
   r.changes.sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
   r.cost = {days: nd, salaryM: salary, rentM: rent, salary: okc ? sal : null, rent: okc ? ren : null, fuel: okc ? cfuel : null, total: okc ? sal + ren + cfuel : null, orders: okc ? cord : null, cpb: okc ? Math.round((sal + ren + cfuel) * 10000 / cord) / 10 : null, tCpb: n0(B.targets.cpb) || null, tFpo: n0(B.targets.fpo) || null};
@@ -494,12 +977,12 @@ function compute() {
   days.forEach(function (d) {
     if (d.type === 'Other' || !inR(d.date) || (who && d.name !== who)) return;
     var lost = /signal/i.test(d.note);
-    if (lost) al.push({date: d.date, name: d.name, kind: 'انقطاع إشارة GPS', detail: d.last ? 'آخر إشارة ' + d.last : ''});
-    if (!lost && !d.live && d.km === 0 && d.fills > 0) al.push({date: d.date, name: d.name, kind: 'تعبئة بدون حركة', detail: d.fuel + ' د.ك والعدّاد صفر كم'});
-    if (d.fills > LIM.fillsPerDay) al.push({date: d.date, name: d.name, kind: 'تعبئات كثيرة في يوم', detail: d.fills + ' تعبئات بمجموع ' + d.fuel + ' د.ك'});
+    if (lost) al.push({date: d.date, name: d.name, kind: T('انقطاع إشارة GPS'), detail: d.last ? T('آخر إشارة ') + d.last : ''});
+    if (!lost && !d.live && d.km === 0 && d.fills > 0) al.push({date: d.date, name: d.name, kind: T('تعبئة بدون حركة'), detail: d.fuel + T(' د.ك والعدّاد صفر كم')});
+    if (d.fills > LIM.fillsPerDay) al.push({date: d.date, name: d.name, kind: T('تعبئات كثيرة في يوم'), detail: d.fills + T(' تعبئات بمجموع ') + d.fuel + T(' د.ك')});
   });
-  B.fuel.forEach(function (f) { if (inR(f.date) && (!who || f.name === who) && f.kd > LIM.bigFillKd) al.push({date: f.date, name: f.name, kind: 'تعبئة كبيرة', detail: f.kd + ' د.ك الساعة ' + f.time}); });
-  r.sel.forEach(function (x) { if (x.daysG >= LIM.effMinDays && x.fpk != null && r.fleetFpk && x.fpk > LIM.effFactor * r.fleetFpk) al.push({date: rg.to, name: x.name, kind: 'بنزين الكيلو أعلى من المعتاد', detail: x.fpk + ' فلس/كم مقابل ' + r.fleetFpk + ' لوسيط الفريق'}); });
+  B.fuel.forEach(function (f) { if (inR(f.date) && (!who || f.name === who) && f.kd > LIM.bigFillKd) al.push({date: f.date, name: f.name, kind: T('تعبئة كبيرة'), detail: f.kd + T(' د.ك الساعة ') + f.time}); });
+  r.sel.forEach(function (x) { if (x.daysG >= LIM.effMinDays && x.fpk != null && r.fleetFpk && x.fpk > LIM.effFactor * r.fleetFpk) al.push({date: rg.to, name: x.name, kind: T('بنزين الكيلو أعلى من المعتاد'), detail: x.fpk + T(' فلس/كم مقابل ') + r.fleetFpk + T(' لوسيط الفريق')}); });
   r.alerts = al.sort(function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : 0; });
   /* bus, fills, card balances */
   var bus = {};
@@ -527,15 +1010,15 @@ function compute() {
   }
   /* headline findings */
   var ins = [], top = r.sel.filter(function (x) { return x.orders > 0; })[0];
-  if (!who && top) ins.push('الأعلى في البوكسات: ' + esc(top.name) + ' (' + f0(top.orders) + ')');
+  if (!who && top) ins.push(T('الأعلى في البوكسات: ') + esc(top.name) + ' (' + f0(top.orders) + ')');
   var bd = r.trend.filter(function (t) { return t.orders > 0; }).sort(function (x, y) { return y.orders - x.orders; })[0];
-  if (bd && r.trend.length > 1) ins.push('أعلى يوم: ' + lbl(bd.date) + ' (' + f0(bd.orders) + ' بوكس)');
-  if (r.areas[0]) ins.push('أكثر منطقة: ' + esc(r.areas[0].area) + ' (' + f0(r.areas[0].n) + ')');
+  if (bd && r.trend.length > 1) ins.push(T('أعلى يوم: ') + lbl(bd.date) + ' (' + f0(bd.orders) + T(' بوكس)'));
+  if (r.areas[0]) ins.push(T('أكثر منطقة: ') + esc(r.areas[0].area) + ' (' + f0(r.areas[0].n) + ')');
   var bc = r.companies.slice().sort(function (x, y) { return y.orders - x.orders; })[0];
-  if (!co && bc && bc.share != null) ins.push(esc(bc.label) + ' = ' + f1(bc.share) + '% من البوكسات');
-  if (r.shifts[1].share != null) ins.push('المساء = ' + f1(r.shifts[1].share) + '% من البوكسات');
+  if (!co && bc && bc.share != null) ins.push(esc(bc.label) + ' = ' + f1(bc.share) + T('% من البوكسات'));
+  if (r.shifts[1].share != null) ins.push(T('المساء = ') + f1(r.shifts[1].share) + T('% من البوكسات'));
   var eff = r.selAll.filter(function (x) { return x.kpo != null; }).sort(function (x, y) { return x.kpo - y.kpo; })[0];
-  if (!who && eff) ins.push('أقل كم لكل بوكس: ' + esc(eff.name) + ' (' + f2(eff.kpo) + ')');
+  if (!who && eff) ins.push(T('أقل كم لكل بوكس: ') + esc(eff.name) + ' (' + f2(eff.kpo) + ')');
   r.ins = ins;
   return r;
 }
@@ -545,65 +1028,65 @@ var IC={map:'<path d="M9 4 3 7v13l6-3 6 3 6-3V4l-6 3zM9 4v13M15 7v13"/>',alerts:
 IC.cars=IC.drivers;
 
 var plate=function(n,c){var p=PL[n];return p?'<span class="plate '+(c||'')+'"><u>'+p[0]+'</u>'+p[1]+'</span>':'<span class="plate '+(c||'')+'">'+esc(n)+'</span>'};
-var sday=function(d){return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'))};
+var sday=function(d){return new Intl.DateTimeFormat(LOC(),{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'))};
 var latin=function(s){return '<bdi dir="ltr">'+esc(s)+'</bdi>'};
-var STAT={Moving:['متحركة','mov','#1F7A45'],Stopped:['واقفة','','#8A8170'],Offline:['غير متصلة','off','#D8232A'],'No GPS':['بدون GPS','','#8A8170']};
-var METRIC={orders:[f0,'بوكس','عدد البوكسات'],km:[f0,'كم','الكيلومترات'],fuel:[f3,'د.ك','البنزين (د.ك)'],kpo:[f2,'كم/بوكس','كم لكل بوكس'],fpo:[f0,'فلس/بوكس','بنزين البوكس (فلس)'],fpk:[f0,'فلس/كم','بنزين الكيلو (فلس)'],score:[f0,'من 100','الدرجة من 100']};
+var STAT;word(function(){STAT={Moving:[T('متحركة'),'mov','#1F7A45'],Stopped:[T('واقفة'),'','#8A8170'],Offline:[T('غير متصلة'),'off','#D8232A'],'No GPS':[T('بدون GPS'),'','#8A8170']}});
+var METRIC;word(function(){METRIC={orders:[f0,T('بوكس'),T('عدد البوكسات')],km:[f0,T('كم'),T('الكيلومترات')],fuel:[f3,T('د.ك'),T('البنزين (د.ك)')],kpo:[f2,T('كم/بوكس'),T('كم لكل بوكس')],fpo:[f0,T('فلس/بوكس'),T('بنزين البوكس (فلس)')],fpk:[f0,T('فلس/كم'),T('بنزين الكيلو (فلس)')],score:[f0,T('من 100'),T('الدرجة من 100')]}});
 var COL={macro:'#1A1A17',pure:'#1F6FB2',balance:'#FFC914',diet:'#1F7A45',tasty:'#D8232A'};
-var PER=[['today','اليوم'],['yesterday','أمس'],['last7','آخر 7 أيام'],['month','الشهر الحالي'],['prevmonth','الشهر الماضي'],['all','كل الفترة'],['custom','من تاريخ إلى تاريخ']];
+var PER;word(function(){PER=[['today',T('اليوم')],['yesterday',T('أمس')],['last7',T('آخر 7 أيام')],['month',T('الشهر الحالي')],['prevmonth',T('الشهر الماضي')],['all',T('كل الفترة')],['custom',T('من تاريخ إلى تاريخ')]]});
 var clean=function(){return S.view==='clean'};
 /* ===== أجزاء الشاشات ===== */
 var dv=function(v,down){if(v==null)return'<span class="dv">-</span>';var c=down==null||v===0?'':((v<0)===down?' good':' bad');return'<span class="dv'+c+'">'+(v>0?'+':'')+v+'%</span>'};
 var nz=function(s){return s==='—'?'-':s};
 function period(){var drv=S.driver&&!U.drv,on=drv||S.company||(sees()&&S.view!=='full')||Number(S.price)!==85;
  return '<div class="filt">'+PER.map(function(p){return'<button class="chip" data-a="per" data-v="'+p[0]+'" aria-pressed="'+(S.period===p[0])+'">'+p[1]+'</button>'}).join('')+'</div>'
- +(S.period==='custom'?'<div class="flds"><label class="fld">من<input type="date" data-f="from" value="'+S.from+'"></label><label class="fld">إلى<input type="date" data-f="to" value="'+S.to+'"></label></div>':'')
- +'<div class="filt" style="margin-top:-10px"><button class="chip" data-a="filters">السواق والشركة وسعر اللتر</button>'+(drv?'<button class="chip on" data-a="nodrv">'+esc(S.driver)+' ✕</button>':'')+(S.company?'<button class="chip on" data-a="noco">'+COMP[S.company]+' ✕</button>':'')+(clean()&&sees()?'<button class="chip on" data-a="full">نسخة الإدارة ✕</button>':'')+(on?'<button class="chip" data-a="reset">رجوع للوضع الأساسي</button>':'')+'</div>'}
-function take(){var r=R,t=r.tot,pl=r.rg.kind==='all'?'كل الفترة المسجلة':r.rg.from===r.rg.to?lbl(r.rg.from):'من '+lbl(r.rg.from)+' إلى '+lbl(r.rg.to);
- return '<p class="take"><b>'+pl+'</b>'+(r.who?'، '+esc(r.who):'')+(r.co?'، '+COMP[r.co]:'')+': <b>'+f0(t.orders)+'</b> بوكس، <b>'+f0(t.km)+'</b> كم، <b>'+f3(t.fuel)+'</b> د.ك بنزين.'+(clean()?'':' حالات تحتاج مراجعة: <b>'+r.alerts.length+'</b>.')+'</p>'}
+ +(S.period==='custom'?T('<div class="flds"><label class="fld">من<input type="date" data-f="from" value="',{"من":"From"})+S.from+T('"></label><label class="fld">إلى<input type="date" data-f="to" value="',{"إلى":"To"})+S.to+'"></label></div>':'')
+ +T('<div class="filt" style="margin-top:-10px"><button class="chip" data-a="filters">السواق والشركة وسعر اللتر</button>')+(drv?'<button class="chip on" data-a="nodrv">'+esc(S.driver)+' ✕</button>':'')+(S.company?'<button class="chip on" data-a="noco">'+COMP[S.company]+' ✕</button>':'')+(clean()&&sees()?T('<button class="chip on" data-a="full">نسخة الإدارة ✕</button>'):'')+(on?T('<button class="chip" data-a="reset">رجوع للوضع الأساسي</button>'):'')+'</div>'}
+function take(){var r=R,t=r.tot,pl=r.rg.kind==='all'?T('كل الفترة المسجلة'):r.rg.from===r.rg.to?lbl(r.rg.from):T('من ',"From ")+lbl(r.rg.from)+T(' إلى ')+lbl(r.rg.to);
+ return '<p class="take"><b>'+pl+'</b>'+(r.who?T('، ')+esc(r.who):'')+(r.co?T('، ')+COMP[r.co]:'')+': <b>'+f0(t.orders)+T('</b> بوكس، <b>')+f0(t.km)+T('</b> كم، <b>')+f3(t.fuel)+T('</b> د.ك بنزين.')+(clean()?'':T(' حالات تحتاج مراجعة: <b>')+r.alerts.length+'</b>.')+'</p>'}
 var insights=function(){return'<ul class="ins">'+R.ins.map(function(s){return'<li>'+s+'</li>'}).join('')+'</ul>'};
 function kpis(noBig){var r=R,t=r.tot,c=r.cost,k=[];
- var a=function(l,v,s,cls){k.push([l,v,s,cls||''])},vs=function(x,down,more){var t=r.prev.ok[x]?dv(r.d[x],down)+' '+r.prev.name:more?'':'لا توجد مقارنة';return t+(t&&more?'، ':'')+(more||'')};
- a('البوكسات الموصّلة',f0(t.orders),vs('orders',false),'wide');
- a('الكيلومترات',f0(t.km),vs('km',null));
- a('البنزين (د.ك)',f3(t.fuel),vs('fuel',true,'حوالي '+f0(t.liters)+' لتر في '+f0(t.fills)+' تعبئة'));
- a('بنزين البوكس (فلس)',f0(t.fpo),vs('fpo',true,'الهدف: '+f0(c.tFpo)));
- a('كم لكل بوكس',f2(t.kpo),vs('kpo',true));
- a('لتر لكل 100 كم (تقديري)',f1(t.l100),vs('l100',true));
- a('تكلفة البوكس (فلس)',f1(c.cpb),'رواتب + إيجار + بنزين، الهدف: '+f0(c.tCpb));
- if(r.fc){a('توقع بنزين نهاية الشهر (د.ك)',f0(r.fc.fuel),'بمعدل الأيام الماضية من الشهر');if(r.fc.orders!=null)a('توقع بوكسات نهاية الشهر',f0(r.fc.orders),'المسجل + متوسط '+r.fc.od+' يوم × '+r.fc.left+' يوم شغل باقي')}
- if(!clean())a('تنبيهات الفترة',String(r.alerts.length),'لا تظهر في نسخة الإدارة');
+ var a=function(l,v,s,cls){k.push([l,v,s,cls||''])},vs=function(x,down,more){var t=r.prev.ok[x]?dv(r.d[x],down)+' '+r.prev.name:more?'':T('لا توجد مقارنة');return t+(t&&more?T('، '):'')+(more||'')};
+ a(T('البوكسات الموصّلة'),f0(t.orders),vs('orders',false),'wide');
+ a(T('الكيلومترات'),f0(t.km),vs('km',null));
+ a(T('البنزين (د.ك)'),f3(t.fuel),vs('fuel',true,T('حوالي ')+f0(t.liters)+T(' لتر في ')+f0(t.fills)+T(' تعبئة')));
+ a(T('بنزين البوكس (فلس)'),f0(t.fpo),vs('fpo',true,T('الهدف: ')+f0(c.tFpo)));
+ a(T('كم لكل بوكس'),f2(t.kpo),vs('kpo',true));
+ a(T('لتر لكل 100 كم (تقديري)'),f1(t.l100),vs('l100',true));
+ a(T('تكلفة البوكس (فلس)'),f1(c.cpb),T('رواتب + إيجار + بنزين، الهدف: ')+f0(c.tCpb));
+ if(r.fc){a(T('توقع بنزين نهاية الشهر (د.ك)'),f0(r.fc.fuel),T('بمعدل الأيام الماضية من الشهر'));if(r.fc.orders!=null)a(T('توقع بوكسات نهاية الشهر'),f0(r.fc.orders),T('المسجل + متوسط ')+r.fc.od+T(' يوم × ')+r.fc.left+T(' يوم شغل باقي'))}
+ if(!clean())a(T('تنبيهات الفترة'),String(r.alerts.length),T('لا تظهر في نسخة الإدارة'));
  if(noBig)k.shift();var odd=(k.length-(noBig?0:1))%2,n=k.length;if(odd)k[n-1][3]='wide sl';
  return '<div class="kpi">'+k.map(function(x,i){var last=i===n-1||(!odd&&i===n-2);var c=x[3]?0:(noBig?i:i-1)%2===0?1:0;return'<div class="'+x[3]+(last?' last':'')+(c?' rt':'')+'"><span>'+x[0]+'</span><b'+(x[3]==='wide sl'?' style="font-size:30px"':'')+'>'+nz(x[1])+'</b><small>'+x[2].replace(/—/g,'-')+'</small></div>'}).join('')+'</div>'}
-var kpiNote=function(){return'<p class="note">الأرقام للسواقين فقط والباص في قسمه. البنزين مسجل من '+lbl(B.from.fuel||'2026-10-14')+'، البوكسات من '+lbl(B.from.orders||B.today)+'، والكيلومترات من 19 نوفمبر 2026. المقارنة تظهر فقط عندما تكون الفترتان مسجلتين بالكامل.'+(R.co?' عند اختيار شركة واحدة لا تظهر نسب البنزين والتكلفة لأنها لا تتقسم على الشركات.':'')+'</p>'};
-function bars(id,title,key,fm,unit,cls){var T=R.trend,mx=Math.max.apply(null,T.map(function(t){return t[key]||0}).concat([1])),hi=T.findIndex(function(t){return(t[key]||0)===mx}),i=U.sel[id]!=null&&T[U.sel[id]]?U.sel[id]:hi,t=T[i];
- if(hi<0||!T.some(function(t){return t[key]>0}))return'<div class="ch lead"><h3>'+title+'</h3><p class="note">لا توجد قراءات في هذه الفترة</p></div>';
- return'<div class="ch lead"><div class="row"><h3>'+title+'</h3><output>'+f1(t[key])+' '+unit+'<small class="sm"> '+sday(t.date)+'</small></output></div><div class="bars '+(cls||'')+'">'+T.map(function(t,j){return'<button class="'+(j===i?'hi':'')+'" data-a="bar" data-id="'+id+'" data-v="'+j+'" aria-label="'+sday(t.date)+' '+f1(t[key])+' '+unit+'"><s style="height:'+((t[key]||0)/mx*100).toFixed(1)+'%"></s></button>'}).join('')+'</div>'+axis(T)+'</div>'}
+var kpiNote=function(){return T('<p class="note">الأرقام للسواقين فقط والباص في قسمه. البنزين مسجل من ')+lbl(B.from.fuel||'2026-10-14')+T('، البوكسات من ')+lbl(B.from.orders||B.today)+T('، والكيلومترات من 19 نوفمبر 2026. المقارنة تظهر فقط عندما تكون الفترتان مسجلتين بالكامل.')+(R.co?T(' عند اختيار شركة واحدة لا تظهر نسب البنزين والتكلفة لأنها لا تتقسم على الشركات.'):'')+'</p>'};
+function bars(id,title,key,fm,unit,cls){var Q=R.trend,mx=Math.max.apply(null,Q.map(function(t){return t[key]||0}).concat([1])),hi=Q.findIndex(function(t){return(t[key]||0)===mx}),i=U.sel[id]!=null&&Q[U.sel[id]]?U.sel[id]:hi,t=Q[i];
+ if(hi<0||!Q.some(function(t){return t[key]>0}))return'<div class="ch lead"><h3>'+title+T('</h3><p class="note">لا توجد قراءات في هذه الفترة</p></div>');
+ return'<div class="ch lead"><div class="row"><h3>'+title+'</h3><output>'+f1(t[key])+' '+unit+'<small class="sm"> '+sday(t.date)+'</small></output></div><div class="bars '+(cls||'')+'">'+Q.map(function(t,j){return'<button class="'+(j===i?'hi':'')+'" data-a="bar" data-id="'+id+'" data-v="'+j+'" aria-label="'+sday(t.date)+' '+f1(t[key])+' '+unit+'"><s style="height:'+((t[key]||0)/mx*100).toFixed(1)+'%"></s></button>'}).join('')+'</div>'+axis(Q)+'</div>'}
 var axis=function(T){var n=T.length,ix=n>3?[0,Math.round((n-1)/3),Math.round((n-1)*2/3),n-1]:T.map(function(_,i){return i});return'<div class="axis">'+ix.map(function(i){return'<span>'+latin(+T[i].date.slice(8)+'/'+ +T[i].date.slice(5,7))+'</span>'}).join('')+'</div>'};
-function stacked(){var T=R.trend,ks=R.co?[R.co]:CKEYS,sum=function(t){return ks.reduce(function(s,k){return s+(t[k]||0)},0)},mx=Math.max.apply(null,T.map(sum).concat([1])),hi=T.findIndex(function(t){return sum(t)===mx}),i=U.sel.co!=null&&T[U.sel.co]?U.sel.co:Math.max(0,hi),t=T[i];if(!t||mx<=1&&!sum(t))return'';
- return'<div class="ch lead"><div class="row"><h3>البوكسات حسب الشركة في اليوم</h3><output class="sm">'+sday(t.date)+'</output></div><div class="legend">'+ks.map(function(k){return'<span><u style="background:'+COL[k]+'"></u>'+COMP[k]+' <b>'+f0(t[k])+'</b></span>'}).join('')+'</div><div class="bars">'+T.map(function(t,j){return'<button class="st" style="opacity:'+(j===i?1:.72)+'" data-a="bar" data-id="co" data-v="'+j+'" aria-label="'+sday(t.date)+'">'+ks.slice().reverse().map(function(k){return'<s style="height:'+((t[k]||0)/mx*100).toFixed(1)+'%;background:'+COL[k]+'"></s>'}).join('')+'</button>'}).join('')+'</div>'+axis(T)+'</div>'}
-function trends(skip){return(skip?'':bars('o','البوكسات في اليوم','orders',f0,'بوكس'))+bars('k','الكيلومترات في اليوم','km',f0,'كم')+bars('f','البنزين في اليوم (د.ك)','fuel',f1,'د.ك')+stacked()}
+function stacked(){var Q=R.trend,ks=R.co?[R.co]:CKEYS,sum=function(t){return ks.reduce(function(s,k){return s+(t[k]||0)},0)},mx=Math.max.apply(null,Q.map(sum).concat([1])),hi=Q.findIndex(function(t){return sum(t)===mx}),i=U.sel.co!=null&&Q[U.sel.co]?U.sel.co:Math.max(0,hi),t=Q[i];if(!t||mx<=1&&!sum(t))return'';
+ return T('<div class="ch lead"><div class="row"><h3>البوكسات حسب الشركة في اليوم</h3><output class="sm">')+sday(t.date)+'</output></div><div class="legend">'+ks.map(function(k){return'<span><u style="background:'+COL[k]+'"></u>'+COMP[k]+' <b>'+f0(t[k])+'</b></span>'}).join('')+'</div><div class="bars">'+Q.map(function(t,j){return'<button class="st" style="opacity:'+(j===i?1:.72)+'" data-a="bar" data-id="co" data-v="'+j+'" aria-label="'+sday(t.date)+'">'+ks.slice().reverse().map(function(k){return'<s style="height:'+((t[k]||0)/mx*100).toFixed(1)+'%;background:'+COL[k]+'"></s>'}).join('')+'</button>'}).join('')+'</div>'+axis(Q)+'</div>'}
+function trends(skip){return(skip?'':bars('o',T('البوكسات في اليوم'),'orders',f0,T('بوكس')))+bars('k',T('الكيلومترات في اليوم'),'km',f0,T('كم'))+bars('f',T('البنزين في اليوم (د.ك)'),'fuel',f1,T('د.ك'))+stacked()}
 var liveSorted=function(){return B.live.slice().sort(function(a,b){return((a['Type']==='Bus')-(b['Type']==='Bus'))||(n0(b['Km today'])-n0(a['Km today']))})};
-var gmap=function(l){var u=String(l['Location']||'');return u.indexOf('https://maps.google.com/?q=')===0?'<a href="'+esc(u)+'" target="_blank" rel="noopener">الخريطة</a>':''};
-function liveList(){return'<div class="list">'+liveSorted().map(function(x){var s=STAT[x['Status']]||['-',''];return'<div class="li"><div class="g"><div class="row" style="gap:8px"><b>'+esc(x['Name'])+(x['Type']==='Bus'?' (باص)':'')+'</b><span class="stt '+s[1]+'">'+s[0]+'</span></div><div class="sm">السرعة '+f0(num(x['Speed']))+' كم/س، آخر إشارة '+latin(String(x['Last signal']).slice(5))+'</div></div><div style="text-align:center"><div class="v">'+f0(num(x['Km today']))+'</div><small class="sm">كم اليوم</small></div><div style="text-align:center"><div class="v">'+nz(f0(num(x['Orders'])))+'</div><small class="sm">بوكسات</small></div>'+gmap(x)+'</div>'}).join('')+'</div>'}
+var gmap=function(l){var u=String(l['Location']||'');return u.indexOf('https://maps.google.com/?q=')===0?'<a href="'+esc(u)+T('" target="_blank" rel="noopener">الخريطة</a>'):''};
+function liveList(){return'<div class="list">'+liveSorted().map(function(x){var s=STAT[x['Status']]||['-',''];return'<div class="li"><div class="g"><div class="row" style="gap:8px"><b>'+esc(x['Name'])+(x['Type']==='Bus'?T(' (باص)'):'')+'</b><span class="stt '+s[1]+'">'+s[0]+T('</span></div><div class="sm">السرعة ')+f0(num(x['Speed']))+T(' كم/س، آخر إشارة ')+latin(String(x['Last signal']).slice(5))+'</div></div><div style="text-align:center"><div class="v">'+f0(num(x['Km today']))+T('</div><small class="sm">كم اليوم</small></div><div style="text-align:center"><div class="v">')+nz(f0(num(x['Orders'])))+T('</div><small class="sm">بوكسات</small></div>')+gmap(x)+'</div>'}).join('')+'</div>'}
 var facts=function(a,c){return'<div class="facts '+(c||'')+'">'+a.map(function(x){return'<div><b class="'+(x[2]||'')+'">'+nz(x[0])+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>'};
-var dfacts=function(x){return[[f0(x.daysA),'أيام الشغل'],[f0(x.orders),'بوكسات'],[f0(x.km),'كم'],[f2(x.kpo),'كم/بوكس'],[f3(x.fuel),'بنزين (د.ك)'],[f0(x.fills),'تعبئات'],[f0(x.fpo),'فلس/بوكس'],[f0(x.fpk),'فلس/كم'],[f1(x.l100),'لتر/100كم'],[f0(x.score),'الدرجة',x.score==null?'':x.score>=85?'good':x.score<60?'bad':'']]};
+var dfacts=function(x){return[[f0(x.daysA),T('أيام الشغل')],[f0(x.orders),T('بوكسات')],[f0(x.km),T('كم')],[f2(x.kpo),T('كم/بوكس')],[f3(x.fuel),T('بنزين (د.ك)')],[f0(x.fills),T('تعبئات')],[f0(x.fpo),T('فلس/بوكس')],[f0(x.fpk),T('فلس/كم')],[f1(x.l100),T('لتر/100كم')],[f0(x.score),T('الدرجة'),x.score==null?'':x.score>=85?'good':x.score<60?'bad':'']]};
 function rank(){var m=S.metric,M=METRIC[m],L=R.sel.slice().sort(function(a,b){return(b[m]==null?-1:b[m])-(a[m]==null?-1:a[m])}),mx=Math.max.apply(null,L.map(function(x){return x[m]||0}).concat([1]));
- return'<div class="filt">'+Object.keys(METRIC).map(function(k){return'<button class="chip" data-a="met" data-v="'+k+'" aria-pressed="'+(k===m)+'">'+METRIC[k][2]+'</button>'}).join('')+'</div><div class="rank">'+L.map(function(x){var o=U.open[x.name]||U.print;return'<div class="rk"><button data-a="rk" data-v="'+esc(x.name)+'" aria-expanded="'+!!o+'"><span class="row">'+plate(x.name)+'<b class="g">'+(PL[x.name]?esc(x.name):'')+'</b><span class="v">'+nz(M[0](x[m]))+' <small class="sm">'+M[1]+'</small></span></span><span class="track"><u style="width:'+((x[m]||0)/mx*100).toFixed(1)+'%"></u></span></button>'+(o?facts(dfacts(x))+(U.rep||U.print?'':'<button class="btn y" style="width:100%;margin-bottom:12px" data-a="only" data-v="'+esc(x.name)+'">'+(S.driver===x.name?'ارجع لكل السواقين':'كل أرقام '+esc(x.name)+' وحده')+'</button>'):'')+'</div>'}).join('')+'</div><p class="note">اضغط على أي سواق لعرض كل أرقامه.</p>'}
+ return'<div class="filt">'+Object.keys(METRIC).map(function(k){return'<button class="chip" data-a="met" data-v="'+k+'" aria-pressed="'+(k===m)+'">'+METRIC[k][2]+'</button>'}).join('')+'</div><div class="rank">'+L.map(function(x){var o=U.open[x.name]||U.print;return'<div class="rk"><button data-a="rk" data-v="'+esc(x.name)+'" aria-expanded="'+!!o+'"><span class="row">'+plate(x.name)+'<b class="g">'+(PL[x.name]?esc(x.name):'')+'</b><span class="v">'+nz(M[0](x[m]))+' <small class="sm">'+M[1]+'</small></span></span><span class="track"><u style="width:'+((x[m]||0)/mx*100).toFixed(1)+'%"></u></span></button>'+(o?facts(dfacts(x))+(U.rep||U.print?'':'<button class="btn y" style="width:100%;margin-bottom:12px" data-a="only" data-v="'+esc(x.name)+'">'+(S.driver===x.name?T('ارجع لكل السواقين'):T('كل أرقام ')+esc(x.name)+T(' وحده',"'s numbers"))+'</button>'):'')+'</div>'}).join('')+T('</div><p class="note">اضغط على أي سواق لعرض كل أرقامه.</p>')}
 function companies(){var mx=Math.max.apply(null,R.companies.map(function(c){return c.orders}).concat([1]));
- return'<div class="list">'+R.companies.map(function(c){return'<div class="li" style="display:block"><div class="row"><b class="g">'+c.label+'</b><span class="v">'+f0(c.orders)+'</span><span class="sm" style="width:52px;text-align:left">'+latin(nz(f1(c.share))+'%')+'</span></div><span class="track y"><u style="width:'+(c.orders/mx*100).toFixed(1)+'%"></u></span></div>'}).join('')+'</div>'
- +'<h3>البوكسات لكل وردية (كل الشركات)</h3>'+facts(R.shifts.map(function(s){return[f0(s.orders),s.label+' '+latin(nz(f1(s.share))+'%')]}),'nb')}
-function areas(){var A=R.areas.slice(0,15),mx=A[0]?A[0].n:1;return'<h3>أعلى 15 منطقة في عدد البوكسات</h3><div class="list">'+A.map(function(a){return'<div class="li" style="display:block;padding:7px 0"><div class="row"><span class="g" style="text-align:start">'+latin(a.area)+'</span><span class="v">'+f0(a.n)+'</span></div><span class="track" style="height:8px;margin-top:3px"><u style="width:'+(a.n/mx*100).toFixed(1)+'%"></u></span></div>'}).join('')+'</div><p class="note">أسماء المناطق كما تكتبها كل شركة، فالمنطقة الواحدة قد تظهر بأكثر من كتابة.</p>'}
-function cost(){var c=R.cost;return'<div class="kpi">'+[['تكلفة البوكس (فلس)',f1(c.cpb),'الهدف: '+f0(c.tCpb)+' فلس','wide'],['حصة الفترة من الرواتب (د.ك)',f3(c.salary),'الشهري: '+f0(c.salaryM)+' د.ك','rt'],['حصة الفترة من الإيجارات (د.ك)',f3(c.rent),'الشهري: '+f0(c.rentM)+' د.ك'],['بنزين نفس الأيام (د.ك)',f3(c.fuel),'','last rt'],['إجمالي التكلفة (د.ك)',f3(c.total),'على '+f0(c.orders)+' بوكس','last']].map(function(x){return'<div class="'+(x[3]||'')+'"><span>'+x[0]+'</span><b>'+nz(x[1])+'</b><small>'+x[2].replace(/—/g,'-')+'</small></div>'}).join('')+'</div><p class="note">التكلفة = رواتب السواقين + إيجار السيارات + البنزين ÷ عدد البوكسات. الحساب على '+c.days+' يوم: من أول يوم مسجل فيه بوكسات داخل الفترة حتى اليوم، والراتب والإيجار الشهري يتوزعان على أيام الشهر. السواق/العربية الموقوفة لا يُحتسب راتبها ولا إيجارها من تاريخ الإيقاف.</p>'+(R.changes.length?'<p class="note">تغييرات السواقين والسيارات في الفترة: '+R.changes.map(function(x){return esc(x.text)}).join('، ')+'. الراتب والإيجار محسوبان لكل واحد على أيام شغله فقط.</p>':'')}
-function fuel(){return'<h3>رصيد كروت أولى (آخر رصيد معروف)</h3><div class="list">'+R.bal.map(function(x){return'<div class="li"><div class="g"><b>'+esc(x.name)+'</b><div class="sm">آخر تعبئة '+latin(x.lastBuy?x.lastBuy.slice(5):'-')+(x.recharged?'، تم شحنه '+latin(x.recharged.slice(5)):'')+'</div></div><span class="v '+(x.bal!=null&&x.bal<5&&!clean()?'bad':'')+'">'+nz(f3(x.bal))+'</span></div>'}).join('')+'</div><p class="note">الرصيد = رصيد الكارت قبل آخر تعبئة ناقص قيمتها. بعد شحن الكارت لا يُعرف الرصيد الجديد إلا مع أول تعبئة بعده.</p><details class="d"'+(U.print?' open':'')+'><summary>آخر 30 تعبئة في الفترة<span class="ar">+</span></summary>'+R.fills.slice(0,30).map(function(x){return'<div class="li"><div class="g"><b>'+esc(x.name)+'</b><div class="sm">'+latin(x.date.slice(5)+' '+x.time)+'، الرصيد قبلها '+f3(x.bal)+'</div></div><span class="v">'+f3(x.kd)+'</span></div>'}).join('')+'</details>'}
-function bus(){return R.bus.map(function(x){return'<div class="card"><div class="row">'+plate(x.name)+'<b>'+esc(x.name)+'</b></div>'+facts([[f0(x.km),'كم'],[f3(x.fuel),'بنزين (د.ك)'],[f0(x.fills),'تعبئات'],[f0(x.fpk),'فلس/كم'],[(x.last||'-').slice(5),'آخر إشارة GPS']],'nb')+'</div>'}).join('')}
-function alerts(big){if(clean())return'<div class="hero ok"><div><b>نسخة الإدارة</b><div>التنبيهات لا تظهر فيها.</div></div></div>';
+ return'<div class="list">'+R.companies.map(function(c){return'<div class="li" style="display:block"><div class="row"><b class="g">'+c.label+'</b><span class="v">'+f0(c.orders)+'</span><span class="sm" style="width:52px;text-align:'+(EN?'right':'left')+'">'+latin(nz(f1(c.share))+'%')+'</span></div><span class="track y"><u style="width:'+(c.orders/mx*100).toFixed(1)+'%"></u></span></div>'}).join('')+'</div>'
+ +T('<h3>البوكسات لكل وردية (كل الشركات)</h3>')+facts(R.shifts.map(function(s){return[f0(s.orders),s.label+' '+latin(nz(f1(s.share))+'%')]}),'nb')}
+function areas(){var A=R.areas.slice(0,15),mx=A[0]?A[0].n:1;return T('<h3>أعلى 15 منطقة في عدد البوكسات</h3><div class="list">')+A.map(function(a){return'<div class="li" style="display:block;padding:7px 0"><div class="row"><span class="g" style="text-align:start">'+latin(a.area)+'</span><span class="v">'+f0(a.n)+'</span></div><span class="track" style="height:8px;margin-top:3px"><u style="width:'+(a.n/mx*100).toFixed(1)+'%"></u></span></div>'}).join('')+T('</div><p class="note">أسماء المناطق كما تكتبها كل شركة، فالمنطقة الواحدة قد تظهر بأكثر من كتابة.</p>')}
+function cost(){var c=R.cost;return'<div class="kpi">'+[[T('تكلفة البوكس (فلس)'),f1(c.cpb),T('الهدف: ')+f0(c.tCpb)+T(' فلس'),'wide'],[T('حصة الفترة من الرواتب (د.ك)'),f3(c.salary),T('الشهري: ')+f0(c.salaryM)+T(' د.ك'),'rt'],[T('حصة الفترة من الإيجارات (د.ك)'),f3(c.rent),T('الشهري: ')+f0(c.rentM)+T(' د.ك')],[T('بنزين نفس الأيام (د.ك)'),f3(c.fuel),'','last rt'],[T('إجمالي التكلفة (د.ك)'),f3(c.total),T('على ',"Over ")+f0(c.orders)+T(' بوكس'),'last']].map(function(x){return'<div class="'+(x[3]||'')+'"><span>'+x[0]+'</span><b>'+nz(x[1])+'</b><small>'+x[2].replace(/—/g,'-')+'</small></div>'}).join('')+T('</div><p class="note">التكلفة = رواتب السواقين + إيجار السيارات + البنزين ÷ عدد البوكسات. الحساب على ')+c.days+T(' يوم: من أول يوم مسجل فيه بوكسات داخل الفترة حتى اليوم، والراتب والإيجار الشهري يتوزعان على أيام الشهر. السواق/العربية الموقوفة لا يُحتسب راتبها ولا إيجارها من تاريخ الإيقاف.</p>')+(R.changes.length?T('<p class="note">تغييرات السواقين والسيارات في الفترة: ')+R.changes.map(function(x){return esc(x.text)}).join(T('، '))+T('. الراتب والإيجار محسوبان لكل واحد على أيام شغله فقط.</p>'):'')}
+function fuel(){return T('<h3>رصيد كروت أولى (آخر رصيد معروف)</h3><div class="list">')+R.bal.map(function(x){return'<div class="li"><div class="g"><b>'+esc(x.name)+T('</b><div class="sm">آخر تعبئة ')+latin(x.lastBuy?x.lastBuy.slice(5):'-')+(x.recharged?T('، تم شحنه ')+latin(x.recharged.slice(5)):'')+'</div></div><span class="v '+(x.bal!=null&&x.bal<5&&!clean()?'bad':'')+'">'+nz(f3(x.bal))+'</span></div>'}).join('')+T('</div><p class="note">الرصيد = رصيد الكارت قبل آخر تعبئة ناقص قيمتها. بعد شحن الكارت لا يُعرف الرصيد الجديد إلا مع أول تعبئة بعده.</p><details class="d"')+(U.print?' open':'')+T('><summary>آخر 30 تعبئة في الفترة<span class="ar">+</span></summary>')+R.fills.slice(0,30).map(function(x){return'<div class="li"><div class="g"><b>'+esc(x.name)+'</b><div class="sm">'+latin(x.date.slice(5)+' '+x.time)+T('، الرصيد قبلها ')+f3(x.bal)+'</div></div><span class="v">'+f3(x.kd)+'</span></div>'}).join('')+'</details>'}
+function bus(){return R.bus.map(function(x){return'<div class="card"><div class="row">'+plate(x.name)+'<b>'+esc(x.name)+'</b></div>'+facts([[f0(x.km),T('كم')],[f3(x.fuel),T('بنزين (د.ك)')],[f0(x.fills),T('تعبئات')],[f0(x.fpk),T('فلس/كم')],[(x.last||'-').slice(5),T('آخر إشارة GPS')]],'nb')+'</div>'}).join('')}
+function alerts(big){if(clean())return T('<div class="hero ok"><div><b>نسخة الإدارة</b><div>التنبيهات لا تظهر فيها.</div></div></div>');
  var F=FROZEN.filter(function(f){return!S.driver||f.name===S.driver});
- return(big?'<div class="hero"><span class="n">'+R.alerts.length+'</span><div><b>تنبيهات تحتاج مراجعة</b><div>'+lbl(R.rg.from)+(R.rg.to!==R.rg.from?' إلى '+lbl(R.rg.to):'')+'</div></div></div>'+ctlAlerts():'')
- +(F.length?'<div class="al"><h3>توصّل والعدّاد صفر</h3>'+F.map(function(f){return'<button class="ala" data-a="drv" data-v="'+esc(f.name)+'">'+plate(f.name,'red')+'<span class="g"><b>'+esc(f.name)+': عدّاد الـ GPS متوقف</b><small>من '+sday(f.from)+' وصّل '+f0(f.box)+' بوكس والكيلومترات صفر</small></span></button>'}).join('')+'</div>':'')
- +'<div class="al"><h3>التنبيهات</h3>'+(R.alerts.length?R.alerts.map(function(x){return'<button class="ala" data-a="drv" data-v="'+esc(x.name)+'"><span class="g"><b>'+esc(x.name)+': '+x.kind+'</b><small>'+esc(x.detail||'-')+'</small></span><time>'+sday(x.date)+'</time></button>'}).join(''):'<div class="card">لا توجد تنبيهات في هذه الفترة</div>')+'</div><p class="note">التنبيه يظهر عند: أكثر من '+LIM.fillsPerDay+' تعبئة لنفس الكارت في يوم، تعبئة أكبر من '+LIM.bigFillKd+' د.ك، تعبئة في يوم عدّاده صفر، انقطاع إشارة الـ GPS، أو بنزين كيلو أعلى من '+LIM.effFactor+' مرة وسيط الفريق بعد '+LIM.effMinDays+' أيام قراءة. هذا القسم يختفي في نسخة الإدارة.</p>'}
+ return(big?'<div class="hero"><span class="n">'+R.alerts.length+T('</span><div><b>تنبيهات تحتاج مراجعة</b><div>')+lbl(R.rg.from)+(R.rg.to!==R.rg.from?T(' إلى ')+lbl(R.rg.to):'')+'</div></div></div>'+ctlAlerts():'')
+ +(F.length?T('<div class="al"><h3>توصّل والعدّاد صفر</h3>')+F.map(function(f){return'<button class="ala" data-a="drv" data-v="'+esc(f.name)+'">'+plate(f.name,'red')+'<span class="g"><b>'+esc(f.name)+T(': عدّاد الـ GPS متوقف</b><small>من ',{"من":"Since"})+sday(f.from)+T(' وصّل ',", delivered ")+f0(f.box)+T(' بوكس والكيلومترات صفر</small></span></button>')}).join('')+'</div>':'')
+ +T('<div class="al"><h3>التنبيهات</h3>')+(R.alerts.length?R.alerts.map(function(x){return'<button class="ala" data-a="drv" data-v="'+esc(x.name)+'"><span class="g"><b>'+esc(x.name)+': '+x.kind+'</b><small>'+esc(x.detail||'-')+'</small></span><time>'+sday(x.date)+'</time></button>'}).join(''):T('<div class="card">لا توجد تنبيهات في هذه الفترة</div>'))+T('</div><p class="note">التنبيه يظهر عند: أكثر من ')+LIM.fillsPerDay+T(' تعبئة لنفس الكارت في يوم، تعبئة أكبر من ')+LIM.bigFillKd+T(' د.ك، تعبئة في يوم عدّاده صفر، انقطاع إشارة الـ GPS، أو بنزين كيلو أعلى من ')+LIM.effFactor+T(' مرة وسيط الفريق بعد ')+LIM.effMinDays+T(' أيام قراءة. هذا القسم يختفي في نسخة الإدارة.</p>')}
 var inp=function(l,v,t,ph){return'<label class="fld">'+l+'<input type="'+(t||'number')+'" value="'+esc(v==null?'':v)+'" placeholder="'+(ph||'')+'"></label>'};
-var how=function(){return'<details class="d"><summary>طريقة حساب الأرقام<span class="ar">+</span></summary><div class="bd note"><p>البوكسات من شيت Driver daily report (تاب لكل يوم). الكيلومترات من عدّاد Wialon، ومحسوبة من أول يوم GPS كامل (19 نوفمبر 2026، و20 نوفمبر لسواقين اثنين). البنزين: عمليات الشراء فقط من كروت أولى المربوطة بسواق.</p><p>كم لكل بوكس وبنزين الكيلو ولتر/100كم على الأيام التي لها قراءة GPS فقط. بنزين البوكس = بنزين الأيام التي لها بوكسات مسجلة ÷ بوكساتها. اللترات تقديرية = الدينار ÷ سعر اللتر المختار.</p><p>تكلفة البوكس = (حصة الأيام من الرواتب والإيجارات الشهرية + بنزين نفس الأيام) ÷ البوكسات، من أول يوم مسجل فيه بوكسات داخل الفترة حتى اليوم.</p><p>الدرجة من 100: نصفها من كم لكل بوكس ونصفها من بنزين الكيلو مقارنة بوسيط الفريق؛ المساوي للوسيط يأخذ 83. التوقع لنهاية الشهر: متوسط اليوم المسجل × الأيام الباقية (بدون الجمعة للبوكسات).</p></div></details>'};
+var how=function(){return T('<details class="d"><summary>طريقة حساب الأرقام<span class="ar">+</span></summary><div class="bd note"><p>البوكسات من شيت Driver daily report (تاب لكل يوم). الكيلومترات من عدّاد Wialon، ومحسوبة من أول يوم GPS كامل (19 نوفمبر 2026، و20 نوفمبر لسواقين اثنين). البنزين: عمليات الشراء فقط من كروت أولى المربوطة بسواق.</p><p>كم لكل بوكس وبنزين الكيلو ولتر/100كم على الأيام التي لها قراءة GPS فقط. بنزين البوكس = بنزين الأيام التي لها بوكسات مسجلة ÷ بوكساتها. اللترات تقديرية = الدينار ÷ سعر اللتر المختار.</p><p>تكلفة البوكس = (حصة الأيام من الرواتب والإيجارات الشهرية + بنزين نفس الأيام) ÷ البوكسات، من أول يوم مسجل فيه بوكسات داخل الفترة حتى اليوم.</p><p>الدرجة من 100: نصفها من كم لكل بوكس ونصفها من بنزين الكيلو مقارنة بوسيط الفريق؛ المساوي للوسيط يأخذ 83. التوقع لنهاية الشهر: متوسط اليوم المسجل × الأيام الباقية (بدون الجمعة للبوكسات).</p></div></details>')};
 var H=function(t,p){return'<div class="lead"><h2>'+t+'</h2>'+(p?'<p>'+p+'</p>':'')+'</div>'};
 
 
@@ -623,14 +1106,14 @@ function derive(){
  LASTFUEL=B.fuel.filter(function(f){return(B.types[f.name.toLowerCase()]||'')==='Driver'}).reduce(function(m,f){return f.date>m?f.date:m},'');
  DAYS=Object.keys(B.log.reduce(function(o,r){if(r['Location']&&r['Date']>=GPS_FULL.all)o[r['Date']]=1;return o},{})).sort();
  if(U.day!=null&&U.day>=DAYS.length)U.day=null}
-var fuelGap=function(){var end=R.rg.to<B.today?R.rg.to:B.today;return !clean()&&LASTFUEL&&add(LASTFUEL,3)<end&&R.rg.to>=LASTFUEL?'<p class="warn">آخر تعبئة مسجلة للسواقين كانت '+sday(LASTFUEL)+'، فالبنزين وتكلفة البوكس بعدها أقل من الحقيقة.</p>':''};
+var fuelGap=function(){var end=R.rg.to<B.today?R.rg.to:B.today;return !clean()&&LASTFUEL&&add(LASTFUEL,3)<end&&R.rg.to>=LASTFUEL?T('<p class="warn">آخر تعبئة مسجلة للسواقين كانت ')+sday(LASTFUEL)+T('، فالبنزين وتكلفة البوكس بعدها أقل من الحقيقة.</p>'):''};
 
 /* ---------- management screens ---------- */
 function editor(){var row=function(nm){var c=B.costs[nm]||{},stop=c.stop&&c.stop<=B.today,f=function(l,k,v,t,ph){return'<label class="fld">'+l+'<input data-k="'+k+'" type="'+(t||'number')+'"'+(t?'':' min="0" step="any" inputmode="decimal"')+' value="'+esc(v==null?'':v)+'" placeholder="'+(ph||'')+'"></label>'};
-  return'<details class="d" data-drv="'+esc(nm)+'"><summary>'+(nm?'<b>'+esc(nm)+'</b>'+(stop?'<span class="stt off">متوقفة</span>':'<span class="sm">راتب '+f0(num(c.salary))+'، إيجار '+f0(num(c.rent))+'</span>'):'<b>سواق جديد</b>')+'<span class="ar">+</span></summary><div class="bd"><div class="flds">'+(nm?'':f('اسم السواق','name','','text'))+f('الراتب','salary',c.salary)+f('إيجار السيارة','rent',c.rent)+f('بدأ من (اختياري)','start',c.start,'date')+f('بديل عن (اختياري)','repl',c.replaces,'text','اسم القديم')+f('متوقفة من (اختياري)','stop',c.stop,'date')+'</div><button class="btn y" data-a="saveDrv">'+(nm?'حفظ':'إضافة')+'</button></div></details>'};
- return'<h3>الرواتب والإيجارات الشهرية لكل سواق (د.ك)</h3>'+Object.keys(B.costs).sort().map(row).join('')+row('')
- +'<details class="d"><summary>كيف أوقف سواق أو أبدّله؟<span class="ar">+</span></summary><p class="note">لإيقاف سيارة وسائق: حط تاريخ الإيقاف في "متوقفة من" واضغط حفظ. من هذا التاريخ ما بيتحسبش راتبه ولا إيجار عربيته في تكلفة البوكس، وبياناته القديمة تفضل زي ما هي. لإرجاعه، امسح التاريخ واضغط حفظ. لسواق جديد بدّل سواق قديم: ضيفه بتاريخ "بدأ من" واكتب اسم القديم في "بديل عن" ووقّف القديم بنفس التاريخ. كده بوكسات وكيلومترات وبنزين القديم تكمل تحت اسم الجديد كخط شغل واحد، والفرق في الراتب بس.</p></details>'
- +'<h3>الأهداف (فلس)</h3><div class="card" id="tg"><p class="note">اتركها فارغة إن لم يكن هناك هدف.</p><div class="flds"><label class="fld">هدف بنزين البوكس<input type="number" min="0" step="any" inputmode="decimal" id="tg-fpo" value="'+esc(B.targets.fpo==null?'':B.targets.fpo)+'"></label><label class="fld">هدف تكلفة البوكس<input type="number" min="0" step="any" inputmode="decimal" id="tg-cpb" value="'+esc(B.targets.cpb==null?'':B.targets.cpb)+'"></label></div><button class="btn y" data-a="saveTg">حفظ الأهداف</button></div>'}
+  return'<details class="d" data-drv="'+esc(nm)+'"><summary>'+(nm?'<b>'+esc(nm)+'</b>'+(stop?T('<span class="stt off">متوقفة</span>'):T('<span class="sm">راتب ')+f0(num(c.salary))+T('، إيجار ')+f0(num(c.rent))+'</span>'):T('<b>سواق جديد</b>'))+'<span class="ar">+</span></summary><div class="bd"><div class="flds">'+(nm?'':f(T('اسم السواق'),'name','','text'))+f(T('الراتب'),'salary',c.salary)+f(T('إيجار السيارة'),'rent',c.rent)+f(T('بدأ من (اختياري)'),'start',c.start,'date')+f(T('بديل عن (اختياري)'),'repl',c.replaces,'text',T('اسم القديم'))+f(T('متوقفة من (اختياري)'),'stop',c.stop,'date')+'</div><button class="btn y" data-a="saveDrv">'+(nm?T('حفظ'):T('إضافة'))+'</button></div></details>'};
+ return T('<h3>الرواتب والإيجارات الشهرية لكل سواق (د.ك)</h3>')+Object.keys(B.costs).sort().map(row).join('')+row('')
+ +T('<details class="d"><summary>كيف أوقف سواق أو أبدّله؟<span class="ar">+</span></summary><p class="note">لإيقاف سيارة وسائق: حط تاريخ الإيقاف في "متوقفة من" واضغط حفظ. من هذا التاريخ ما بيتحسبش راتبه ولا إيجار عربيته في تكلفة البوكس، وبياناته القديمة تفضل زي ما هي. لإرجاعه، امسح التاريخ واضغط حفظ. لسواق جديد بدّل سواق قديم: ضيفه بتاريخ "بدأ من" واكتب اسم القديم في "بديل عن" ووقّف القديم بنفس التاريخ. كده بوكسات وكيلومترات وبنزين القديم تكمل تحت اسم الجديد كخط شغل واحد، والفرق في الراتب بس.</p></details>',"<details class=\"d\"><summary>How do I stop or replace a driver?<span class=\"ar\">+</span></summary><p class=\"note\">To stop a car and its driver: put the stop date in \"Stopped\" and press Save. From that date their salary and car rent are not counted in the cost per box, and their old data stays as it is. To bring them back, clear the date and press Save. For a new driver who replaces an old one: add them with the \"Started\" date, write the old name in \"Replaces\", and stop the old one on the same date. The boxes, kilometres and fuel of the old one then continue under the new name as one line of work, and only the salary differs.</p></details>")
+ +T('<h3>الأهداف (فلس)</h3><div class="card" id="tg"><p class="note">اتركها فارغة إن لم يكن هناك هدف.</p><div class="flds"><label class="fld">هدف بنزين البوكس<input type="number" min="0" step="any" inputmode="decimal" id="tg-fpo" value="')+esc(B.targets.fpo==null?'':B.targets.fpo)+T('"></label><label class="fld">هدف تكلفة البوكس<input type="number" min="0" step="any" inputmode="decimal" id="tg-cpb" value="')+esc(B.targets.cpb==null?'':B.targets.cpb)+T('"></label></div><button class="btn y" data-a="saveTg">حفظ الأهداف</button></div>')}
 var digits=function(s){return String(s==null?'':s).replace(/\D/g,'')};
 function cardState(){
   var cards={},order=[];
@@ -646,14 +1129,14 @@ function cardState(){
     return c})}
 function cardNames(){var seen={},out=[];(B.map||[]).forEach(function(m){var nm=m['Name'];if(nm&&String(m['Active (Y/N)']||'Y').toUpperCase()!=='N'&&!seen[nm]){seen[nm]=1;out.push(nm)}});return out}
 function cards(){var list=cardState(),names=cardNames(),lost=list.filter(function(c){return!c.known});
- var sel=function(cur){var o='<option value="">موقوف (لا يُحسب)</option>'+names.map(function(n){return'<option value="'+esc(n)+'"'+(n===cur?' selected':'')+'>'+esc(n)+'</option>'}).join('');if(cur&&names.indexOf(cur)<0)o+='<option value="'+esc(cur)+'" selected>'+esc(cur)+'</option>';return'<label class="fld">السواق<select data-k="driver">'+o+'</select></label>'};
- var rest='<label class="fld">من تاريخ<input data-k="from" type="date" value="'+esc(B.today)+'"></label><label class="fld">ملاحظة (اختياري)<input data-k="note" type="text"></label>';
- return(lost.length?'<p class="warn">كروت ظهرت في أولى وغير مسجلة على سواق: '+lost.map(function(c){return latin(c.serial)+' (آخر حركة '+(isDay(c.seen)?sday(c.seen):'-')+')'}).join('، ')+'. أضفها من «كارت جديد»، على سواق أو «موقوف».</p>':'')
- +list.filter(function(c){return c.known}).map(function(c){return'<details class="d" data-card="'+esc(c.serial)+'"><summary><b>'+(c.driver?esc(c.driver):'موقوف')+'</b><span class="stt '+(c.driver?'mov':'off')+'">'+(c.driver?'نشط':'موقوف')+'</span><span class="sm">'+latin(c.serial)+'</span><span class="ar">+</span></summary><div class="bd">'+(c.from?'<p class="note">من '+latin(c.from)+'</p>':'')+(c.hist.length?'<p class="note">'+c.hist.map(function(h){return'من '+latin(h.from)+': '+esc(h.driver||'موقوف')+(h.note?' ('+esc(h.note)+')':'')}).join('، ')+'</p>':'')+'<div class="flds">'+sel(c.driver)+rest+'</div><div class="btns"><button class="btn y" data-a="saveCard">حفظ</button><button class="btn" data-a="swap">تغيير رقم الكارت</button></div><div class="flds" data-swap hidden><label class="fld">الرقم الجديد<input data-k="nw" type="text" inputmode="numeric"></label><button class="btn k" data-a="swapOk" style="align-self:flex-end">تأكيد</button></div></div></details>'}).join('')
- +'<details class="d" data-card=""><summary><b>كارت جديد</b><span class="ar">+</span></summary><div class="bd"><div class="flds"><label class="fld">رقم الكارت<input data-k="serial" type="text" inputmode="numeric"></label>'+sel('')+rest+'</div><button class="btn y" data-a="saveCard">إضافة</button></div></details>'
- +'<button class="btn" data-a="gpsAgain">إرسال تقرير الـ GPS الآن</button><p class="note">اختر السواق والتاريخ واضغط حفظ. «موقوف» = الكارت لا يُحسب على أي سواق ولا يظهر في تقرير البنزين من التاريخ المختار، وما قبله لا يتغير. التعديل يظهر في الأرقام وفي إيميل تقرير الـ GPS بعد مزامنة البنزين التالية (كل ساعة).</p>'}
+ var sel=function(cur){var o=T('<option value="">موقوف (لا يُحسب)</option>')+names.map(function(n){return'<option value="'+esc(n)+'"'+(n===cur?' selected':'')+'>'+esc(n)+'</option>'}).join('');if(cur&&names.indexOf(cur)<0)o+='<option value="'+esc(cur)+'" selected>'+esc(cur)+'</option>';return T('<label class="fld">السواق<select data-k="driver">')+o+'</select></label>'};
+ var rest=T('<label class="fld">من تاريخ<input data-k="from" type="date" value="')+esc(B.today)+T('"></label><label class="fld">ملاحظة (اختياري)<input data-k="note" type="text"></label>');
+ return(lost.length?T('<p class="warn">كروت ظهرت في أولى وغير مسجلة على سواق: ')+lost.map(function(c){return latin(c.serial)+T(' (آخر حركة ')+(isDay(c.seen)?sday(c.seen):'-')+')'}).join(T('، '))+T('. أضفها من «كارت جديد»، على سواق أو «موقوف».</p>'):'')
+ +list.filter(function(c){return c.known}).map(function(c){return'<details class="d" data-card="'+esc(c.serial)+'"><summary><b>'+(c.driver?esc(c.driver):T('موقوف'))+'</b><span class="stt '+(c.driver?'mov':'off')+'">'+(c.driver?T('نشط'):T('موقوف'))+'</span><span class="sm">'+latin(c.serial)+'</span><span class="ar">+</span></summary><div class="bd">'+(c.from?T('<p class="note">من ',{"من":"From"})+latin(c.from)+'</p>':'')+(c.hist.length?'<p class="note">'+c.hist.map(function(h){return T('من ',{"من":"From"})+latin(h.from)+': '+esc(h.driver||T('موقوف'))+(h.note?' ('+esc(noteT(h.note))+')':'')}).join(T('، '))+'</p>':'')+'<div class="flds">'+sel(c.driver)+rest+T('</div><div class="btns"><button class="btn y" data-a="saveCard">حفظ</button><button class="btn" data-a="swap">تغيير رقم الكارت</button></div><div class="flds" data-swap hidden><label class="fld">الرقم الجديد<input data-k="nw" type="text" inputmode="numeric"></label><button class="btn k" data-a="swapOk" style="align-self:flex-end">تأكيد</button></div></div></details>')}).join('')
+ +T('<details class="d" data-card=""><summary><b>كارت جديد</b><span class="ar">+</span></summary><div class="bd"><div class="flds"><label class="fld">رقم الكارت<input data-k="serial" type="text" inputmode="numeric"></label>')+sel('')+rest+T('</div><button class="btn y" data-a="saveCard">إضافة</button></div></details>')
+ +T('<button class="btn" data-a="gpsAgain">إرسال تقرير الـ GPS الآن</button><p class="note">اختر السواق والتاريخ واضغط حفظ. «موقوف» = الكارت لا يُحسب على أي سواق ولا يظهر في تقرير البنزين من التاريخ المختار، وما قبله لا يتغير. التعديل يظهر في الأرقام وفي إيميل تقرير الـ GPS بعد مزامنة البنزين التالية (كل ساعة).</p>')}
 var defMonth=function(){var t=B.today;return +t.slice(8)<=7?add(t.slice(0,8)+'01',-1).slice(0,7):t.slice(0,7)};
-function tools(){return'<div class="card"><label class="fld">شهر التقرير<input type="month" id="rep-month" value="'+esc(U.month||defMonth())+'"></label><button class="btn y" data-a="report">تقرير شهري</button><div class="btns"><button class="btn" data-a="print">طباعة / PDF</button><button class="btn" data-a="csv">تنزيل Excel (CSV)</button><button class="btn" data-a="dark">'+(U.dark?'الوضع النهاري':'الوضع الليلي')+'</button><button class="btn" data-a="logout">خروج</button></div>'+(sees()?'<p class="sm">طريقة العرض</p><div class="btns"><button class="btn'+(clean()?'':' y')+'" data-a="view" data-v="full">متابعتي (مع التنبيهات)</button><button class="btn'+(clean()?' y':'')+'" data-a="view" data-v="clean">نسخة الإدارة (بدون تنبيهات)</button></div>':'')+'</div>'}
+function tools(){return T('<div class="card"><label class="fld">شهر التقرير<input type="month" id="rep-month" value="')+esc(U.month||defMonth())+T('"></label><button class="btn y" data-a="report">تقرير شهري</button><div class="btns"><button class="btn" data-a="print">طباعة / PDF</button><button class="btn" data-a="csv">تنزيل Excel (CSV)</button><button class="btn" data-a="dark">')+(U.dark?T('الوضع النهاري'):T('الوضع الليلي'))+T('</button><button class="btn" data-a="logout">خروج</button></div>')+(sees()?T('<p class="sm">طريقة العرض</p><div class="btns"><button class="btn')+(clean()?'':' y')+T('" data-a="view" data-v="full">متابعتي (مع التنبيهات)</button><button class="btn')+(clean()?' y':'')+T('" data-a="view" data-v="clean">نسخة الإدارة (بدون تنبيهات)</button></div>'):'')+'</div>'}
 
 /* ---------- map ---------- */
 var pos=function(u){var m=/q=(-?[\d.]+),(-?[\d.]+)/.exec(u||'');return m?[+m[1],+m[2]]:null};
@@ -688,56 +1171,56 @@ function fitAll(){if(!M)return;var C=carsAt();if(!C.length)return;M.stop();M.fit
 function center(p,z){z=Math.max(M.getZoom(),z||0);var d=(($('#dock')||{}).offsetHeight||200)/2-4,q=M.project(p,z);q.y+=d;M.setView(M.unproject(q,z),z)}
 function pick(n){if(U.zd||U.rt)return;U.car=U.car===n?null:n;U.follow=!!U.car;mapUI();if(U.car){var q=carsAt().filter(function(x){return x.n===n})[0];if(q)center(q.p,14)}}
 var ago=function(){return LIVE&&Date.now()-LIVE.got<95e3};
-function topUI(){if(U.zd||U.rt){$('#mtop').innerHTML='<span class="chip">'+(U.zd?'رسم منطقة':'مشوار '+esc(U.rt.n)+' يوم '+sday(U.rt.day))+'</span>';return}var C=carsAt(),n=function(s){return C.filter(function(x){return x.st===s}).length},c=function(s,t){return'<span class="chip"><u class="dot" style="background:'+COLR[s]+'"></u>'+n(s)+' '+t+'</span>'};
- $('#mtop').innerHTML=U.day==null?'<span class="chip'+(ago()?' lv':'')+'" id="lvc">'+(ago()?'<u class="dot pulse"></u>مباشر':'آخر قراءة '+latin(String((B.live[0]||{})['Updated']||'').slice(11)))+'</span>'+c('Moving','متحركة')+c('Stopped','واقفة')+c('Offline','غير متصلة'):'<span class="chip">آخر مكان لكل سيارة يوم '+sday(DAYS[U.day])+'</span>'}
-function dockUI(){var D0=$('#dock');D0.classList.toggle('up',!!U.zd);if(U.zd||U.rt){var H0=U.zd?zoneDock():rtDock(),K0=H0.replace(' still','');U.sh=U.rt?'rt':null;if(D0._h!==K0||!D0.firstChild){D0._h=K0;D0.innerHTML=H0;if(U.zd)$('#zn').value=U.zd.n}return}var day=U.day==null?B.today:DAYS[U.day],C=carsAt(),h='',q=U.car&&C.filter(function(x){return x.n===U.car})[0],fr=dow(day)===5?'<br><small>الجمعة</small>':'';
- if(U.car){var f=fz(U.car),st=q&&STAT[q.st];h='<div class="box sheet'+(U.sh===U.car?' still':'')+'"><div class="row">'+plate(U.car)+'<div class="g"><b>'+esc(U.car)+(q&&q.bus?' (باص)':'')+'</b><div class="sm">'+(q?(st?'<span class="stt '+st[1]+'">'+st[0]+'</span> ':'')+'آخر إشارة '+latin(q.last.slice(5,16)):'لا توجد إشارة في هذا اليوم')+'</div></div><button class="x" data-a="nocar" aria-label="اقفل">'+ic(IC.x)+'</button></div>'
-   +(q?'<div class="stats">'+(q.sp!=null?'<div><b>'+nz(f0(q.sp))+'</b><span>كم/س</span></div>':'')+'<div><b>'+nz(f0(q.km))+'</b><span>كم '+(U.day==null?'اليوم':'في اليوم')+'</span></div>'+(q.bus?'':'<div><b>'+nz(f0(q.o))+'</b><span>بوكس</span></div>')+'</div>':'')
-   +(f&&!clean()?'<div class="sm bad"><b>عدّاد الـ GPS متوقف من '+sday(f.from)+'</b></div>':'')+'<div class="btns">'+(q&&q.bus?'':'<button class="btn y" data-a="drv" data-v="'+esc(U.car)+'">كل أرقامه</button>')+(keyOf(U.car)&&RAW.track?'<button class="btn" data-a="rt" data-v="'+esc(keyOf(U.car)+'|'+day)+'">مشوار اليوم</button>':'')+(keyOf(U.car)&&sees()&&!clean()?'<button class="btn" data-a="carlim" data-v="'+esc(U.car)+'">حدودها</button>':'')+(q?'<a class="btn" href="'+esc(q.url)+'" target="_blank" rel="noopener">خرائط جوجل</a>':'')+'</div></div><div class="box">'}
+function topUI(){if(U.zd||U.rt){$('#mtop').innerHTML='<span class="chip">'+(U.zd?T('رسم منطقة'):T('مشوار ')+esc(U.rt.n)+T(' يوم ',", ")+sday(U.rt.day))+'</span>';return}var C=carsAt(),n=function(s){return C.filter(function(x){return x.st===s}).length},c=function(s,t){return'<span class="chip"><u class="dot" style="background:'+COLR[s]+'"></u>'+n(s)+' '+t+'</span>'};
+ $('#mtop').innerHTML=U.day==null?'<span class="chip'+(ago()?' lv':'')+'" id="lvc">'+(ago()?T('<u class="dot pulse"></u>مباشر'):T('آخر قراءة ')+latin(String((B.live[0]||{})['Updated']||'').slice(11)))+'</span>'+c('Moving',T('متحركة'))+c('Stopped',T('واقفة'))+c('Offline',T('غير متصلة')):T('<span class="chip">آخر مكان لكل سيارة يوم ')+sday(DAYS[U.day])+'</span>'}
+function dockUI(){var D0=$('#dock');D0.classList.toggle('up',!!U.zd);if(U.zd||U.rt){var H0=U.zd?zoneDock():rtDock(),K0=H0.replace(' still','');U.sh=U.rt?'rt':null;if(D0._h!==K0||!D0.firstChild){D0._h=K0;D0.innerHTML=H0;if(U.zd)$('#zn').value=U.zd.n}return}var day=U.day==null?B.today:DAYS[U.day],C=carsAt(),h='',q=U.car&&C.filter(function(x){return x.n===U.car})[0],fr=dow(day)===5?T('<br><small>الجمعة</small>'):'';
+ if(U.car){var f=fz(U.car),st=q&&STAT[q.st];h='<div class="box sheet'+(U.sh===U.car?' still':'')+'"><div class="row">'+plate(U.car)+'<div class="g"><b>'+esc(U.car)+(q&&q.bus?T(' (باص)'):'')+'</b><div class="sm">'+(q?(st?'<span class="stt '+st[1]+'">'+st[0]+'</span> ':'')+T('آخر إشارة ')+latin(q.last.slice(5,16)):T('لا توجد إشارة في هذا اليوم'))+T('</div></div><button class="x" data-a="nocar" aria-label="اقفل">')+ic(IC.x)+'</button></div>'
+   +(q?'<div class="stats">'+(q.sp!=null?'<div><b>'+nz(f0(q.sp))+T('</b><span>كم/س</span></div>'):'')+'<div><b>'+nz(f0(q.km))+T('</b><span>كم ')+(U.day==null?T('اليوم',"today"):T('في اليوم',"that day"))+'</span></div>'+(q.bus?'':'<div><b>'+nz(f0(q.o))+T('</b><span>بوكس</span></div>'))+'</div>':'')
+   +(f&&!clean()?T('<div class="sm bad"><b>عدّاد الـ GPS متوقف من ')+sday(f.from)+'</b></div>':'')+'<div class="btns">'+(q&&q.bus?'':'<button class="btn y" data-a="drv" data-v="'+esc(U.car)+T('">كل أرقامه</button>'))+(keyOf(U.car)&&RAW.track?'<button class="btn" data-a="rt" data-v="'+esc(keyOf(U.car)+'|'+day)+T('">مشوار اليوم</button>'):'')+(keyOf(U.car)&&sees()&&!clean()?'<button class="btn" data-a="carlim" data-v="'+esc(U.car)+T('">حدودها</button>'):'')+(q?'<a class="btn" href="'+esc(q.url)+T('" target="_blank" rel="noopener">خرائط جوجل</a>'):'')+'</div></div><div class="box">'}
  else{var D=C.filter(function(x){return!x.bus}),n=FROZEN.filter(function(x){return(!S.driver||x.name===S.driver)&&day>=x.from}).length;
-  if(n&&!clean())h+='<button class="story" data-a="tab" data-v="alerts">'+ic(IC.alerts)+'<span class="g">'+(n===1?'سيارة توصّل':n===2?'سيارتان توصّلان':n+' سيارات توصّل')+' والعدّاد صفر</span></button>';
-  h+='<div class="box"><div class="stats"><div><b>'+f0(U.day==null?D.reduce(function(s,x){return s+(x.o||0)},0):boxDay(day))+'</b><span>بوكس</span></div><div><b>'+f0(D.reduce(function(s,x){return s+(x.km||0)},0))+'</b><span>كيلومتر</span></div><div><b>'+D.length+'</b><span>سيارات</span></div></div>'}
- U.sh=U.car;var D=$('#dock'),H=h+'<div class="time"><button data-a="play" aria-label="شغّل الأيام">'+ic(U.play?IC.pause:IC.play)+'</button><div class="cl">'+(U.day==null?'الآن':sday(day))+fr+'</div><input id="t" type="range" min="0" max="'+DAYS.length+'" value="'+(U.day==null?DAYS.length:U.day)+'" style="--p:'+((U.day==null?1:U.day/Math.max(1,DAYS.length))*100).toFixed(1)+'%" aria-label="اليوم"></div></div>';var K=H.replace(' still','');if(D._h!==K||!D.firstChild){D._h=K;D.innerHTML=H}}
+  if(n&&!clean())h+='<button class="story" data-a="tab" data-v="alerts">'+ic(IC.alerts)+'<span class="g">'+(n===1?T('سيارة توصّل'):n===2?T('سيارتان توصّلان'):n+T(' سيارات توصّل'))+T(' والعدّاد صفر</span></button>');
+  h+='<div class="box"><div class="stats"><div><b>'+f0(U.day==null?D.reduce(function(s,x){return s+(x.o||0)},0):boxDay(day))+T('</b><span>بوكس</span></div><div><b>')+f0(D.reduce(function(s,x){return s+(x.km||0)},0))+T('</b><span>كيلومتر</span></div><div><b>')+D.length+T('</b><span>سيارات</span></div></div>')}
+ U.sh=U.car;var D=$('#dock'),H=h+T('<div class="time"><button data-a="play" aria-label="شغّل الأيام">')+ic(U.play?IC.pause:IC.play)+'</button><div class="cl">'+(U.day==null?T('الآن'):sday(day))+fr+'</div><input id="t" type="range" min="0" max="'+DAYS.length+'" value="'+(U.day==null?DAYS.length:U.day)+'" style="--p:'+((U.day==null?1:U.day/Math.max(1,DAYS.length))*100).toFixed(1)+T('%" aria-label="اليوم"></div></div>',{"اليوم":"Day"});var K=H.replace(' still','');if(D._h!==K||!D.firstChild){D._h=K;D.innerHTML=H}}
 function mapUI(slide){if(U.tab!=='map')return;topUI();if(!U.zd)zoneDraw();if(U.drag)U.late=true;else dockUI();markers(slide)}
 function stopPlay(){if(U.play){clearInterval(U.play);U.play=null}}
 
 /* ---------- screens ---------- */
 var wrap=function(h){return'<div class="in">'+h+'</div>'};
 var updated=function(){return latin(String((liveSorted()[0]||{})['Updated']||'-'))};
-function numbers(){return wrap(H('الأرقام')+period()+take()+insights()+kpis()+fuelGap()+kpiNote()+H('الشغل يوم بيوم')+trends()+H('الشركات والورديات والمناطق')+companies()+areas()+H('تكلفة البوكس')+cost()+H('البنزين')+fuel()+H('باص الموظفين')+bus())}
-function more(){return wrap(H('الإدارة',ROLE==='viewer'?'أنت داخل باسم المالك، للعرض فقط.':'')+tools()+(owner()?H('كلمة السر')+pwBox()+H('الرواتب والأهداف')+editor()+H('كروت البنزين')+cards():ROLE==='viewer'?H('الرواتب والأهداف')+costList()+H('كروت البنزين')+cardList():'')+how())}
+function numbers(){return wrap(H(T('الأرقام'))+period()+take()+insights()+kpis()+fuelGap()+kpiNote()+H(T('الشغل يوم بيوم'))+trends()+H(T('الشركات والورديات والمناطق'))+companies()+areas()+H(T('تكلفة البوكس'))+cost()+H(T('البنزين'))+fuel()+H(T('باص الموظفين'))+bus())}
+function more(){return wrap(H(T('الإدارة'),ROLE==='viewer'?T('أنت داخل باسم المالك، للعرض فقط.'):'')+tools()+(owner()?H(T('كلمة السر'))+pwBox()+H(T('الرواتب والأهداف'))+editor()+H(T('كروت البنزين'))+cards():ROLE==='viewer'?H(T('الرواتب والأهداف'))+costList()+H(T('كروت البنزين'))+cardList():'')+how())}
 /* the two passwords, for ahmed only. They are sent to the server once and kept nowhere here */
 function pwBox(){var f=function(k,l,a){return'<label class="fld">'+l+'<input data-k="'+k+'" type="password" maxlength="64" autocomplete="'+(a||'new')+'-password"></label>'},set=RAW.ownerSet;
- var row=function(who,t,tag,fl,note){return'<details class="d" data-pw="'+who+'"><summary><b>'+t+'</b>'+tag+'<span class="ar">+</span></summary><div class="bd"><div class="flds">'+fl+f('pw','الجديدة')+f('pw2','الجديدة مرة أخرى')+'</div><p class="note">'+note+'</p><button class="btn y" data-a="savePw">حفظ</button></div></details>'};
- return row('ahmed','كلمة سر أحمد','',f('cur','الحالية','current'),'8 حروف أو أرقام على الأقل. بعد الحفظ يخرج أي جهاز آخر مفتوح باسمك، وهذا الجهاز يظل مفتوحًا.')
- +row('malik','كلمة سر المالك',set?'<span class="stt mov">محددة</span><span class="sm">من '+sday(set)+'</span>':'<span class="stt off">غير محددة</span>','',(set?'':'المالك لا يستطيع الدخول قبل تحديدها. ')+'8 حروف أو أرقام على الأقل. يختار «المالك» عند الدخول ويكتبها، ويشاهد كل شيء بدون أي تعديل. عند تغييرها يخرج من كل أجهزته.')}
+ var row=function(who,t,tag,fl,note){return'<details class="d" data-pw="'+who+'"><summary><b>'+t+'</b>'+tag+'<span class="ar">+</span></summary><div class="bd"><div class="flds">'+fl+f('pw',T('الجديدة'))+f('pw2',T('الجديدة مرة أخرى'))+'</div><p class="note">'+note+T('</p><button class="btn y" data-a="savePw">حفظ</button></div></details>')};
+ return row('ahmed',T('كلمة سر أحمد'),'',f('cur',T('الحالية'),'current'),T('8 حروف أو أرقام على الأقل. بعد الحفظ يخرج أي جهاز آخر مفتوح باسمك، وهذا الجهاز يظل مفتوحًا.'))
+ +row('malik',T('كلمة سر المالك'),set?T('<span class="stt mov">محددة</span><span class="sm">من ',{"من":"Since"})+sday(set)+'</span>':T('<span class="stt off">غير محددة</span>'),'',(set?'':T('المالك لا يستطيع الدخول قبل تحديدها. '))+T('8 حروف أو أرقام على الأقل. يختار «المالك» عند الدخول ويكتبها، ويشاهد كل شيء بدون أي تعديل. عند تغييرها يخرج من كل أجهزته.'))}
 /* the same salaries, targets and cards, to read only */
-function costList(){return'<h3>الرواتب والإيجارات الشهرية لكل سواق (د.ك)</h3><div class="list">'+Object.keys(B.costs).sort().map(function(nm){var c=B.costs[nm]||{},stop=c.stop&&c.stop<=B.today,x=[c.start?'بدأ من '+sday(c.start):'',c.replaces?'بديل عن '+esc(c.replaces):'',c.stop?'متوقفة من '+sday(c.stop):''].filter(Boolean).join('، ');
-  return'<div class="li"><div class="g"><div class="row" style="gap:8px"><b>'+esc(nm)+'</b>'+(stop?'<span class="stt off">متوقفة</span>':'')+'</div>'+(x?'<div class="sm">'+x+'</div>':'')+'</div><div style="text-align:center"><div class="v">'+nz(f0(num(c.salary)))+'</div><small class="sm">راتب</small></div><div style="text-align:center"><div class="v">'+nz(f0(num(c.rent)))+'</div><small class="sm">إيجار</small></div></div>'}).join('')+'</div>'
- +'<h3>الأهداف (فلس)</h3>'+facts([[f0(num(B.targets.fpo)),'هدف بنزين البوكس'],[f0(num(B.targets.cpb)),'هدف تكلفة البوكس']],'nb')}
-function cardList(){return'<div class="list">'+cardState().map(function(c){return'<div class="li"><div class="g"><div class="row" style="gap:8px"><b>'+(c.driver?esc(c.driver):c.known?'موقوف':'غير مسجل على سواق')+'</b>'+(c.driver?'<span class="stt mov">نشط</span>':'')+'</div><div class="sm">'+latin(c.serial)+(c.from?'، من '+latin(c.from):'')+'</div>'+(c.hist.length?'<div class="sm">'+c.hist.map(function(h){return'من '+latin(h.from)+': '+esc(h.driver||'موقوف')+(h.note?' ('+esc(h.note)+')':'')}).join('، ')+'</div>':'')+'</div></div>'}).join('')+'</div>'}
-function driversTab(){return wrap(H('الآن على الطريق')+'<p class="sm" style="margin-top:-12px">آخر قراءة من العربيات: <span id="lvt">'+updated()+'</span></p><div id="lvl">'+liveList()+'</div>'+H('ترتيب السواقين')+period()+rank())}
+function costList(){return T('<h3>الرواتب والإيجارات الشهرية لكل سواق (د.ك)</h3><div class="list">')+Object.keys(B.costs).sort().map(function(nm){var c=B.costs[nm]||{},stop=c.stop&&c.stop<=B.today,x=[c.start?T('بدأ من ',"Started on ")+sday(c.start):'',c.replaces?T('بديل عن ')+esc(c.replaces):'',c.stop?T('متوقفة من ')+sday(c.stop):''].filter(Boolean).join(T('، '));
+  return'<div class="li"><div class="g"><div class="row" style="gap:8px"><b>'+esc(nm)+'</b>'+(stop?T('<span class="stt off">متوقفة</span>'):'')+'</div>'+(x?'<div class="sm">'+x+'</div>':'')+'</div><div style="text-align:center"><div class="v">'+nz(f0(num(c.salary)))+T('</div><small class="sm">راتب</small></div><div style="text-align:center"><div class="v">')+nz(f0(num(c.rent)))+T('</div><small class="sm">إيجار</small></div></div>')}).join('')+'</div>'
+ +T('<h3>الأهداف (فلس)</h3>')+facts([[f0(num(B.targets.fpo)),T('هدف بنزين البوكس')],[f0(num(B.targets.cpb)),T('هدف تكلفة البوكس')]],'nb')}
+function cardList(){return'<div class="list">'+cardState().map(function(c){return'<div class="li"><div class="g"><div class="row" style="gap:8px"><b>'+(c.driver?esc(c.driver):c.known?T('موقوف'):T('غير مسجل على سواق'))+'</b>'+(c.driver?T('<span class="stt mov">نشط</span>'):'')+'</div><div class="sm">'+latin(c.serial)+(c.from?T('، من ')+latin(c.from):'')+'</div>'+(c.hist.length?'<div class="sm">'+c.hist.map(function(h){return T('من ',"From ")+latin(h.from)+': '+esc(h.driver||T('موقوف'))+(h.note?' ('+esc(noteT(h.note))+')':'')}).join(T('، '))+'</div>':'')+'</div></div>'}).join('')+'</div>'}
+function driversTab(){return wrap(H(T('الآن على الطريق'))+T('<p class="sm" style="margin-top:-12px">آخر قراءة من العربيات: <span id="lvt">')+updated()+'</span></p><div id="lvl">'+liveList()+'</div>'+H(T('ترتيب السواقين'))+period()+rank())}
 function drvPage(){var keepD=S.driver,n=U.drv;S.driver=n;R=compute();var x=R.sel[0],l=B.live.filter(function(q){return q['Name']===n})[0],s=l?STAT[l['Status']]:null,f=fz(n);
- var h=wrap('<div class="row"><button class="ib" data-a="nodrvp" aria-label="رجوع">'+ic(IC.back)+'</button>'+plate(n)+'<h2 class="g">'+(PL[n]?esc(n):'')+'</h2>'+(s?'<span class="stt '+s[1]+'">'+s[0]+'</span>':'')+'</div>'+period()
- +(f&&!clean()?'<div class="hero"><div><b>عدّاد الـ GPS متوقف من '+sday(f.from)+'</b><div>وصّل '+f0(f.box)+' بوكس والكيلومترات صفر</div></div></div>':'')
- +(l?'<div class="card"><h3>اليوم</h3><div class="stats"><div><b>'+nz(f0(num(l['Speed'])))+'</b><span>كم/س</span></div><div><b>'+nz(f0(num(l['Km today'])))+'</b><span>كيلومتر</span></div><div><b>'+nz(f0(num(l['Orders'])))+'</b><span>بوكس</span></div></div><div class="li" style="border:0;padding:0"><span class="sm g">آخر إشارة '+latin(l['Last signal'])+'</span><button class="chip on" data-a="onmap" data-v="'+esc(n)+'">على الخريطة</button>'+(keyOf(n)&&RAW.track?'<button class="chip on" data-a="rt" data-v="'+esc(keyOf(n))+'">مشوار اليوم</button>':'')+'</div></div>':'')
- +(x?facts(dfacts(x),'wh'):'')+bars('o','البوكسات في اليوم','orders',f0,'بوكس')+bars('k','الكيلومترات في اليوم','km',f0,'كم')+bars('f','البنزين في اليوم (د.ك)','fuel',f1,'د.ك')+H('شركاته')+companies()+areas()+(R.cost.cpb!=null?H('تكلفة البوكس')+cost():'')+H('البنزين')+fuel()
- +(R.alerts.length&&!clean()?H('تنبيهاته')+'<div class="al">'+R.alerts.map(function(a){return'<div class="ala"><span class="g"><b>'+a.kind+'</b><small>'+esc(a.detail||'-')+'</small></span><time>'+sday(a.date)+'</time></div>'}).join('')+'</div>':''));
+ var h=wrap(T('<div class="row"><button class="ib" data-a="nodrvp" aria-label="رجوع">')+ic(IC.back)+'</button>'+plate(n)+'<h2 class="g">'+(PL[n]?esc(n):'')+'</h2>'+(s?'<span class="stt '+s[1]+'">'+s[0]+'</span>':'')+'</div>'+period()
+ +(f&&!clean()?T('<div class="hero"><div><b>عدّاد الـ GPS متوقف من ')+sday(f.from)+T('</b><div>وصّل ')+f0(f.box)+T(' بوكس والكيلومترات صفر</div></div></div>'):'')
+ +(l?T('<div class="card"><h3>اليوم</h3><div class="stats"><div><b>')+nz(f0(num(l['Speed'])))+T('</b><span>كم/س</span></div><div><b>')+nz(f0(num(l['Km today'])))+T('</b><span>كيلومتر</span></div><div><b>')+nz(f0(num(l['Orders'])))+T('</b><span>بوكس</span></div></div><div class="li" style="border:0;padding:0"><span class="sm g">آخر إشارة ')+latin(l['Last signal'])+'</span><button class="chip on" data-a="onmap" data-v="'+esc(n)+T('">على الخريطة</button>')+(keyOf(n)&&RAW.track?'<button class="chip on" data-a="rt" data-v="'+esc(keyOf(n))+T('">مشوار اليوم</button>'):'')+'</div></div>':'')
+ +(x?facts(dfacts(x),'wh'):'')+bars('o',T('البوكسات في اليوم'),'orders',f0,T('بوكس'))+bars('k',T('الكيلومترات في اليوم'),'km',f0,T('كم'))+bars('f',T('البنزين في اليوم (د.ك)'),'fuel',f1,T('د.ك'))+H(T('شركاته'))+companies()+areas()+(R.cost.cpb!=null?H(T('تكلفة البوكس'))+cost():'')+H(T('البنزين'))+fuel()
+ +(R.alerts.length&&!clean()?H(T('تنبيهاته'))+'<div class="al">'+R.alerts.map(function(a){return'<div class="ala"><span class="g"><b>'+a.kind+'</b><small>'+esc(a.detail||'-')+'</small></span><time>'+sday(a.date)+'</time></div>'}).join('')+'</div>':''));
  S.driver=keepD;R=compute();return h}
-var monFmt=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'});
-var sheets=function(live){return take()+insights()+kpis()+fuelGap()+kpiNote()+(live?H('الآن على الطريق')+liveList():'')+H('الشغل يوم بيوم')+trends()+H('ترتيب السواقين')+rank()+H('الشركات والورديات والمناطق')+companies()+areas()+H('تكلفة البوكس')+cost()+H('البنزين')+fuel()+(live&&!clean()?H('تنبيهات تحتاج مراجعة')+alerts():'')+H('باص الموظفين')+bus()};
+var monFmt;word(function(){monFmt=new Intl.DateTimeFormat(LOC(),{month:'long',year:'numeric',timeZone:'UTC'})});
+var sheets=function(live){return take()+insights()+kpis()+fuelGap()+kpiNote()+(live?H(T('الآن على الطريق'))+liveList():'')+H(T('الشغل يوم بيوم'))+trends()+H(T('ترتيب السواقين'))+rank()+H(T('الشركات والورديات والمناطق'))+companies()+areas()+H(T('تكلفة البوكس'))+cost()+H(T('البنزين'))+fuel()+(live&&!clean()?H(T('تنبيهات تحتاج مراجعة'))+alerts():'')+H(T('باص الموظفين'))+bus()};
 /* monthly report: one whole month, management view, ready to print */
 function repSet(){var k=Object.assign({},S),m=U.rep;S.period='custom';S.from=m+'-01';S.to=m+'-'+String(dim(m+'-01')).padStart(2,'0');S.driver='';S.company='';S.view='clean';return k}
 function reportScreen(){var k=repSet();R=compute();
- var h=wrap('<div class="noprint row"><button class="ib" data-a="norep" aria-label="خروج من التقرير">'+ic(IC.back)+'</button><b class="g">خروج من التقرير</b><button class="btn y" data-a="print">طباعة / حفظ PDF</button></div><div class="lead"><h2>التقرير الشهري لأسطول التوصيل، '+monFmt.format(new Date(U.rep+'-01T00:00:00Z'))+'</h2><p>Balance Group, General Services, Fleet Control Center</p><p>تاريخ الإصدار: '+lbl(B.today)+(S.to>B.today?'، الشهر لم ينتهِ، الأرقام حتى '+lbl(B.today):'')+'</p></div>'+sheets(false));
+ var h=wrap(T('<div class="noprint row"><button class="ib" data-a="norep" aria-label="خروج من التقرير">')+ic(IC.back)+T('</button><b class="g">خروج من التقرير</b><button class="btn y" data-a="print">طباعة / حفظ PDF</button></div><div class="lead"><h2>التقرير الشهري لأسطول التوصيل، ')+monFmt.format(new Date(U.rep+'-01T00:00:00Z'))+T('</h2><p>Balance Group, General Services, Fleet Control Center</p><p>تاريخ الإصدار: ')+lbl(B.today)+(S.to>B.today?T('، الشهر لم ينتهِ، الأرقام حتى ')+lbl(B.today):'')+'</p></div>'+sheets(false));
  Object.assign(S,k);R=compute();return h}
 /* the month picked in the report month box, all drivers, in the view he is using (with or without alerts) */
 function printScreen(){var w=S.view,k;U.rep=U.month||defMonth();k=repSet();if(U.rep===B.today.slice(0,7))S.period='month';U.rep='';S.view=w;R=compute();
- var h=wrap('<div class="noprint row"><button class="ib" data-a="noprint" aria-label="رجوع">'+ic(IC.back)+'</button><b class="g">رجوع</b><button class="btn y" data-a="dopr">طباعة / حفظ PDF</button></div><div class="lead"><h2>مركز متابعة أسطول التوصيل</h2><p>Balance Group, General Services, Fleet Control Center</p></div>'+sheets(true));
+ var h=wrap(T('<div class="noprint row"><button class="ib" data-a="noprint" aria-label="رجوع">')+ic(IC.back)+T('</button><b class="g">رجوع</b><button class="btn y" data-a="dopr">طباعة / حفظ PDF</button></div><div class="lead"><h2>مركز متابعة أسطول التوصيل</h2><p>Balance Group, General Services, Fleet Control Center</p></div>')+sheets(true));
  Object.assign(S,k);R=compute();return h}
 function filters(){var o=function(v,t,c){return'<option value="'+esc(v)+'"'+(String(c)===String(v)?' selected':'')+'>'+esc(t)+'</option>'};
- return'<div class="modal" data-a="closem"><div data-a="stay"><div class="row"><h2 class="g">الفلاتر</h2><button class="x" data-a="closem" aria-label="اقفل">'+ic(IC.x)+'</button></div><label class="fld">السواق<select data-f="driver">'+o('','كل السواقين',S.driver)+B.drivers.map(function(d){return o(d,d,S.driver)}).join('')+'</select></label><label class="fld">الشركة<select data-f="company">'+o('','كل الشركات',S.company)+CKEYS.map(function(k){return o(k,COMP[k],S.company)}).join('')+'</select></label><label class="fld">سعر لتر البنزين<select data-f="price">'+[85,105,110].map(function(p){return o(p,p+' فلس',S.price)}).join('')+'</select></label>'+(sees()?'<label class="fld">طريقة العرض<select data-f="view">'+o('full','متابعتي (مع التنبيهات)',S.view)+o('clean','نسخة الإدارة (بدون تنبيهات)',S.view)+'</select></label>':'')+'<div class="btns"><button class="btn" data-a="reset">رجوع للوضع الأساسي</button><button class="btn y" data-a="closem">تم</button></div></div></div>'}
-var TABS=[['map','الخريطة'],['alerts','التنبيهات'],['drivers','السواقين'],['numbers','الأرقام'],['more','الإدارة']];
+ return T('<div class="modal" data-a="closem"><div data-a="stay"><div class="row"><h2 class="g">الفلاتر</h2><button class="x" data-a="closem" aria-label="اقفل">')+ic(IC.x)+T('</button></div><label class="fld">السواق<select data-f="driver">')+o('',T('كل السواقين'),S.driver)+B.drivers.map(function(d){return o(d,d,S.driver)}).join('')+T('</select></label><label class="fld">الشركة<select data-f="company">')+o('',T('كل الشركات'),S.company)+CKEYS.map(function(k){return o(k,COMP[k],S.company)}).join('')+T('</select></label><label class="fld">سعر لتر البنزين<select data-f="price">')+[85,105,110].map(function(p){return o(p,p+T(' فلس'),S.price)}).join('')+'</select></label>'+(sees()?T('<label class="fld">طريقة العرض<select data-f="view">')+o('full',T('متابعتي (مع التنبيهات)'),S.view)+o('clean',T('نسخة الإدارة (بدون تنبيهات)'),S.view)+'</select></label>':'')+T('<div class="btns"><button class="btn" data-a="reset">رجوع للوضع الأساسي</button><button class="btn y" data-a="closem">تم</button></div></div></div>')}
+var TABS;word(function(){TABS=[['map',T('الخريطة')],['alerts',T('التنبيهات')],['drivers',T('السواقين')],['numbers',T('الأرقام')],['more',T('الإدارة')]]});
 var tint=function(map){var m=document.querySelector('meta[name=theme-color]');if(m)m.content=map?(U.dark?'#17313A':'#B9D6DF'):(U.dark?'#1F1A08':'#F7E3A3')};
 var key='';
 function draw(){if(!B)return;if(!sees())S.view='clean';if(clean()&&U.tab==='alerts')U.tab='numbers';
@@ -748,7 +1231,7 @@ function draw(){if(!B)return;if(!sees())S.view='clean';if(clean()&&U.tab==='aler
  if(isMap){v.innerHTML='';mapInit();topUI();dockUI();}
  else{v.innerHTML=U.print&&!U.rep?printScreen():U.rep?reportScreen():U.drv?drvPage():U.tab==='alerts'?(U.alt==='lim'&&sees()?limits():wrap(altBar()+period()+alerts(true))):U.tab==='drivers'?driversTab():U.tab==='numbers'?numbers():more();
   if(same){v.classList.remove('go');v.scrollTop=y;all('#view .filt').forEach(function(e,i){if(sx[i])e.scrollLeft=sx[i]});all('#view details').forEach(function(d){if(op[d.getAttribute('data-drv')||d.getAttribute('data-card')||d.querySelector('summary').textContent])d.open=true})}
-  else{v.scrollTop=0;v.classList.remove('go');void v.offsetWidth;v.classList.add('go');all('#view .filt').forEach(function(e){var c=e.querySelector('[aria-pressed=true]');if(c)e.scrollLeft=c.offsetLeft-e.clientWidth+c.offsetWidth+40})}}
+  else{v.scrollTop=0;v.classList.remove('go');void v.offsetWidth;v.classList.add('go');all('#view .filt').forEach(function(e){var c=e.querySelector('[aria-pressed=true]');if(c)e.scrollLeft=EN?c.offsetLeft-40:c.offsetLeft-e.clientWidth+c.offsetWidth+40})}}
  tint(isMap);U.dirty=false;var n=R.alerts.length;
  navUI(n+unseen());
  $('#modal').innerHTML=U.modal?(U.edit&&CTL?ctlSheet():filters()):'';if(U.modal&&!U.mo)$('#modal .modal').classList.add('open');U.mo=U.modal;
@@ -758,8 +1241,8 @@ function draw(){if(!B)return;if(!sees())S.view='clean';if(clean()&&U.tab==='aler
 var IF={map:'<path d="M8.6 4 3.9 6.1c-.5.2-.9.8-.9 1.3v11c0 .8.8 1.3 1.5 1l4.1-1.8zM10 4l4 2v14l-4-2zM15.4 6.4l4.1-1.8c.7-.3 1.5.2 1.5 1v11c0 .5-.4 1.1-.9 1.3L15.4 20z"/>',alerts:'<path d="M12 2.8a6 6 0 0 0-6 6v4.3l-1.7 2.8c-.5.8.1 1.9 1 1.9h13.4c.9 0 1.5-1.1 1-1.9L18 13.1V8.800a6 6 0 0 0-6-6zM9.700 19.200h4.600a2.300 2.300 0 0 1-4.600 0z"/>',drivers:'<path d="M3.500 6A1.500 1.500 0 0 0 2 7.500v8A1.500 1.500 0 0 0 3.500 17h.100a3.200 3.200 0 0 1 6.300 0H14V6zM15.400 8.500v6.200a3.200 3.200 0 0 1 4.900 2.300h.700a1 1 0 0 0 1-1v-3.300c0-.4-.1-.7-.4-1l-2.300-2.700a1.500 1.500 0 0 0-1.100-.5z"/><circle cx="6.750" cy="17.500" r="2"/><circle cx="17.200" cy="17.500" r="2"/>',numbers:'<rect x="3.400" y="11.500" width="4.800" height="8.500" rx="1.700"/><rect x="9.600" y="4" width="4.800" height="16" rx="1.700"/><rect x="15.800" y="8" width="4.800" height="12" rx="1.700"/>',more:'<path fill-rule="evenodd" d="M6.200 4.300h11.600a3.300 3.300 0 0 1 0 6.600H6.200a3.300 3.300 0 0 1 0-6.600zm11.500 1.500a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zM6.200 13.100h11.600a3.300 3.300 0 0 1 0 6.600H6.200a3.300 3.300 0 0 1 0-6.600zm.1 1.500a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/>'};
 var fic=function(p){return'<svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor" aria-hidden="true">'+p+'</svg>'},navSig='';
 function pillTo(b){var p=$('#nav .pill');if(!p||!b||!b.offsetWidth)return;var f=!p.style.width,N=$('#nav');if(f)N.classList.add('drag');p.style.width=b.offsetWidth+'px';p.style.transform='translateX('+b.offsetLeft+'px)';if(f){void p.offsetWidth;N.classList.remove('drag')}}
-function navUI(n){var N=$('#nav'),T=TABS.filter(function(t){return!(t[0]==='alerts'&&clean())}),sig=T.map(function(t){return t[0]}).join();N.hidden=!!(U.rep||U.print);
- if(sig!==navSig){navSig=sig;N.innerHTML='<span class="pill"></span>'+T.map(function(t){return'<button data-a="tab" data-v="'+t[0]+'">'+fic(IF[t[0]])+'<span>'+t[1]+'</span><i hidden></i></button>'}).join('')}
+function navUI(n){var N=$('#nav'),L=TABS.filter(function(t){return!(t[0]==='alerts'&&clean())}),sig=EN+L.map(function(t){return t[0]}).join();N.hidden=!!(U.rep||U.print);
+ if(sig!==navSig){navSig=sig;N.innerHTML='<span class="pill"></span>'+L.map(function(t){return'<button data-a="tab" data-v="'+t[0]+'">'+fic(IF[t[0]])+'<span>'+t[1]+'</span><i hidden></i></button>'}).join('')}
  all('#nav button').forEach(function(b){var v=b.getAttribute('data-v'),i=b.querySelector('i');if(v===U.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');i.hidden=!(v==='alerts'&&n);i.textContent=i.hidden?'':n});
  pillTo($('#nav [aria-current]'))}
 (function(){var N=$('#nav'),s=null,skip=false,near=function(x){var r=null,d=1e9;all('#nav button').forEach(function(b){var q=b.getBoundingClientRect(),k=Math.abs(q.left+q.width/2-x);if(k<d){d=k;r=b}});return r};
@@ -781,8 +1264,8 @@ var API_URL='https://script.google.com/macros/s/AKfycbwwMpbYK9Kr2YHOVL9FZiWipjfq
 var signIn=function(c){PASS='in'+Date.now();CRED=c},kept1=function(k){try{return localStorage.getItem(k)||''}catch(e){return''}};
 function keepKey(k){CRED={token:k};try{localStorage.setItem('fcc-key',k);localStorage.removeItem('fcc-pass')}catch(e){}}
 if(kept1('fcc-key'))signIn({token:kept1('fcc-key')});else if(kept1('fcc-pass'))signIn({pass:kept1('fcc-pass')});
-var ERR={auth:'كلمة السر غير صحيحة.',locked:'محاولات خاطئة كثيرة. حاول مرة أخرى بعد 10 دقائق.',setup:'كلمة السر لم تُضبط بعد في إعدادات السكريبت.',owner:'حسابك للعرض فقط، بدون تعديل.',ended:'كلمة السر تغيرت. ادخل بكلمة السر الجديدة.',unset:'كلمة سر المالك غير محددة بعد. أحمد يحددها من صفحة الإدارة داخل البرنامج.',
-  short:'كلمة السر 8 حروف أو أرقام على الأقل.',current:'كلمة السر الحالية غير صحيحة.',same:'اختر كلمة سر مختلفة عن كلمة المستخدم الآخر.'};
+var ERR;word(function(){ERR={auth:T('كلمة السر غير صحيحة.'),locked:T('محاولات خاطئة كثيرة. حاول مرة أخرى بعد 10 دقائق.'),setup:T('كلمة السر لم تُضبط بعد في إعدادات السكريبت.'),owner:T('حسابك للعرض فقط، بدون تعديل.'),ended:T('كلمة السر تغيرت. ادخل بكلمة السر الجديدة.'),unset:T('كلمة سر المالك غير محددة بعد. أحمد يحددها من صفحة الإدارة داخل البرنامج.'),
+  short:T('كلمة السر 8 حروف أو أرقام على الأقل.'),current:T('كلمة السر الحالية غير صحيحة.'),same:T('اختر كلمة سر مختلفة عن كلمة المستخدم الآخر.')}});
 function call(action,args){
   var body=JSON.stringify(Object.assign({v:2,action:action,args:args||[]},CRED)),save=['data','month','control','saveRules'].indexOf(action)<0;if(save)saves++;
   var p=fetch(API_URL,{method:'POST',body:body,redirect:'follow'}).then(function(r){return r.json()});
@@ -793,7 +1276,8 @@ var KEPT='fcc-data',saves=0,busy=false,again=false,checking=false;
 function keepData(){if(!RAW||!PASS)return;try{localStorage.setItem(KEPT,JSON.stringify({role:ROLE,data:RAW}))}catch(e){dropData()}}
 function keptData(){try{var k=JSON.parse(localStorage.getItem(KEPT));return k&&k.role&&k.data&&k.data.loaded?k:null}catch(e){return null}}
 function dropData(){try{localStorage.removeItem(KEPT)}catch(e){}}
-function fresh(text,bad){var el=$('#fresh');el.textContent=text?'، '+text:'';el.className=bad?'bad':''}
+var FR=['',false];
+function fresh(text,bad){FR=[text,bad];text=T(text);var el=$('#fresh');el.textContent=text?T('، ')+text:'';el.className=bad?'bad':''}
 function show(role,data){
   ROLE=role;RAW=data;B=build(RAW);R=compute();derive();applyLive();
   $('#load').hidden=true;$('#login').hidden=true;$('#app').hidden=false;
@@ -822,7 +1306,7 @@ function load(first){
   }).catch(function(e){
     busy=false;
     if(B)return fresh('تعذر التحديث',true);
-    $('#login').hidden=true;$('#app').hidden=true;$('#load').hidden=false;$('#loadmsg').textContent='تعذر تحميل البيانات: '+(e&&e.message?e.message:e);
+    $('#login').hidden=true;$('#app').hidden=true;$('#load').hidden=false;$('#loadmsg').textContent=T('تعذر تحميل البيانات: ')+(e&&e.message?e.message:e);
   })}
 /* old days come from a copy the server keeps; once a day the server re-reads them all from the sheets, in the background */
 function check(){
@@ -838,7 +1322,7 @@ function monthCheck(m){
   mBusy[m]=1;var pass=PASS;
   call('month',[m]).then(function(res){mBusy[m]=0;var x=res.ok&&res.month;if(pass!==PASS||!B||!x||!x.p)return;mAt[m]=Date.now();
    var now=RAW.months[m];if(now&&JSON.stringify(now.p)===JSON.stringify(x.p)){now.at=x.at;return}
-   RAW.months[m]={at:x.at,p:x.p};keepData();show(ROLE,RAW);if(!U.print)say(true,'تم تحديث أرقام '+monName(m+'-01')+' من الشيت. إن كنت نزّلت ملف الشهر من قبل، نزّله مرة أخرى.')
+   RAW.months[m]={at:x.at,p:x.p};keepData();show(ROLE,RAW);if(!U.print)say(true,T('تم تحديث أرقام ')+monName(m+'-01')+T(' من الشيت. إن كنت نزّلت ملف الشهر من قبل، نزّله مرة أخرى.'))
   }).catch(function(){mBusy[m]=0})}
 
 /* ---------- live positions: asked every 30 seconds while the map or the live list is on screen ---------- */
@@ -864,9 +1348,9 @@ function liveUI(){if(U.hold||U.play||U.print||U.rep||U.drv)return;
    The limits are kept by the server (tab "Control" of Fleet Settings). The checker in the GPS project compares
    the cars with them every 5 minutes, and repeats them in Wialon. This page only shows and edits them. */
 var CTL=null,ctlAt=0,ctlBusy=false,RT=null,ZL=null;
-var LIMS=[['hours','وقت الشغل','إنذار إذا تحركت السيارة خارجه'],['zone','المنطقة','إنذار إذا خرجت السيارة منها'],['speed','السرعة','إنذار إذا تجاوزت الحد'],['lost','انقطاع الإشارة','إنذار إذا سكت جهاز التتبع'],['fuel','البنزين','إنذار إذا زادت تعبئة اليوم'],['svc','الصيانة والزيت','تذكير حسب الكيلومترات']];
-var KIND={hours:'خارج وقت الشغل',speed:'تجاوز السرعة',zone:'خارج المنطقة',lost:'انقطاع الإشارة',fuel:'حد البنزين',svc:'موعد الصيانة'};
-var DNAME=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],DORD=[6,0,1,2,3,4,5];
+var LIMS;word(function(){LIMS=[['hours',T('وقت الشغل'),T('إنذار إذا تحركت السيارة خارجه')],['zone',T('المنطقة'),T('إنذار إذا خرجت السيارة منها')],['speed',T('السرعة'),T('إنذار إذا تجاوزت الحد')],['lost',T('انقطاع الإشارة'),T('إنذار إذا سكت جهاز التتبع')],['fuel',T('البنزين'),T('إنذار إذا زادت تعبئة اليوم')],['svc',T('الصيانة والزيت'),T('تذكير حسب الكيلومترات')]]});
+var KIND;word(function(){KIND={hours:T('خارج وقت الشغل'),speed:T('تجاوز السرعة'),zone:T('خارج المنطقة'),lost:T('انقطاع الإشارة'),fuel:T('حد البنزين'),svc:T('موعد الصيانة')}});
+var DNAME,DORD=[6,0,1,2,3,4,5];word(function(){DNAME=[T('الأحد'),T('الاثنين'),T('الثلاثاء'),T('الأربعاء'),T('الخميس'),T('الجمعة'),T('السبت')]});
 var carKeys=function(){return B.map.filter(function(m){return m['Wialon unit']&&String(m['Active (Y/N)']||'Y').toUpperCase()!=='N'}).map(function(m){return{k:m['Wialon unit'].split(/\s+/)[0],n:m['Name'],bus:m['Type']==='Bus'}})};
 var keyOf=function(n){var c=carKeys().filter(function(x){return x.n===n})[0];return c?c.k:''},nameOf=function(k){var c=carKeys().filter(function(x){return x.k===k})[0];return c?c.n:k};
 var picked=function(){var C=carKeys(),p=C.filter(function(c){return U.pk[c.k]});return p.length?p:C};
@@ -882,70 +1366,70 @@ var newest=function(){return CTL?CTL.alerts.reduce(function(m,a){return Math.max
 function ctlUI(){if(!B||!R)return;if(U.tab==='alerts'&&!U.drv&&!U.rep&&!U.print&&!U.modal&&!U.drag)draw();else navUI(R.alerts.length+unseen())}
 
 /* the alerts of these limits, in the chosen period */
-function ctlAlerts(){if(!CTL){return U.ctlErr?'<div class="al"><h3>إنذارات الحدود</h3><div class="card"><span>تعذر تحميل إنذارات الحدود.</span><button class="btn" data-a="ctlref">إعادة المحاولة</button></div></div>':''}
+function ctlAlerts(){if(!CTL){return U.ctlErr?T('<div class="al"><h3>إنذارات الحدود</h3><div class="card"><span>تعذر تحميل إنذارات الحدود.</span><button class="btn" data-a="ctlref">إعادة المحاولة</button></div></div>'):''}
  var A=CTL.alerts.filter(function(a){var d=a.time.slice(0,10);return d>=R.rg.from&&d<=R.rg.to&&(!S.driver||a.name===S.driver)}),n=U.more?A.length:30,any=Object.keys(CTL.rules.cars).length;
  if(A.length)try{localStorage.setItem('fcc-seen',Math.max(newest(),+localStorage.getItem('fcc-seen')||0))}catch(e){}
- return'<div class="al"><h3>إنذارات الحدود</h3>'+(A.length?A.slice(0,n).map(function(a){return'<button class="ala" data-a="rt" data-v="'+esc(a.key+'|'+a.time.slice(0,10))+'"><span class="g"><b>'+esc(a.name)+': '+esc(KIND[a.k]||a.k)+'</b><small>'+esc(a.d)+'</small></span><time>'+sday(a.time.slice(0,10))+'<br>'+latin(a.time.slice(11))+'</time></button>'}).join(''):'<div class="card"><span>'+(any?'لا توجد إنذارات في هذه الفترة':owner()?'لم تحدد أي حد بعد':'لا توجد حدود محددة بعد')+'</span>'+(any||!owner()?'':'<button class="btn y" data-a="alt" data-v="lim">حدود السيارات</button>')+'</div>')+'</div>'+(A.length>n?'<button class="btn" data-a="more">عرض الكل ('+A.length+')</button>':'')}
-var altBar=function(){return sees()&&!clean()?'<div class="btns"><button class="btn'+(U.alt==='lim'?'':' y')+'" data-a="alt" data-v="">التنبيهات</button><button class="btn'+(U.alt==='lim'?' y':'')+'" data-a="alt" data-v="lim">حدود السيارات</button></div>':''};
+ return T('<div class="al"><h3>إنذارات الحدود</h3>')+(A.length?A.slice(0,n).map(function(a){return'<button class="ala" data-a="rt" data-v="'+esc(a.key+'|'+a.time.slice(0,10))+'"><span class="g"><b>'+esc(a.name)+': '+esc(KIND[a.k]||a.k)+'</b><small>'+esc(alertT(a.d))+'</small></span><time>'+sday(a.time.slice(0,10))+'<br>'+latin(a.time.slice(11))+'</time></button>'}).join(''):'<div class="card"><span>'+(any?T('لا توجد إنذارات في هذه الفترة'):owner()?T('لم تحدد أي حد بعد'):T('لا توجد حدود محددة بعد'))+'</span>'+(any||!owner()?'':T('<button class="btn y" data-a="alt" data-v="lim">حدود السيارات</button>'))+'</div>')+'</div>'+(A.length>n?T('<button class="btn" data-a="more">عرض الكل (')+A.length+')</button>':'')}
+var altBar=function(){return sees()&&!clean()?'<div class="btns"><button class="btn'+(U.alt==='lim'?'':' y')+T('" data-a="alt" data-v="">التنبيهات</button><button class="btn')+(U.alt==='lim'?' y':'')+T('" data-a="alt" data-v="lim">حدود السيارات</button></div>'):''};
 
 /* one limit in words */
-function daysTxt(d){var off=DORD.filter(function(x){return d.indexOf(x)<0});return!off.length?'كل الأيام':off.length<3?'ما عدا '+off.map(function(x){return DNAME[x]}).join(' و'):DORD.filter(function(x){return d.indexOf(x)>=0}).map(function(x){return DNAME[x]}).join('، ')}
-var hrsTxt=function(v){return(v.f2?'صباحي ':'')+'من '+latin(v.f)+' إلى '+latin(v.t)+(v.f2?'، مسائي من '+latin(v.f2)+' إلى '+latin(v.t2):'')};
+function daysTxt(d){var off=DORD.filter(function(x){return d.indexOf(x)<0});return!off.length?T('كل الأيام'):off.length<3?T('ما عدا ')+off.map(function(x){return DNAME[x]}).join(T(' و'," and ")):DORD.filter(function(x){return d.indexOf(x)>=0}).map(function(x){return DNAME[x]}).join(T('، '))}
+var hrsTxt=function(v){return(v.f2?T('صباحي '):'')+T('من ',"")+latin(v.f)+T(' إلى ')+latin(v.t)+(v.f2?T('، مسائي من ')+latin(v.f2)+T(' إلى ')+latin(v.t2):'')};
 function limTxt(f,v,k){if(v==null)return'';
- if(f==='hours'&&v.x){var A=[v].concat(v.x),off=DORD.filter(function(d){return!A.some(function(q){return q.d.indexOf(d)>=0})}),nm=function(l){return l.map(function(d){return DNAME[d]}).join('، ')};
-  return A.map(function(q){return nm(DORD.filter(function(d){return q.d.indexOf(d)>=0}))+': '+hrsTxt(q)}).join('<br>')+(off.length?'<br>'+nm(off)+': بدون شغل':'')}
- if(f==='hours')return hrsTxt(v)+'، '+daysTxt(v.d);
- if(f==='zone')return v.map(function(id){var z=zoneOf(id);return z?esc(z.n):''}).filter(Boolean).join(' أو ');
- if(f==='speed')return v+' كم/س';
- if(f==='lost')return'بعد '+v+' ساعة';
- if(f==='fuel')return[v.kd?v.kd+' د.ك في اليوم':'',v.n?v.n+(v.n>10||v.n<3?' تعبئة':' تعبئات')+' في اليوم':''].filter(Boolean).join('، ');
- var o=k&&CTL.odo[k],left=o?v.at+v.every-o[0]:null;return'كل '+f0(v.every)+' كم'+(left==null?'':left>0?'، باقي '+f0(left)+' كم':'، فات موعدها بـ '+f0(-left)+' كم')}
-function limits(){if(!CTL)return wrap(altBar()+'<div class="card">'+(U.ctlErr?'<span>تعذر تحميل الحدود.</span><button class="btn" data-a="ctlref">إعادة المحاولة</button>':'جاري التحميل…')+'</div>');
+ if(f==='hours'&&v.x){var A=[v].concat(v.x),off=DORD.filter(function(d){return!A.some(function(q){return q.d.indexOf(d)>=0})}),nm=function(l){return l.map(function(d){return DNAME[d]}).join(T('، '))};
+  return A.map(function(q){return nm(DORD.filter(function(d){return q.d.indexOf(d)>=0}))+': '+hrsTxt(q)}).join('<br>')+(off.length?'<br>'+nm(off)+T(': بدون شغل'):'')}
+ if(f==='hours')return hrsTxt(v)+T('، ')+daysTxt(v.d);
+ if(f==='zone')return v.map(function(id){var z=zoneOf(id);return z?esc(z.n):''}).filter(Boolean).join(T(' أو '));
+ if(f==='speed')return v+T(' كم/س');
+ if(f==='lost')return T('بعد ')+v+T(' ساعة');
+ if(f==='fuel')return[v.kd?v.kd+T(' د.ك في اليوم'):'',v.n?v.n+(v.n>10||v.n<3?T(' تعبئة',v.n===1?' fill':' fills'):T(' تعبئات',v.n===1?' fill':' fills'))+T(' في اليوم'):''].filter(Boolean).join(T('، '));
+ var o=k&&CTL.odo[k],left=o?v.at+v.every-o[0]:null;return T('كل ')+f0(v.every)+T(' كم')+(left==null?'':left>0?T('، باقي ')+f0(left)+T(' كم',' km left'):T('، فات موعدها بـ ')+f0(-left)+T(' كم'))}
+function limits(){if(!CTL)return wrap(altBar()+'<div class="card">'+(U.ctlErr?T('<span>تعذر تحميل الحدود.</span><button class="btn" data-a="ctlref">إعادة المحاولة</button>'):T('جاري التحميل…'))+'</div>');
  var C=carKeys(),P=picked(),allOn=P.length===C.length,has=C.filter(function(c){return Object.keys(rule(c.k)).length});
- return wrap(altBar()+'<div class="lead"><h3>اختر السيارات</h3><p>سيارة واحدة أو أكثر، أو الكل</p></div><div class="wr"><button class="chip pk" data-a="cpk" data-v="" aria-pressed="'+allOn+'">الكل</button>'+C.map(function(c){return'<button class="chip pk" data-a="cpk" data-v="'+esc(c.k)+'" aria-pressed="'+(!allOn&&!!U.pk[c.k])+'">'+esc(c.n)+(c.bus?' (باص)':'')+'</button>'}).join('')+'</div>'
- +'<div class="list">'+LIMS.map(function(l){var t=P.map(function(c){return limTxt(l[0],rule(c.k)[l[0]],P.length===1?c.k:'')}),same=t.every(function(x){return x===t[0]});var bx='<span class="g"><b>'+l[1]+'</b><small class="'+(t.some(Boolean)?'on':'')+'">'+(same?t[0]||'غير محدد':'مختلف بين السيارات')+'</small></span>';return owner()?'<button class="li lim" data-a="lim" data-v="'+l[0]+'">'+bx+'</button>':'<div class="li lim ro">'+bx+'</div>'}).join('')+'</div>'
- +(has.length?'<h3>السيارات التي لها حدود</h3><div class="list">'+has.map(function(c){var r=rule(c.k);return'<button class="li lim" data-a="cone" data-v="'+esc(c.k)+'">'+plate(c.n)+'<span class="g"><b>'+esc(c.n)+'</b><small>'+LIMS.filter(function(l){return r[l[0]]!=null}).map(function(l){return l[1]+': '+limTxt(l[0],r[l[0]],c.k)}).join('<br>')+'</small></span></button>'}).join('')+'</div>':'')
- +'<h3>وصول الإنذارات</h3><div class="card"><span>تظهر في التنبيهات هنا'+(CTL.rules.email!==false?owner()?'، وتصلك على الإيميل':'، وعلى إيميل أحمد':'')+(CTL.wia==='on'?'، وعلى تطبيق Wialon':'')+'، حتى لو البرنامج مقفول.</span>'+(owner()?'<button class="btn" data-a="cmail">'+(CTL.rules.email!==false?'إيقاف الإيميل':'تشغيل الإيميل')+'</button>':'')+'<p class="note">'+(CTL.at?'آخر فحص للسيارات '+latin(kwt(CTL.at).slice(5))+'، والفحص كل 5 دقائق. ':'')+({on:'الحدود والمناطق مسجلة على Wialon أيضًا.',off:'مفتاح Wialon لا يسمح بتسجيل الحدود عليه حاليًا، والفحص يعمل من البرنامج.',error:'تعذر تسجيل آخر تعديل على Wialon، وتتكرر المحاولة تلقائيًا.'}[CTL.wia]||'')+' البنزين والصيانة يُفحصان من البرنامج فقط.</p></div>')}
+ return wrap(altBar()+T('<div class="lead"><h3>اختر السيارات</h3><p>سيارة واحدة أو أكثر، أو الكل</p></div><div class="wr"><button class="chip pk" data-a="cpk" data-v="" aria-pressed="')+allOn+T('">الكل</button>')+C.map(function(c){return'<button class="chip pk" data-a="cpk" data-v="'+esc(c.k)+'" aria-pressed="'+(!allOn&&!!U.pk[c.k])+'">'+esc(c.n)+(c.bus?T(' (باص)'):'')+'</button>'}).join('')+'</div>'
+ +'<div class="list">'+LIMS.map(function(l){var t=P.map(function(c){return limTxt(l[0],rule(c.k)[l[0]],P.length===1?c.k:'')}),same=t.every(function(x){return x===t[0]});var bx='<span class="g"><b>'+l[1]+'</b><small class="'+(t.some(Boolean)?'on':'')+'">'+(same?t[0]||T('غير محدد'):T('مختلف بين السيارات'))+'</small></span>';return owner()?'<button class="li lim" data-a="lim" data-v="'+l[0]+'">'+bx+'</button>':'<div class="li lim ro">'+bx+'</div>'}).join('')+'</div>'
+ +(has.length?T('<h3>السيارات التي لها حدود</h3><div class="list">')+has.map(function(c){var r=rule(c.k);return'<button class="li lim" data-a="cone" data-v="'+esc(c.k)+'">'+plate(c.n)+'<span class="g"><b>'+esc(c.n)+'</b><small>'+LIMS.filter(function(l){return r[l[0]]!=null}).map(function(l){return l[1]+': '+limTxt(l[0],r[l[0]],c.k)}).join('<br>')+'</small></span></button>'}).join('')+'</div>':'')
+ +T('<h3>وصول الإنذارات</h3><div class="card"><span>تظهر في التنبيهات هنا')+(CTL.rules.email!==false?owner()?T('، وتصلك على الإيميل'):T('، وعلى إيميل أحمد'):'')+(CTL.wia==='on'?T('، وعلى تطبيق Wialon'):'')+T('، حتى لو البرنامج مقفول.</span>')+(owner()?'<button class="btn" data-a="cmail">'+(CTL.rules.email!==false?T('إيقاف الإيميل'):T('تشغيل الإيميل'))+'</button>':'')+'<p class="note">'+(CTL.at?T('آخر فحص للسيارات ')+latin(kwt(CTL.at).slice(5))+T('، والفحص كل 5 دقائق. '):'')+({on:T('الحدود والمناطق مسجلة على Wialon أيضًا.'),off:T('مفتاح Wialon لا يسمح بتسجيل الحدود عليه حاليًا، والفحص يعمل من البرنامج.'),error:T('تعذر تسجيل آخر تعديل على Wialon، وتتكرر المحاولة تلقائيًا.')}[CTL.wia]||'')+T(' البنزين والصيانة يُفحصان من البرنامج فقط.</p></div>'))}
 
 /* the hours while they are being typed: one or more sets, each with its times [from, to, from, to] and its days; a day is in one set only */
 var hsOf=function(h){return h?[h].concat(h.x||[]).map(function(x){return{q:!x.f2&&x.f>='12:00'?['','',x.f,x.t]:[x.f,x.t,x.f2||'',x.t2||''],d:x.d.slice()}}):[{q:['','','',''],d:[0,1,2,3,4,5,6]}]};
-var hsName=function(d){return!d.length?'أيام أخرى':d.length>3?'باقي الأيام':DORD.filter(function(x){return d.indexOf(x)>=0}).map(function(x){return DNAME[x]}).join('، ')};
+var hsName=function(d){return!d.length?T('أيام أخرى'):d.length>3?T('باقي الأيام'):DORD.filter(function(x){return d.indexOf(x)>=0}).map(function(x){return DNAME[x]}).join(T('، '))};
 var hsRead=function(){if($('#l-f'))U.hs.s[U.hs.i].q=['l-f','l-t','l-f2','l-t2'].map(function(i){return $('#'+i).value.trim().slice(0,5)})};
 var hsDraw=function(top){var y=$('#modal .modal>div').scrollTop;$('#modal').innerHTML=ctlSheet();$('#modal .modal>div').scrollTop=top?0:y;return false};
 /* the typed sets as they are kept, or what is wrong and in which set */
 function hsVal(){var out=[];for(var i=0;i<U.hs.s.length;i++){var H=U.hs.s[i],q=H.q,am=q[0]||q[1],pm=q[2]||q[3],x=am||!pm?{f:q[0],t:q[1]}:{f:q[2],t:q[3]},bad='';if(am&&pm){x.f2=q[2];x.t2=q[3]}x.d=H.d.slice().sort();
-  if(!x.d.length)bad='اختر يومًا واحدًا على الأقل.';else if(!x.f||!x.t||(am&&pm&&(!x.f2||!x.t2)))bad='اكتب من وإلى في الشفت.';else if(x.f2&&(x.f===x.t||x.f2===x.t2||meet(x.f,x.t,x.f2,x.t2)))bad='الصباحي والمسائي متداخلان. راجع الأوقات.';
+  if(!x.d.length)bad=T('اختر يومًا واحدًا على الأقل.');else if(!x.f||!x.t||(am&&pm&&(!x.f2||!x.t2)))bad=T('اكتب من وإلى في الشفت.');else if(x.f2&&(x.f===x.t||x.f2===x.t2||meet(x.f,x.t,x.f2,x.t2)))bad=T('الصباحي والمسائي متداخلان. راجع الأوقات.');
   if(bad)return{bad:bad,i:i};out.push(x)}var v=out[0];if(out.length>1)v.x=out.slice(1);return{v:v}}
 
 /* the sheet of one limit */
 function ctlSheet(){var f=U.edit,l=LIMS.filter(function(x){return x[0]===f})[0],P=picked(),vals=P.map(function(c){return rule(c.k)[f]}),set=vals.some(function(v){return v!=null}),v=vals[0]!=null&&vals.every(function(x){return JSON.stringify(x)===JSON.stringify(vals[0])})?vals[0]:null,h='';
  var chip=function(a,val,t,on){return'<button class="chip" data-a="'+a+'" data-v="'+val+'" aria-pressed="'+!!on+'">'+t+'</button>'},inp2=function(id,t,x,ph){return'<label class="fld">'+t+'<input id="'+id+'" type="number" min="0" step="any" inputmode="decimal" value="'+(x==null?'':esc(x))+'" placeholder="'+(ph||'')+'"></label>'};
- if(f==='hours'){if(!U.hs)U.hs={i:0,s:hsOf(v)};var hs=U.hs,H=hs.s[hs.i],many=hs.s.length>1,sf=function(n,t,a,b){return'<div class="sf"><div class="row"><b class="g">'+t+'</b><button class="chip" data-a="sfno" data-v="'+n+'">مسح</button></div><div class="two"><label class="fld">من<input id="l-f'+n+'" type="time" value="'+a+'"></label><label class="fld">إلى<input id="l-t'+n+'" type="time" value="'+b+'"></label></div></div>'};
-  h=(many?'<div class="wr" id="l-s">'+hs.s.map(function(q,i){return chip('hset',i,hsName(q.d),i===hs.i)}).join('')+'</div>':'')+'<div class="wk" id="l-d">'+DORD.map(function(d){return chip('hday',d,DNAME[d].replace('ال',''),H.d.indexOf(d)>=0).replace('class="chip"','class="chip'+(hs.s.some(function(q){return q!==H&&q.d.indexOf(d)>=0})?' ot':'')+'"')}).join('')+'</div>'
-  +sf('','صباحي',H.q[0],H.q[1])+sf('2','مسائي',H.q[2],H.q[3])+'<div class="btns">'+(many?'<button class="btn" data-a="hdel">حذف هذه الأوقات</button>':'')+(hs.s.every(function(q){return q.d.length})&&hs.s.length<7?'<button class="btn" data-a="hadd">أيام بأوقات مختلفة</button>':'')+'</div>'
-  +'<p class="note">'+(many?'اليوم الباهت له أوقات أخرى، وإذا اخترته هنا ينتقل لهذه الأوقات. ':'')+'يصلك إنذار إذا تحركت السيارة خارج الشفتين أو في يوم غير محدد. لشفت واحد اترك الآخر فارغًا. المسائي قد ينتهي بعد منتصف الليل، ويُحسب لليوم الذي بدأ فيه.</p>'}
- if(f==='zone'){var Z=CTL.rules.zones,pre=U.zpre||v||[];h=(Z.length?'<div id="l-z" style="display:flex;flex-direction:column;gap:8px">'+Z.map(function(z){return'<div class="zrow">'+chip('ltog',z.id,esc(z.n),pre.indexOf(z.id)>=0)+'<button class="chip" data-a="zedit" data-v="'+z.id+'">تعديل</button></div>'}).join('')+'</div>':'<p>لا توجد مناطق بعد. ارسم أول منطقة على الخريطة.</p>')+'<button class="btn'+(Z.length?'':' y')+'" data-a="znew">ارسم منطقة جديدة</button><p class="note">إذا خرجت السيارة من المنطقة يصلك إنذار. إذا اخترت أكثر من منطقة، يصلك الإنذار عند الخروج منها كلها.</p>'}
- if(f==='speed')h=inp2('l-v','أقصى سرعة (كم/س)',v,'100')+'<p class="note">يصلك إنذار بأعلى سرعة وصلتها السيارة ومكانها.</p>';
- if(f==='lost')h='<div class="wr" id="l-h">'+[6,12,18,24,48].map(function(x){return chip('lone',x,x+' ساعة',(v||18)===x)}).join('')+'</div><p class="note">جهاز السيارة الواقفة ينام وقد يسكت حتى 14 ساعة، فالأقل من 18 ساعة يرسل إنذارات كثيرة لسيارات واقفة فقط.</p>';
- if(f==='fuel')h=inp2('l-kd','د.ك في اليوم',v&&v.kd||null,'بدون حد')+inp2('l-n','عدد التعبئات في اليوم',v&&v.n||null,'بدون حد')+'<p class="note">يُحسب من حركات كروت أولى المسجلة، وتُفحص كل ساعة.</p>';
- if(f==='svc'){var one=P.length===1?P[0]:null,o=one&&CTL.odo[one.k];h=inp2('l-e','كل كم كيلومتر',v&&v.every||(set&&vals.filter(Boolean).every(function(x){return x.every===vals.filter(Boolean)[0].every})?vals.filter(Boolean)[0].every:null),'5000')+(one?inp2('l-at','العدّاد عند آخر صيانة',v?v.at:o?o[0]:null):'')+'<p class="note">'+(one?(o?'العدّاد الآن على Wialon: '+latin(f0(o[0]))+' كم. ':''):'السيارة التي ليس لها حد سابق تبدأ العد من الآن. ')+'عدّاد Wialon قد يختلف عن عدّاد لوحة السيارة. يصلك تذكير قبل الموعد بـ 300 كم وعند الموعد.</p>'+(set?'<button class="btn" data-a="svcdone">تمت الصيانة اليوم</button>':'')}
- return'<div class="modal" data-a="closem"><div data-a="stay"><div class="row"><div class="g"><h2>'+l[1]+'</h2><p class="sm">'+(P.length===carKeys().length?'كل السيارات ('+P.length+')':P.map(function(c){return esc(c.n)}).join('، '))+(set&&v==null?'، والحد الحالي مختلف بينها':'')+'</p></div><button class="x" data-a="closem" aria-label="اقفل">'+ic(IC.x)+'</button></div>'+h+'<div class="btns">'+(set?'<button class="btn" data-a="limdel">إزالة الحد</button>':'')+(f==='zone'&&!CTL.rules.zones.length?'':'<button class="btn y" data-a="limsave">حفظ</button>')+'</div></div></div>'}
-function limSave(patch,msg,btn,done){if(btn)btn.disabled=true;say(true,'جاري الحفظ…');
- call('saveRules',[patch]).then(function(r){if(!r.ok){if(btn)btn.disabled=false;return say(false,'لم يتم الحفظ: '+({hours:'راجع الوقت والأيام.',number:'الرقم غير مقبول.',shape:'المنطقة تحتاج 3 نقاط واسمًا.',full:'وصلت لأقصى عدد مسموح.',owner:ERR.owner,auth:ERR.auth}[r.error]||r.error))}
+ if(f==='hours'){if(!U.hs)U.hs={i:0,s:hsOf(v)};var hs=U.hs,H=hs.s[hs.i],many=hs.s.length>1,sf=function(n,t,a,b){return'<div class="sf"><div class="row"><b class="g">'+t+'</b><button class="chip" data-a="sfno" data-v="'+n+T('">مسح</button></div><div class="two"><label class="fld">من<input id="l-f',{"من":"From"})+n+'" type="time" value="'+a+T('"></label><label class="fld">إلى<input id="l-t',{"إلى":"To"})+n+'" type="time" value="'+b+'"></label></div></div>'};
+  h=(many?'<div class="wr" id="l-s">'+hs.s.map(function(q,i){return chip('hset',i,hsName(q.d),i===hs.i)}).join('')+'</div>':'')+'<div class="wk" id="l-d">'+DORD.map(function(d){return chip('hday',d,(EN?DNAME[d].slice(0,3):DNAME[d].replace('ال','')),H.d.indexOf(d)>=0).replace('class="chip"','class="chip'+(hs.s.some(function(q){return q!==H&&q.d.indexOf(d)>=0})?' ot':'')+'"')}).join('')+'</div>'
+  +sf('',T('صباحي'),H.q[0],H.q[1])+sf('2',T('مسائي'),H.q[2],H.q[3])+'<div class="btns">'+(many?T('<button class="btn" data-a="hdel">حذف هذه الأوقات</button>'):'')+(hs.s.every(function(q){return q.d.length})&&hs.s.length<7?T('<button class="btn" data-a="hadd">أيام بأوقات مختلفة</button>'):'')+'</div>'
+  +'<p class="note">'+(many?T('اليوم الباهت له أوقات أخرى، وإذا اخترته هنا ينتقل لهذه الأوقات. '):'')+T('يصلك إنذار إذا تحركت السيارة خارج الشفتين أو في يوم غير محدد. لشفت واحد اترك الآخر فارغًا. المسائي قد ينتهي بعد منتصف الليل، ويُحسب لليوم الذي بدأ فيه.</p>')}
+ if(f==='zone'){var Z=CTL.rules.zones,pre=U.zpre||v||[];h=(Z.length?'<div id="l-z" style="display:flex;flex-direction:column;gap:8px">'+Z.map(function(z){return'<div class="zrow">'+chip('ltog',z.id,esc(z.n),pre.indexOf(z.id)>=0)+'<button class="chip" data-a="zedit" data-v="'+z.id+T('">تعديل</button></div>')}).join('')+'</div>':T('<p>لا توجد مناطق بعد. ارسم أول منطقة على الخريطة.</p>'))+'<button class="btn'+(Z.length?'':' y')+T('" data-a="znew">ارسم منطقة جديدة</button><p class="note">إذا خرجت السيارة من المنطقة يصلك إنذار. إذا اخترت أكثر من منطقة، يصلك الإنذار عند الخروج منها كلها.</p>')}
+ if(f==='speed')h=inp2('l-v',T('أقصى سرعة (كم/س)'),v,'100')+T('<p class="note">يصلك إنذار بأعلى سرعة وصلتها السيارة ومكانها.</p>');
+ if(f==='lost')h='<div class="wr" id="l-h">'+[6,12,18,24,48].map(function(x){return chip('lone',x,x+T(' ساعة'),(v||18)===x)}).join('')+T('</div><p class="note">جهاز السيارة الواقفة ينام وقد يسكت حتى 14 ساعة، فالأقل من 18 ساعة يرسل إنذارات كثيرة لسيارات واقفة فقط.</p>');
+ if(f==='fuel')h=inp2('l-kd',T('د.ك في اليوم'),v&&v.kd||null,T('بدون حد'))+inp2('l-n',T('عدد التعبئات في اليوم'),v&&v.n||null,T('بدون حد'))+T('<p class="note">يُحسب من حركات كروت أولى المسجلة، وتُفحص كل ساعة.</p>');
+ if(f==='svc'){var one=P.length===1?P[0]:null,o=one&&CTL.odo[one.k];h=inp2('l-e',T('كل كم كيلومتر'),v&&v.every||(set&&vals.filter(Boolean).every(function(x){return x.every===vals.filter(Boolean)[0].every})?vals.filter(Boolean)[0].every:null),'5000')+(one?inp2('l-at',T('العدّاد عند آخر صيانة'),v?v.at:o?o[0]:null):'')+'<p class="note">'+(one?(o?T('العدّاد الآن على Wialon: ')+latin(f0(o[0]))+T(' كم. '):''):T('السيارة التي ليس لها حد سابق تبدأ العد من الآن. '))+T('عدّاد Wialon قد يختلف عن عدّاد لوحة السيارة. يصلك تذكير قبل الموعد بـ 300 كم وعند الموعد.</p>')+(set?T('<button class="btn" data-a="svcdone">تمت الصيانة اليوم</button>'):'')}
+ return'<div class="modal" data-a="closem"><div data-a="stay"><div class="row"><div class="g"><h2>'+l[1]+'</h2><p class="sm">'+(P.length===carKeys().length?T('كل السيارات (')+P.length+')':P.map(function(c){return esc(c.n)}).join(T('، ')))+(set&&v==null?T('، والحد الحالي مختلف بينها'):'')+T('</p></div><button class="x" data-a="closem" aria-label="اقفل">')+ic(IC.x)+'</button></div>'+h+'<div class="btns">'+(set?T('<button class="btn" data-a="limdel">إزالة الحد</button>'):'')+(f==='zone'&&!CTL.rules.zones.length?'':T('<button class="btn y" data-a="limsave">حفظ</button>'))+'</div></div></div>'}
+function limSave(patch,msg,btn,done){if(btn)btn.disabled=true;say(true,T('جاري الحفظ…'));
+ call('saveRules',[patch]).then(function(r){if(!r.ok){if(btn)btn.disabled=false;return say(false,T('لم يتم الحفظ: ')+({hours:T('راجع الوقت والأيام.'),number:T('الرقم غير مقبول.'),shape:T('المنطقة تحتاج 3 نقاط واسمًا.'),full:T('وصلت لأقصى عدد مسموح.'),owner:ERR.owner,auth:ERR.auth}[r.error]||r.error))}
   ctlAt=Date.now();CTL.rules=r.rules;if(done)done(r);U.modal=false;U.edit=null;U.zpre=null;draw();say(true,msg);
   track({what:'apply'}).then(function(x){if(!CTL||!x.ok)return;if(x.wia==='later')return setTimeout(ctlStatus,9000);CTL.wia=x.wia;ctlUI()}).catch(function(){})
- }).catch(function(e){if(btn)btn.disabled=false;say(false,'لم يتم الحفظ: '+e.message)})}
+ }).catch(function(e){if(btn)btn.disabled=false;say(false,T('لم يتم الحفظ: ')+e.message)})}
 var forAll=function(f,val){var s={};picked().forEach(function(c){var o={};o[f]=typeof val==='function'?val(c):val;s[c.k]=o});return{set:s}};
-var whoTxt=function(){var P=picked();return P.length===carKeys().length?'كل السيارات':P.length===1?P[0].n:P.length+' سيارات'};
+var whoTxt=function(){var P=picked();return P.length===carKeys().length?T('كل السيارات',"all cars"):P.length===1?P[0].n:P.length+T(' سيارات')};
 /* do two shifts share any minute? each can run past midnight */
 var meet=function(a,b,c,d){var m=function(s){return +s.slice(0,2)*60+ +s.slice(3)},len=function(x,y){return(m(y)-m(x)+1440)%1440},gap=function(x,y){return(m(y)-m(x)+1440)%1440};return gap(a,c)<len(a,b)||gap(c,a)<len(c,d)};
 var on=function(sel){return all(sel+' [aria-pressed=true]').map(function(b){return b.getAttribute('data-v')})};
 
 /* a car's route on one day, drawn from Wialon's own points */
-var mins=function(s){var m=Math.round(s/60);return m<60?m+' د':Math.floor(m/60)+' س'+(m%60?' '+m%60+' د':'')},hm=function(s){return new Date(Math.min(s,86399)*1000).toISOString().slice(11,16)};
+var mins=function(s){var m=Math.round(s/60);return m<60?m+T(' د'):Math.floor(m/60)+T(' س')+(m%60?' '+m%60+T(' د'):'')},hm=function(s){return new Date(Math.min(s,86399)*1000).toISOString().slice(11,16)};
 function rtOpen(k,day){stopPlay();U.zd=null;U.rt={k:k,n:nameOf(k),day:day>B.today?B.today:day,d:null,fit:true};U.tab='map';U.drv=null;U.day=null;U.car=null;U.stop=null;draw();rtLoad()}
 function rtLoad(quiet){var q=U.rt;if(!q)return;q.got=Date.now();if(!quiet){q.d=null;q.err='';mapUI()}var day=q.day;
- track({what:'route',car:q.k,day:day}).then(function(x){if(U.rt!==q||q.day!==day)return;if(!x.ok||!x.line)throw new Error(x.error);q.d=x;if(!x.line.length)q.fit=false;rtDraw();mapUI()}).catch(function(e){if(U.rt!==q||q.day!==day||q.d)return;if(e&&e.message==='ticket'&&!busy)load(false);q.err='تعذر تحميل المشوار.';mapUI()})}
+ track({what:'route',car:q.k,day:day}).then(function(x){if(U.rt!==q||q.day!==day)return;if(!x.ok||!x.line)throw new Error(x.error);q.d=x;if(!x.line.length)q.fit=false;rtDraw();mapUI()}).catch(function(e){if(U.rt!==q||q.day!==day||q.d)return;if(e&&e.message==='ticket'&&!busy)load(false);q.err=T('تعذر تحميل المشوار.');mapUI()})}
 function rtDraw(){if(!M)return;if(RT){RT.remove();RT=null}var q=U.rt;if(!q||!q.d||!q.d.line.length)return;RT=L.layerGroup().addTo(M);var P=q.d.line,lim=sees()?rule(q.k).speed||0:0,run=[],hot=false;
  var put=function(){if(run.length>1){L.polyline(run,{color:'#fff',weight:8,opacity:.85,interactive:false}).addTo(RT);L.polyline(run,{color:hot?'#D8232A':'#0A6CFF',weight:4.5,opacity:.95,interactive:false}).addTo(RT)}};
  P.forEach(function(p,i){var h=lim>0&&p[3]>lim;if(i&&h!==hot){put();run=[run[run.length-1]]}hot=i?h:false;run.push([p[0],p[1]])});put();
@@ -953,10 +1437,10 @@ function rtDraw(){if(!M)return;if(RT){RT.remove();RT=null}var q=U.rt;if(!q||!q.d
  if(q.fit){q.fit=false;rtFit()}}
 function rtFit(){var q=U.rt;if(!M||!q||!q.d||!q.d.line.length)return;M.stop();M.fitBounds(L.latLngBounds(q.d.line.map(function(p){return[p[0],p[1]]})),{paddingTopLeft:[30,130],paddingBottomRight:[40,Math.min(470,(($('#dock')||{}).offsetHeight||260)+104)],maxZoom:16,animate:false})}
 function rtDock(){var q=U.rt,d=q.d,t=B.today;
- return'<div class="box sheet'+(U.sh==='rt'?' still':'')+'"><div class="row">'+plate(q.n)+'<div class="g"><b>'+esc(q.n)+'</b><div class="sm">'+(d&&d.first!=null&&d.line.length>1?'أول إشارة '+latin(hm(d.first))+'، آخر إشارة '+latin(hm(d.last)):'مشوار اليوم')+'</div></div><button class="x" data-a="nocar" aria-label="اقفل">'+ic(IC.x)+'</button></div>'
- +(d&&d.line.length>1?'<div class="stats"><div><b>'+f1(d.km)+'</b><span>كم</span></div><div><b>'+d.stops.length+'</b><span>وقفات</span></div><div><b>'+d.top+'</b><span>أعلى سرعة</span></div></div>'+(d.stops.length?'<div class="stp">'+d.stops.map(function(s,i){return'<button data-a="stop" data-v="'+i+'"><b>'+(i+1)+'. '+hm(s[2])+'</b>وقفت '+mins(s[3]-s[2])+'</button>'}).join('')+'</div>':'')
-  :'<p class="sm" style="padding:14px 0;text-align:center">'+(q.err||(d?'لا توجد حركة مسجلة لهذه السيارة في هذا اليوم.':'جاري تحميل المشوار…'))+'</p>'+(q.err?'<div class="btns"><button class="btn" data-a="rtre">إعادة المحاولة</button></div>':''))
- +'<div class="dayp"><button class="ib" data-a="rtday" data-v="-1" aria-label="اليوم السابق">'+ic(IC.back)+'</button><label class="fld g"><input id="rt-day" type="date" max="'+t+'" value="'+q.day+'" aria-label="اليوم"></label><button class="ib" data-a="rtday" data-v="1" aria-label="اليوم التالي"'+(q.day>=t?' disabled':'')+'>'+ic('<path d="M15 5l-7 7 7 7" stroke-width="2.6"/>')+'</button></div></div>'}
+ return'<div class="box sheet'+(U.sh==='rt'?' still':'')+'"><div class="row">'+plate(q.n)+'<div class="g"><b>'+esc(q.n)+'</b><div class="sm">'+(d&&d.first!=null&&d.line.length>1?T('أول إشارة ')+latin(hm(d.first))+T('، آخر إشارة ')+latin(hm(d.last)):T('مشوار اليوم'))+T('</div></div><button class="x" data-a="nocar" aria-label="اقفل">')+ic(IC.x)+'</button></div>'
+ +(d&&d.line.length>1?'<div class="stats"><div><b>'+f1(d.km)+T('</b><span>كم</span></div><div><b>')+d.stops.length+T('</b><span>وقفات</span></div><div><b>')+d.top+T('</b><span>أعلى سرعة</span></div></div>')+(d.stops.length?'<div class="stp">'+d.stops.map(function(s,i){return'<button data-a="stop" data-v="'+i+'"><b>'+(i+1)+'. '+hm(s[2])+T('</b>وقفت ')+mins(s[3]-s[2])+'</button>'}).join('')+'</div>':'')
+  :'<p class="sm" style="padding:14px 0;text-align:center">'+(q.err||(d?T('لا توجد حركة مسجلة لهذه السيارة في هذا اليوم.'):T('جاري تحميل المشوار…')))+'</p>'+(q.err?T('<div class="btns"><button class="btn" data-a="rtre">إعادة المحاولة</button></div>'):''))
+ +T('<div class="dayp"><button class="ib" data-a="rtday" data-v="-1" aria-label="اليوم السابق">')+ic(IC.back)+'</button><label class="fld g"><input id="rt-day" type="date" max="'+t+'" value="'+q.day+T('" aria-label="اليوم"></label><button class="ib" data-a="rtday" data-v="1" aria-label="اليوم التالي"',{"اليوم":"Day"})+(q.day>=t?' disabled':'')+'>'+ic('<path d="M15 5l-7 7 7 7" stroke-width="2.6"/>')+'</button></div></div>'}
 
 /* drawing a zone: each tap on the map adds a corner, a corner can be dragged */
 function zoneOpen(z){stopPlay();U.zd=z?{id:z.id,n:z.n,p:z.p.map(function(q){return q.slice()})}:{id:null,n:'',p:[]};U.rt=null;U.modal=false;U.edit=null;U.tab='map';U.drv=null;U.day=null;U.car=null;draw();zoneDraw();
@@ -966,7 +1450,7 @@ function zoneDraw(){if(!M)return;if(ZL){ZL.remove();ZL=null}var z=U.zd,show=!z&&
  if(!z)return show.forEach(function(q){poly(q.p,.18)});
  if(CTL)CTL.rules.zones.forEach(function(q){if(q.id!==z.id)L.polygon(q.p,{color:'#55555c',weight:1.5,dashArray:'5 5',fillOpacity:.05,interactive:false}).addTo(ZL)});
  var P=poly(z.p,.3);z.p.forEach(function(q,i){L.marker(q,{draggable:true,icon:L.divIcon({className:'',html:'<div class="zp"></div>',iconSize:[0,0]}),zIndexOffset:3000}).on('drag',function(e){var a=e.target.getLatLng();z.p[i]=[a.lat,a.lng];P.setLatLngs(z.p)}).on('click',function(e){L.DomEvent.stopPropagation(e)}).addTo(ZL)})}
-function zoneDock(){var z=U.zd,n=z.p.length;return'<div class="box"><div class="row"><div class="g"><b>'+(z.id?'تعديل المنطقة':'منطقة جديدة')+'</b><div class="sm">'+(n<3?'اضغط على الخريطة لتحديد أركان المنطقة'+(n?'، باقي '+(3-n):''):'اضغط لإضافة ركن، أو اسحب أي ركن لتعديله')+'</div></div><button class="x" data-a="zcancel" aria-label="إلغاء">'+ic(IC.x)+'</button></div><label class="fld" style="background:var(--soft);margin:12px 0">اسم المنطقة<input id="zn" type="text" maxlength="30" autocomplete="off"></label><div class="btns">'+(z.id?'<button class="btn" data-a="zdel">حذف المنطقة</button>':'')+(n&&!z.id?'<button class="btn" data-a="zundo">تراجع عن آخر ركن</button>':'')+'<button class="btn y" data-a="zsave"'+(n<3?' disabled':'')+'>حفظ</button></div></div>'}
+function zoneDock(){var z=U.zd,n=z.p.length;return'<div class="box"><div class="row"><div class="g"><b>'+(z.id?T('تعديل المنطقة'):T('منطقة جديدة'))+'</b><div class="sm">'+(n<3?T('اضغط على الخريطة لتحديد أركان المنطقة')+(n?T('، باقي ',", still needed: ")+(3-n):''):T('اضغط لإضافة ركن، أو اسحب أي ركن لتعديله'))+T('</div></div><button class="x" data-a="zcancel" aria-label="إلغاء">')+ic(IC.x)+T('</button></div><label class="fld" style="background:var(--soft);margin:12px 0">اسم المنطقة<input id="zn" type="text" maxlength="30" autocomplete="off"></label><div class="btns">')+(z.id?T('<button class="btn" data-a="zdel">حذف المنطقة</button>'):'')+(n&&!z.id?T('<button class="btn" data-a="zundo">تراجع عن آخر ركن</button>'):'')+'<button class="btn y" data-a="zsave"'+(n<3?' disabled':'')+T('>حفظ</button></div></div>')}
 function zoneTap(e){var z=U.zd;if(z.p.length>=60)return;z.p.push([e.latlng.lat,e.latlng.lng]);zoneDraw();dockUI()}
 
 var CACT={
@@ -979,30 +1463,30 @@ var CACT={
  sfno:function(v){$('#l-f'+v).value=$('#l-t'+v).value='';return false},
  hset:function(v){hsRead();U.hs.i=+v;return hsDraw(true)},
  hday:function(v){hsRead();v=+v;var H=U.hs.s[U.hs.i],has=H.d.indexOf(v)>=0;U.hs.s.forEach(function(q){q.d=q.d.filter(function(x){return x!==v})});if(!has)H.d.push(v);return hsDraw()},
- hadd:function(){hsRead();var s=U.hs.s;s.push({q:s[U.hs.i].q.slice(),d:[]});U.hs.i=s.length-1;hsDraw(true);say(true,'اختر الأيام، وبعدها اكتب أوقاتها.');return false},
- hdel:function(){hsRead();var s=U.hs.s,o=s.splice(U.hs.i,1)[0];s[0].d=s[0].d.concat(o.d);U.hs.i=0;hsDraw(true);say(true,o.d.length?'رجعت أيامها للأوقات الأخرى.':'تم.');return false},
- limdel:function(v,e){var f=U.edit;limSave(forAll(f,null),'تمت إزالة الحد من '+whoTxt()+'.',e);return false},
+ hadd:function(){hsRead();var s=U.hs.s;s.push({q:s[U.hs.i].q.slice(),d:[]});U.hs.i=s.length-1;hsDraw(true);say(true,T('اختر الأيام، وبعدها اكتب أوقاتها.'));return false},
+ hdel:function(){hsRead();var s=U.hs.s,o=s.splice(U.hs.i,1)[0];s[0].d=s[0].d.concat(o.d);U.hs.i=0;hsDraw(true);say(true,o.d.length?T('رجعت أيامها للأوقات الأخرى.'):T('تم.'));return false},
+ limdel:function(v,e){var f=U.edit;limSave(forAll(f,null),T('تمت إزالة الحد من ')+whoTxt()+'.',e);return false},
  limsave:function(v,e){var f=U.edit,g=function(id){return $('#'+id).value.trim()},x;
   if(f==='hours'){hsRead();var hv=hsVal();if(hv.bad){if(U.hs.i!==hv.i){U.hs.i=hv.i;hsDraw(true)}say(false,hv.bad);return false}x=hv.v}
-  if(f==='zone'){x=on('#l-z');if(!x.length){say(false,'اختر منطقة أو ارسم واحدة.');return false}}
-  if(f==='speed'){x=num(g('l-v'));if(!x||x<20||x>200||x%1){say(false,'اكتب سرعة من 20 إلى 200.');return false}}
+  if(f==='zone'){x=on('#l-z');if(!x.length){say(false,T('اختر منطقة أو ارسم واحدة.'));return false}}
+  if(f==='speed'){x=num(g('l-v'));if(!x||x<20||x>200||x%1){say(false,T('اكتب سرعة من 20 إلى 200.'));return false}}
   if(f==='lost')x=+on('#l-h')[0];
-  if(f==='fuel'){x={kd:num(g('l-kd'))||0,n:num(g('l-n'))||0};if(!x.kd&&!x.n){say(false,'اكتب حدًا واحدًا على الأقل.');return false}if(x.n%1){say(false,'عدد التعبئات رقم صحيح.');return false}}
-  if(f==='svc'){var ev=num(g('l-e')),at=$('#l-at')?num(g('l-at')):null;if(!ev||ev<500||ev>100000||ev%1){say(false,'اكتب عدد الكيلومترات من 500 إلى 100000.');return false}
-   if($('#l-at')&&(at==null||at<0)){say(false,'اكتب قراءة العدّاد.');return false}
-   if(!$('#l-at')&&picked().some(function(c){return!rule(c.k).svc&&!CTL.odo[c.k]})){say(false,'قراءة العدّاد لم تصل من Wialon بعد. حاول بعد لحظات.');ctlStatus();return false}
+  if(f==='fuel'){x={kd:num(g('l-kd'))||0,n:num(g('l-n'))||0};if(!x.kd&&!x.n){say(false,T('اكتب حدًا واحدًا على الأقل.'));return false}if(x.n%1){say(false,T('عدد التعبئات رقم صحيح.'));return false}}
+  if(f==='svc'){var ev=num(g('l-e')),at=$('#l-at')?num(g('l-at')):null;if(!ev||ev<500||ev>100000||ev%1){say(false,T('اكتب عدد الكيلومترات من 500 إلى 100000.'));return false}
+   if($('#l-at')&&(at==null||at<0)){say(false,T('اكتب قراءة العدّاد.'));return false}
+   if(!$('#l-at')&&picked().some(function(c){return!rule(c.k).svc&&!CTL.odo[c.k]})){say(false,T('قراءة العدّاد لم تصل من Wialon بعد. حاول بعد لحظات.'));ctlStatus();return false}
    x=function(c){return{every:ev,at:at!=null?Math.round(at):rule(c.k).svc?rule(c.k).svc.at:CTL.odo[c.k][0]}}}
-  limSave(forAll(f,x),'تم الحفظ على '+whoTxt()+'.',e);return false},
- svcdone:function(v,e){var P=picked().filter(function(c){return rule(c.k).svc}),s={};if(P.some(function(c){return!CTL.odo[c.k]})){say(false,'قراءة العدّاد لم تصل من Wialon بعد. حاول بعد لحظات.');ctlStatus();return false}
-  P.forEach(function(c){s[c.k]={svc:{every:rule(c.k).svc.every,at:CTL.odo[c.k][0]}}});limSave({set:s},'تم تسجيل الصيانة، والعد بدأ من جديد.',e);return false},
- cmail:function(v,e){var go=CTL.rules.email===false;limSave({email:go},go?'الإنذارات ستصلك على الإيميل.':'توقف إيميل الإنذارات.',e);return false},
+  limSave(forAll(f,x),T('تم الحفظ على ')+whoTxt()+'.',e);return false},
+ svcdone:function(v,e){var P=picked().filter(function(c){return rule(c.k).svc}),s={};if(P.some(function(c){return!CTL.odo[c.k]})){say(false,T('قراءة العدّاد لم تصل من Wialon بعد. حاول بعد لحظات.'));ctlStatus();return false}
+  P.forEach(function(c){s[c.k]={svc:{every:rule(c.k).svc.every,at:CTL.odo[c.k][0]}}});limSave({set:s},T('تم تسجيل الصيانة، والعد بدأ من جديد.'),e);return false},
+ cmail:function(v,e){var go=CTL.rules.email===false;limSave({email:go},go?T('الإنذارات ستصلك على الإيميل.'):T('توقف إيميل الإنذارات.'),e);return false},
  znew:function(){zoneOpen(null);return false},zedit:function(v){zoneOpen(zoneOf(v));return false},
  zundo:function(){U.zd.p.pop();zoneDraw();dockUI();return false},
  zcancel:function(){U.zd=null;zoneDraw();U.tab='alerts';U.alt='lim';U.edit='zone';U.modal=true},
- zsave:function(v,e){var z=U.zd,n=$('#zn').value.trim();if(!n){say(false,'اكتب اسم المنطقة.');$('#zn').focus();return false}var p={zone:{id:z.id,n:n,p:z.p}};
+ zsave:function(v,e){var z=U.zd,n=$('#zn').value.trim();if(!n){say(false,T('اكتب اسم المنطقة.'));$('#zn').focus();return false}var p={zone:{id:z.id,n:n,p:z.p}};
   if(!z.id)p.set=forAll('zone',function(c){return(rule(c.k).zone||[]).concat('new')}).set;
-  limSave(p,z.id?'تم تعديل المنطقة.':'تم حفظ المنطقة على '+whoTxt()+'.',e,function(){U.zd=null;zoneDraw();U.tab='alerts';U.alt='lim'});return false},
- zdel:function(v,e){if(!U.zd.sure){U.zd.sure=true;e.textContent='تأكيد الحذف';say(true,'المنطقة ستُحذف من كل السيارات. اضغط تأكيد الحذف.');return false}limSave({delZone:U.zd.id},'تم حذف المنطقة.',e,function(){U.zd=null;zoneDraw();U.tab='alerts';U.alt='lim'});return false},
+  limSave(p,z.id?T('تم تعديل المنطقة.'):T('تم حفظ المنطقة على ')+whoTxt()+'.',e,function(){U.zd=null;zoneDraw();U.tab='alerts';U.alt='lim'});return false},
+ zdel:function(v,e){if(!U.zd.sure){U.zd.sure=true;e.textContent=T('تأكيد الحذف');say(true,T('المنطقة ستُحذف من كل السيارات. اضغط تأكيد الحذف.'));return false}limSave({delZone:U.zd.id},T('تم حذف المنطقة.'),e,function(){U.zd=null;zoneDraw();U.tab='alerts';U.alt='lim'});return false},
  rt:function(v){var p=v.split('|');rtOpen(p[0],p[1]||B.today);return false},
  rtday:function(v){U.rt.day=add(U.rt.day,+v);U.rt.fit=true;U.stop=null;rtLoad();return false},rtre:function(){rtLoad();return false},
  stop:function(v){U.stop=+v;var s=U.rt.d.stops[+v];rtDraw();center([s[0],s[1]],15);return false}
@@ -1015,10 +1499,10 @@ if(window.visualViewport)visualViewport.addEventListener('resize',function(){var
 
 /* ---------- buttons ---------- */
 var val=function(box,k){var e=box.querySelector('[data-k="'+k+'"]');return e?String(e.value).trim():''};
-var fail=function(res){return'لم يتم الحفظ: '+(ERR[res.error]||res.error)};
-function cardSave(steps,done,btn){var i=0;say(true,'جاري الحفظ…');btn.disabled=true;
- var next=function(){if(i>=steps.length){U.dirty=false;draw();return say(true,done+' سيظهر في الأرقام بعد مزامنة البنزين التالية.')}
-  call('saveCard',steps[i++]).then(function(res){if(!res.ok){btn.disabled=false;return say(false,fail(res))}RAW.cards=res.cards;next()}).catch(function(e){btn.disabled=false;say(false,'لم يتم الحفظ: '+e.message)})};next()}
+var fail=function(res){return T('لم يتم الحفظ: ')+(ERR[res.error]||res.error)};
+function cardSave(steps,done,btn){var i=0;say(true,T('جاري الحفظ…'));btn.disabled=true;
+ var next=function(){if(i>=steps.length){U.dirty=false;draw();return say(true,done+T(' سيظهر في الأرقام بعد مزامنة البنزين التالية.'))}
+  call('saveCard',steps[i++]).then(function(res){if(!res.ok){btn.disabled=false;return say(false,fail(res))}RAW.cards=res.cards;next()}).catch(function(e){btn.disabled=false;say(false,T('لم يتم الحفظ: ')+e.message)})};next()}
 var ACT={
  tab:function(v){stopPlay();if(U.rt||U.zd){U.rt=U.zd=null;rtDraw();zoneDraw();U.car=null;U.fit=false}U.edit=null;U.more=false;if(v==='map'&&U.tab==='map'&&!U.drv){U.day=null;U.car=null;U.fit=false}U.tab=v;U.drv=null;U.rep='';U.open={}},
  ref:function(){lastAsk=0;load(false);poll(true);return false},
@@ -1048,30 +1532,30 @@ var ACT={
   a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(function(r){return r.map(q).join(',')}).join('\r\n')],{type:'text/csv;charset=utf-8'}));
   a.download='fleet_'+C.rg.from+'_'+(C.rg.to>B.today&&C.rg.from<=B.today?B.today:C.rg.to)+'.csv';document.body.appendChild(a);a.click();a.remove();return false},
  saveDrv:function(v,e){var d=e.closest('[data-drv]'),nm=d.getAttribute('data-drv')||val(d,'name'),s=val(d,'salary'),rn=val(d,'rent'),start=val(d,'start'),repl=val(d,'repl'),stop=val(d,'stop');
-  if(!nm){say(false,'اكتب اسم السواق أولاً.');return false}
-  if(repl&&!start){say(false,'اكتب تاريخ "بدأ من" مع اسم السواق القديم.');return false}
-  if(start&&stop&&stop<=start){say(false,'تاريخ الإيقاف لازم يكون بعد تاريخ البداية.');return false}
-  say(true,'جاري الحفظ…');e.disabled=true;
-  call('saveCost',[nm,s,rn,stop,start,repl]).then(function(res){if(!res.ok){e.disabled=false;return say(false,fail(res))}B.costs=res.costs;RAW.costs=res.costs;U.dirty=false;draw();say(true,'تم حفظ '+nm+(stop?' (متوقفة من '+stop+')':'')+'.');load(false)}).catch(function(x){e.disabled=false;say(false,'لم يتم الحفظ: '+x.message)});return false},
- saveTg:function(v,e){e.disabled=true;call('saveTargets',[$('#tg-fpo').value,$('#tg-cpb').value]).then(function(res){if(!res.ok){e.disabled=false;return say(false,fail(res))}B.targets=res.targets;RAW.targets=res.targets;U.dirty=false;draw();say(true,'تم حفظ الأهداف.')}).catch(function(x){e.disabled=false;say(false,'لم يتم الحفظ: '+x.message)});return false},
+  if(!nm){say(false,T('اكتب اسم السواق أولاً.'));return false}
+  if(repl&&!start){say(false,T('اكتب تاريخ "بدأ من" مع اسم السواق القديم.',"Type the \"Started\" date with the old driver name."));return false}
+  if(start&&stop&&stop<=start){say(false,T('تاريخ الإيقاف لازم يكون بعد تاريخ البداية.'));return false}
+  say(true,T('جاري الحفظ…'));e.disabled=true;
+  call('saveCost',[nm,s,rn,stop,start,repl]).then(function(res){if(!res.ok){e.disabled=false;return say(false,fail(res))}B.costs=res.costs;RAW.costs=res.costs;U.dirty=false;draw();say(true,T('تم حفظ ')+nm+(stop?T(' (متوقفة من ')+stop+')':'')+'.');load(false)}).catch(function(x){e.disabled=false;say(false,T('لم يتم الحفظ: ')+x.message)});return false},
+ saveTg:function(v,e){e.disabled=true;call('saveTargets',[$('#tg-fpo').value,$('#tg-cpb').value]).then(function(res){if(!res.ok){e.disabled=false;return say(false,fail(res))}B.targets=res.targets;RAW.targets=res.targets;U.dirty=false;draw();say(true,T('تم حفظ الأهداف.'))}).catch(function(x){e.disabled=false;say(false,T('لم يتم الحفظ: ')+x.message)});return false},
  swap:function(v,e){var b=e.closest('[data-card]').querySelector('[data-swap]');b.hidden=!b.hidden;return false},
  saveCard:function(v,e){var d=e.closest('[data-card]'),k=d.getAttribute('data-card')||digits(val(d,'serial')),driver=val(d,'driver'),from=val(d,'from');
-  if(!isDay(from)){say(false,'اختر التاريخ أولاً.');return false}if(k.length<4){say(false,'اكتب رقم الكارت.');return false}
-  cardSave([[k,driver,from,val(d,'note')]],'تم حفظ الكارت '+k+(driver?' على '+driver:' موقوف')+' من '+from+'.',e);return false},
+  if(!isDay(from)){say(false,T('اختر التاريخ أولاً.'));return false}if(k.length<4){say(false,T('اكتب رقم الكارت.'));return false}
+  cardSave([[k,driver,from,val(d,'note')]],T('تم حفظ الكارت ')+k+(driver?T(' على '," to ")+driver:T(' موقوف'," as off"))+T(' من ')+from+'.',e);return false},
  swapOk:function(v,e){var d=e.closest('[data-card]'),old=d.getAttribute('data-card'),nw=digits(val(d,'nw')),driver=val(d,'driver'),from=val(d,'from'),note=val(d,'note');
-  if(!isDay(from)){say(false,'اختر التاريخ أولاً.');return false}if(nw.length<4){say(false,'اكتب رقم الكارت الجديد.');return false}if(nw===old){say(false,'الرقم الجديد هو نفس الرقم الحالي.');return false}
-  cardSave([[nw,driver,from,'بدل الكارت '+old+(note?' - '+note:'')],[old,'',from,'تم استبداله بالكارت '+nw]],'تم تغيير رقم الكارت.',e);return false},
- gpsAgain:function(v,e){e.disabled=true;say(true,'جاري الطلب…');call('resendGps').then(function(res){e.disabled=false;say(res.ok,res.ok?'تم الطلب. سيصلك إيميل تقرير الـ GPS بالأرقام الحالية خلال ربع ساعة تقريباً.':'لم يتم الطلب: '+(ERR[res.error]||res.error))}).catch(function(x){e.disabled=false;say(false,'لم يتم الطلب: '+x.message)});return false}
+  if(!isDay(from)){say(false,T('اختر التاريخ أولاً.'));return false}if(nw.length<4){say(false,T('اكتب رقم الكارت الجديد.'));return false}if(nw===old){say(false,T('الرقم الجديد هو نفس الرقم الحالي.'));return false}
+  cardSave([[nw,driver,from,'بدل الكارت '+old+(note?' - '+note:'')],[old,'',from,'تم استبداله بالكارت '+nw]],T('تم تغيير رقم الكارت.'),e);return false},
+ gpsAgain:function(v,e){e.disabled=true;say(true,T('جاري الطلب…'));call('resendGps').then(function(res){e.disabled=false;say(res.ok,res.ok?T('تم الطلب. سيصلك إيميل تقرير الـ GPS بالأرقام الحالية خلال ربع ساعة تقريباً.'):T('لم يتم الطلب: ')+(ERR[res.error]||res.error))}).catch(function(x){e.disabled=false;say(false,T('لم يتم الطلب: ')+x.message)});return false}
 };
 Object.assign(ACT,CACT);
 var WRITES=['lim','limdel','limsave','svcdone','cmail','znew','zedit','zdel','zsave','saveDrv','saveTg','saveCard','swap','swapOk','gpsAgain','savePw'];
 ACT.savePw=function(v,e){var b=e.closest('[data-pw]'),who=b.getAttribute('data-pw'),g=function(k){var i=b.querySelector('[data-k="'+k+'"]');return i?i.value:''},pw=g('pw'),cur=g('cur');
- if(who==='ahmed'&&!cur){say(false,'اكتب كلمة السر الحالية.');return false}if(pw.length<8){say(false,ERR.short);return false}if(pw!==g('pw2')){say(false,'الكلمتان غير متطابقتين. اكتبهما مرة أخرى.');return false}
- e.disabled=true;U.pwb=true;say(true,'جاري الحفظ…');
+ if(who==='ahmed'&&!cur){say(false,T('اكتب كلمة السر الحالية.'));return false}if(pw.length<8){say(false,ERR.short);return false}if(pw!==g('pw2')){say(false,T('الكلمتان غير متطابقتين. اكتبهما مرة أخرى.'));return false}
+ e.disabled=true;U.pwb=true;say(true,T('جاري الحفظ…'));
  call('password',[who,pw,cur]).then(function(res){U.pwb=false;if(!res.ok){e.disabled=false;return say(false,fail(res))}
   if(res.key)keepKey(res.key);if(res.ownerSet)RAW.ownerSet=res.ownerSet;U.dirty=false;all('[data-pw] input').forEach(function(i){i.value=''});all('[data-pw]').forEach(function(d){d.open=false});draw();keepData();
-  say(true,who==='ahmed'?'تم تغيير كلمة السر. استخدم الجديدة في أي دخول قادم.':'تم حفظ كلمة سر المالك. يدخل بها الآن باختيار «المالك».')
- }).catch(function(x){U.pwb=false;e.disabled=false;say(false,'لم يتم الحفظ: '+x.message)});return false};
+  say(true,who==='ahmed'?T('تم تغيير كلمة السر. استخدم الجديدة في أي دخول قادم.'):T('تم حفظ كلمة سر المالك. يدخل بها الآن باختيار «المالك».'))
+ }).catch(function(x){U.pwb=false;e.disabled=false;say(false,T('لم يتم الحفظ: ')+x.message)});return false};
 /* ---------- the sheets follow the finger: pull down past a third, or flick, and they close; a short pull springs back ---------- */
 function sheetDrag(box,find,shut){var sh=null,x0=0,y0=0,t0=0,dy=0,on=false,track=false,tap=0,pts=[],calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  var setY=function(y){sh.style.transform=y?'translateY('+y+'px)':'';var k=Math.max(0,1-y/(sh.offsetHeight||1)),b=sh.parentNode;if(b.classList.contains('modal'))b.style.background='rgba(0,0,0,'+(.34*k).toFixed(3)+')';else sh.style.opacity=String(Math.min(1,k*1.6))};
@@ -1098,12 +1582,12 @@ sheetDrag($('#dock'),function(){return $('#dock .sheet')},function(){ACT.nocar()
 document.addEventListener('click',function(ev){var e=ev.target.closest('[data-a]');if(!e||!B&&e.getAttribute('data-a')!=='ref')return;var f=ACT[e.getAttribute('data-a')];if(f&&!owner()&&WRITES.indexOf(e.getAttribute('data-a'))>=0){say(false,ERR.owner);return}if(f&&f(e.getAttribute('data-v'),e)!==false)draw()});
 document.addEventListener('change',function(ev){if(ev.target.id==='t'){U.hold=false;mapUI(true);return}if(ev.target.id==='rep-month'){if(/^\d{4}-\d{2}$/.test(ev.target.value))U.month=ev.target.value;monthCheck(ev.target.value);return}var k=ev.target.getAttribute&&ev.target.getAttribute('data-f');if(!k)return;var v=ev.target.value;if((k==='from'||k==='to')&&!isDay(v))return;
  S[k]=k==='price'?Number(v):v;if(k==='from'&&S.to<S.from)S.to=S.from;if(k==='to'&&S.from>S.to)S.from=S.to;keep();draw()});
-document.addEventListener('input',function(ev){var e=ev.target;if(e.id==='t'){stopPlay();U.hold=true;var v=+e.value;U.day=v>=DAYS.length?null:v;e.style.setProperty('--p',v/Math.max(1,DAYS.length)*100+'%');topUI();markers(true);$('#dock .cl').innerHTML=U.day==null?'الآن':sday(DAYS[U.day]);clearTimeout(U.dt);U.dt=setTimeout(function(){U.hold=false;mapUI()},500);return}
+document.addEventListener('input',function(ev){var e=ev.target;if(e.id==='t'){stopPlay();U.hold=true;var v=+e.value;U.day=v>=DAYS.length?null:v;e.style.setProperty('--p',v/Math.max(1,DAYS.length)*100+'%');topUI();markers(true);$('#dock .cl').innerHTML=U.day==null?T('الآن'):sday(DAYS[U.day]);clearTimeout(U.dt);U.dt=setTimeout(function(){U.hold=false;mapUI()},500);return}
  if($('#view').contains(e)&&!e.getAttribute('data-f'))U.dirty=true});
 $('#login-form').addEventListener('submit',function(ev){ev.preventDefault();
   var v=$('#login-pass').value;if(!v)return;
   var who=$('#login-user').value;dropData();B=null;signIn({user:who,pass:v});try{localStorage.setItem('fcc-user',who)}catch(e){}
-  $('#login-pass').value='';$('#login').hidden=true;$('#load').hidden=false;$('#loadmsg').textContent='جاري تحميل البيانات…';load(true)});
+  $('#login-pass').value='';$('#login').hidden=true;$('#load').hidden=false;$('#loadmsg').textContent=T('جاري تحميل البيانات…');load(true)});
 window.addEventListener('afterprint',function(){if(U.print){U.print=false;draw()}});
 var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(M&&!$('#mapbox').hidden){M.invalidateSize();markers()}},200)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&B){poll(true)}});
@@ -1112,6 +1596,18 @@ setInterval(function(){if(!document.hidden||!B)load(false)},5*60*1000);
 setInterval(function(){poll();if(U.rt&&U.rt.d&&U.rt.day===B.today&&!document.hidden&&Date.now()-U.rt.got>120e3)rtLoad(true);if(B&&U.tab==='map'&&!U.drv&&U.day==null&&LIVE&&!ago()&&$('#lvc')&&$('#lvc').classList.contains('lv'))topUI()},5000);
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+/* ---------- the language button: the other language, at the top of every page and on the sign-in page ---------- */
+var STILL=[];(function(){var go=function(n){if(n.nodeType===3){if(/[\u0600-\u06FF]/.test(n.data))STILL.push([n,'',n.data,n.parentNode.getAttribute('data-en')])}
+  else if(n.nodeType===1){var a=n.getAttribute('aria-label');if(a&&!n.hasAttribute('data-lang'))STILL.push([n,'aria-label',a,null]);if(!/^(mtop|dock|view|lmap|fresh|loaded)$/.test(n.id))Array.prototype.forEach.call(n.childNodes,go)}};
+ ['#load','#login','#app'].forEach(function(s){go($(s))})})();
+function langUI(){var h=document.documentElement;h.lang=EN?'en':'ar';h.dir=EN?'ltr':'rtl';
+ STILL.forEach(function(x){var v=EN&&x[3]||T(x[2]);if(x[1])x[0].setAttribute(x[1],v);else x[0].data=v});
+ all('[data-lang]').forEach(function(b){b.textContent=EN?'ع':'EN';b.setAttribute('aria-label',EN?'العربية':'English');b.lang=EN?'ar':'en'});h.classList.remove('wt')}
+function setLang(en){var m=$('#login-msg'),was=Object.keys(ERR).filter(function(k){return m.textContent&&ERR[k]===m.textContent})[0];
+ EN=en;try{localStorage.setItem('fcc-lang',en?'en':'ar')}catch(e){}
+ WORDS.forEach(function(f){f()});langUI();fresh(FR[0],FR[1]);if(was)m.textContent=ERR[was];$('#toast').innerHTML='';if(B&&!$('#app').hidden)draw()}
+all('[data-lang]').forEach(function(b){b.addEventListener('click',function(){setLang(!EN)})});
+langUI();
 load(true);
 })();
 </script>
