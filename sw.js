@@ -1,5 +1,5 @@
 /* Keeps the app's own files on the device, so it opens at once; a newer copy is fetched in the background for the next opening. Data requests never pass through here. */
-var CACHE = 'fcc-v18', FILES = ['./', 'leaflet/leaflet.js', 'leaflet/leaflet.css', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
+var CACHE = 'fcc-v19', FILES = ['./', 'leaflet/leaflet.js', 'leaflet/leaflet.css', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, {cache: 'reload'}); })); }).then(function () { return self.skipWaiting(); }));
 });
@@ -17,5 +17,18 @@ self.addEventListener('fetch', function (e) {
       if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
       return net;
     });
+  }));
+});
+/* a notification on the phone, sent by the checker; every one is shown, and a tap opens the alerts */
+self.addEventListener('push', function (e) {
+  var d = {}; try { d = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'برنامج السواقين', { body: d.body || '', tag: d.tag || 'fcc', icon: 'icon-192.png', lang: 'ar', dir: 'rtl' }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (l) {
+    var c = l.filter(function (x) { return x.url.indexOf(self.registration.scope) === 0; })[0];
+    if (!c) return self.clients.openWindow('./#alerts');
+    c.postMessage('alerts'); return c.focus();
   }));
 });

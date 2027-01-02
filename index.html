@@ -290,6 +290,16 @@ input[type=range]{--y:var(--mid)}.fld:focus-within{box-shadow:inset 0 0 0 2px va
 .sn.on{background:#9AD6DD;color:#08323A}.box{--soft:rgba(70,110,118,.14)}.dark .box{--soft:rgba(140,170,176,.18)}
 /* iPhone: room for the one point that a tap on the clock scrolls back (see the script "the clock") */
 @media screen{html.ios{height:calc(100% + 1px);scrollbar-width:none}html.ios::-webkit-scrollbar{display:none}html.ios body{height:100%;overflow:visible}html.ios .scr{overscroll-behavior:contain}}
+
+/* ---- the ticks of the alert settings ---- */
+.tk{display:flex;align-items:center;gap:11px;border:0;background:none;color:var(--ink);padding:7px 0;min-height:44px;font:inherit;font-size:15.5px;font-weight:600;text-align:start;width:100%}
+.tk[disabled]{opacity:.45}.tk i{flex:none;width:25px;height:25px;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(110,130,134,.45);background:var(--card);position:relative}
+.tk[aria-checked=true] i{background:var(--y);box-shadow:none}
+.tk[aria-checked=true] i:after{content:"";position:absolute;left:9px;top:4.5px;width:5px;height:10.5px;border:solid #fff;border-width:0 2.6px 2.6px 0;transform:rotate(45deg)}
+.tk small{display:block;font-size:13.5px;font-weight:400;color:var(--m);line-height:1.45}.tk span{flex:1;min-width:0}
+.who{padding:10px 0 6px}.who+.who{border-top:.5px solid var(--l)}
+.list .who .fld{background:var(--soft);border-radius:16px;min-height:46px;padding:0 14px}.list .who .fld input{min-height:44px;font-size:16px;text-align:left}[dir=ltr] .list .who .fld input{text-align:right}.who .fld input::placeholder{color:var(--m);font-weight:400;opacity:.75}
+.tk2{display:flex;gap:8px;padding:2px 4px 0}.tk2 .tk{flex:1}
 </style>
 </head>
 <body>
@@ -1673,7 +1683,33 @@ function stopPlay(){if(U.play){clearInterval(U.play);U.play=null}}
 var wrap=function(h){return'<div class="in">'+h+'</div>'};
 var updated=function(){return latin(String((liveSorted()[0]||{})['Updated']||'-'))};
 function numbers(){return wrap(H(T('الأرقام'))+period()+take()+insights()+kpis()+fuelGap()+kpiNote()+H(T('الشغل يوم بيوم'))+trends()+H(T('الشركات والورديات والمناطق'))+companies()+areas()+H(T('تكلفة البوكس'))+cost()+H(T('البنزين'))+fuel()+H(T('باص الموظفين'))+bus())}
-function more(){return wrap(H(T('الإدارة'),ROLE==='viewer'?T('أنت داخل باسم المالك، للعرض فقط.'):'')+tools()+(owner()?H(T('كلمة السر'))+pwBox()+H(T('الرواتب والأهداف'))+editor()+H(T('كروت البنزين'))+cards():ROLE==='viewer'?H(T('الرواتب والأهداف'))+costList()+H(T('كروت البنزين'))+cardList():'')+how())}
+function more(){return wrap(H(T('الإدارة'),ROLE==='viewer'?T('أنت داخل باسم المالك، للعرض فقط.'):'')+tools()+(owner()?H(T('التنبيهات والإيميل','Alerts and email'))+noteBox()+H(T('كلمة السر'))+pwBox()+H(T('الرواتب والأهداف'))+editor()+H(T('كروت البنزين'))+cards():ROLE==='viewer'?H(T('الرواتب والأهداف'))+costList()+H(T('كروت البنزين'))+cardList():'')+how())}
+/* who gets the alerts and the monthly report, for ahmed only. U.nt: what is being changed and not saved yet */
+var WHO;word(function(){WHO=[['me',T('أحمد','Ahmed')],['owner',T('المالك','Owner')],['fin',T('المالية','Finance')]]});
+var ntNow=function(){return U.nt||(CTL&&CTL.notify)},ntEdit=function(){if(!U.nt)U.nt=JSON.parse(JSON.stringify(CTL.notify));return U.nt};
+var phId=function(){try{return localStorage.getItem('fcc-push')||''}catch(e){return''}},phOn=function(){var n=CTL&&CTL.notify;return!!n&&!!phId()&&n.phones.indexOf(phId())>=0&&(!window.Notification||Notification.permission==='granted')};
+function tick(k,on,l,sm){return'<button class="tk" type="button" role="checkbox" data-a="tk" data-v="'+k+'" aria-checked="'+!!on+'"><i></i><span>'+l+(sm?'<small>'+sm+'</small>':'')+'</span></button>'}
+function noteBox(){var n=ntNow(),on=phOn();if(!n)return'<div class="card">'+(U.ctlErr?'<span>'+T('تعذر تحميل الإعدادات.','Could not load the settings.')+T('</span><button class="btn" data-a="ctlref">إعادة المحاولة</button>'):T('جاري التحميل…'))+'</div>';
+ return'<div class="card" id="ntbox">'+tick('phone',on,T('إشعار على موبايلي','Notification on my phone'),T('يصلك كل إنذار حتى لو البرنامج مقفول','Alerts arrive even when the app is closed'))+(on?'<button class="btn" data-a="ntTest">'+T('إرسال تجربة إلى موبايلي','Send a test to my phone')+'</button>':'')+'</div>'
+ +'<div class="list">'+WHO.map(function(w){var p=n[w[0]];return'<div class="who"><label class="fld">'+w[1]+'<input data-nt="'+w[0]+'" type="email" dir="ltr" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="100" value="'+esc(p.to)+'" placeholder="'+T('اكتب الإيميل','Type the email')+'"></label><div class="tk2">'+tick(w[0]+'.a',p.a,T('التنبيهات','Alerts'))+tick(w[0]+'.m',p.m,T('التقرير الشهري','Monthly report'))+'</div></div>'}).join('')+'</div>'
+ +'<button class="btn y" data-a="ntSave">'+T('حفظ','Save')+'</button><p class="note">'+T('التقرير الشهري يُرسل يوم 2 من كل شهر عن الشهر السابق. بدون علامة لا يُرسل شيء.','The monthly report goes out on day 2 of each month, for the month before. No tick, nothing is sent.')+'</p>'}
+var ntWords=function(e){e=String(e||'');var m=/^(no)?mail-(\w+)$/.exec(e),w=m&&WHO.filter(function(x){return x[0]===m[2]})[0];return m&&w?w[1]+': '+(m[1]?T('اكتب الإيميل أولًا، أو أزل العلامة.','type the email first, or take the tick off.'):T('الإيميل غير صحيح.','the email is not right.')):T('لم يتم الحفظ: ')+(ERR[e]||e)};
+/* the phone's own tick works at once; the emails wait for Save */
+function phoneTick(btn){var busy=function(b){btn.disabled=b},no=function(t){busy(false);say(false,t)},bad=T('تعذر تشغيل الإشعار. حاول مرة أخرى.','Could not turn the notification on. Try again.');
+ if(phOn()){busy(true);var id=phId();return track({what:'pushOff',id:id}).then(function(x){if(!x.ok)return no(T('لم يتم الحفظ: ')+x.error);CTL.notify.phones=CTL.notify.phones.filter(function(p){return p!==id});try{localStorage.removeItem('fcc-push')}catch(e){}ctlAt=Date.now();draw();say(true,T('توقف إشعار الموبايل.','The phone notification is off.'));
+   if(navigator.serviceWorker)navigator.serviceWorker.ready.then(function(r){return r.pushManager&&r.pushManager.getSubscription()}).then(function(q){if(q)q.unsubscribe()}).catch(function(){})}).catch(function(e){no(T('لم يتم الحفظ: ')+e.message)})}
+ var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),home=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+ if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))return say(false,ios&&!home?T('افتح البرنامج من أيقونته على شاشة الموبايل الرئيسية، ثم ضع العلامة هنا.','Open the app from its icon on the Home Screen, then tick here.'):T('هذا الجهاز لا يدعم الإشعارات.','This device does not support notifications.'));
+ if(!CTL.notify.pub)return say(false,bad);
+ var off=T('الإشعارات مقفولة لهذا البرنامج. افتحها من إعدادات الموبايل، الإشعارات، Fleet.','Notifications are off for this app. Turn them on in the phone settings, Notifications, Fleet.');
+ if(Notification.permission==='denied')return say(false,off);
+ busy(true);say(true,T('جاري التشغيل…','Turning on…'));
+ var pass=PASS,key=Uint8Array.from(atob(CTL.notify.pub.replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)});
+ return new Promise(function(y){var p=Notification.requestPermission(y);if(p&&p.then)p.then(y)}).then(function(p){if(p!=='granted')return no(p==='denied'?off:bad);
+  return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription().then(function(q){if(!q)return;var k=q.options&&q.options.applicationServerKey,o=k&&new Uint8Array(k),eq=o&&o.length===key.length&&key.every(function(b,i){return b===o[i]});return eq?q:q.unsubscribe().then(function(){})}).then(function(q){return q||r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})})})
+  .then(function(q){return track({what:'pushOn',sub:q.toJSON(),dev:(/iPhone|iPad|Android|Macintosh|Windows/.exec(navigator.userAgent)||['?'])[0]})}).then(function(x){if(pass!==PASS||!CTL)return;if(!x.ok)return no(bad+(x.code?' ('+x.code+')':''));
+   try{localStorage.setItem('fcc-push',x.id)}catch(e){}if(CTL.notify.phones.indexOf(x.id)<0)CTL.notify.phones.push(x.id);ctlAt=Date.now();draw();say(true,T('تم التشغيل. سيظهر لك أول إشعار الآن.','It is on. Your first notification shows now.'));track({what:'apply'}).catch(function(){})})
+ }).catch(function(){no(bad)})}
 /* the two passwords, for ahmed only. They are sent to the server once and kept nowhere here */
 function pwBox(){var f=function(k,l,a){return'<label class="fld">'+l+'<input data-k="'+k+'" type="password" maxlength="64" autocomplete="'+(a||'new')+'-password"></label>'},set=RAW.ownerSet;
  var row=function(who,t,tag,fl,note){return'<details class="d" data-pw="'+who+'"><summary><b>'+t+'</b>'+tag+'<span class="ar">+</span></summary><div class="bd"><div class="flds">'+fl+f('pw',T('الجديدة'))+f('pw2',T('الجديدة مرة أخرى'))+'</div><p class="note">'+note+T('</p><button class="btn y" data-a="savePw">حفظ</button></div></details>')};
@@ -1773,13 +1809,13 @@ function fresh(text,bad){FR=[text,bad];text=T(text);var el=$('#fresh');el.textCo
 function show(role,data){
   ROLE=role;RAW=data;B=build(RAW);R=compute();derive();applyLive();
   $('#load').hidden=true;$('#login').hidden=true;$('#app').hidden=false;
-  ctlLoad();
+  ctlLoad();if(U.toAl)return toAlerts();
   if(U.drag){U.late=true;return}   /* a sheet is under the finger: redraw when it is let go */
   if(U.tab==='map'&&!U.drv&&!U.rep&&!U.print&&M){if(U.play||U.hold||U.zd)return;draw()}
   else if(U.dirty||U.modal||U.print||(document.activeElement&&$('#view').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))){$('#loaded').innerHTML=latin(String(B.loaded).slice(5))}   /* never wipe what is being typed */
   else draw()}
 function showLogin(msg){var who=kept1('fcc-user');if(who)$('#login-user').value=who;tint(false);stopPlay();$('#load').hidden=true;$('#app').hidden=true;$('#login').hidden=false;$('#login-msg').textContent=msg||''}
-function forget(){PASS='';LIVE=null;CTL=null;ctlAt=0;U.rt=U.zd=U.edit=null;U.pk={};U.alt='';rtDraw();zoneDraw();dropData();CRED=null;try{localStorage.removeItem('fcc-pass');localStorage.removeItem('fcc-key')}catch(e){}}
+function forget(){PASS='';LIVE=null;CTL=null;ctlAt=0;U.nt=null;U.rt=U.zd=U.edit=null;U.pk={};U.alt='';rtDraw();zoneDraw();dropData();CRED=null;try{localStorage.removeItem('fcc-pass');localStorage.removeItem('fcc-key')}catch(e){}}
 function load(first){
   if(!PASS)return showLogin('');
   if(first&&!B){var k=keptData();if(k)try{show(k.role,k.data)}catch(e){B=RAW=null;dropData()}}
@@ -1851,11 +1887,11 @@ var rule=function(k){return CTL&&CTL.rules.cars[k]||{}},zoneOf=function(id){retu
 function track(o,n){var w=RAW&&RAW.track;if(!w||!w.url||!w.t)return Promise.reject(new Error('track'));o.t=w.t;return fetch(w.url,{method:'POST',body:JSON.stringify(o),redirect:'follow'}).then(function(r){return r.json()}).then(function(x){if(x.ok||!/^(ticket|live)$/.test(x.error)||n>1)return x;return new Promise(function(y){setTimeout(y,4000)}).then(function(){return track(o,(n||0)+1)})})}
 function ctlLoad(force){if(!B||!PASS||!sees()||ctlBusy||(!force&&Date.now()-ctlAt<4*60e3))return;ctlBusy=true;ctlAt=Date.now();var pass=PASS,n=saves;
  call('control').then(function(r){ctlBusy=false;if(pass!==PASS||!B||n!==saves)return;if(!r.ok){if(!CTL){U.ctlErr=true;ctlUI()}return}
-  U.ctlErr=false;CTL=Object.assign(CTL||{at:0,wia:'',odo:{}},{rules:r.rules,alerts:r.alerts.map(function(a){return{time:a[0],key:a[1],name:a[2],k:a[3],d:a[4],u:+a[5]||0}}).reverse()});ctlUI();ctlStatus()
+  U.ctlErr=false;CTL=Object.assign(CTL||{at:0,wia:'',odo:{}},{rules:r.rules,notify:r.notify,alerts:r.alerts.map(function(a){return{time:a[0],key:a[1],name:a[2],k:a[3],d:a[4],u:+a[5]||0}}).reverse()});ctlUI();ctlStatus()
  }).catch(function(){ctlBusy=false;if(!CTL){U.ctlErr=true;ctlUI()}})}
 function ctlStatus(){var pass=PASS;track({what:'status'}).then(function(x){if(pass!==PASS||!CTL||!x.ok||!x.odo)return;CTL.at=x.at;CTL.wia=x.wia;CTL.odo=x.odo;ctlUI()}).catch(function(){})}
 var newest=function(){return CTL?CTL.alerts.reduce(function(m,a){return Math.max(m,a.u)},0):0},unseen=function(){if(!CTL||clean())return 0;var s=0;try{s=+localStorage.getItem('fcc-seen')||0}catch(e){}return CTL.alerts.filter(function(a){return a.u>s}).length};
-function ctlUI(){if(!B||!R)return;if(U.tab==='alerts'&&!U.drv&&!U.rep&&!U.print&&!U.modal&&!U.drag)draw();else navUI(alNew(R.alerts)+unseen())}
+function ctlUI(){if(!B||!R)return;var wait=U.tab==='more'&&owner()&&!U.dirty&&!U.nt&&!U.rep&&!U.print&&!U.modal&&!U.drag;if((U.tab==='alerts'||wait)&&!U.drv&&!U.rep&&!U.print&&!U.modal&&!U.drag)draw();else navUI(alNew(R.alerts)+unseen())}
 
 /* the alerts of these limits, in the chosen period */
 function ctlAlerts(){if(!CTL){return U.ctlErr?T('<div class="al"><h3>إنذارات الحدود</h3><div class="card"><span>تعذر تحميل إنذارات الحدود.</span><button class="btn" data-a="ctlref">إعادة المحاولة</button></div></div>'):''}
@@ -1881,7 +1917,7 @@ function limits(){if(!CTL)return wrap(altBar()+'<div class="card">'+(U.ctlErr?T(
  return wrap(altBar()+T('<div class="lead"><h3>اختر السيارات</h3><p>سيارة واحدة أو أكثر، أو الكل</p></div><div class="wr"><button class="chip pk" data-a="cpk" data-v="" aria-pressed="')+allOn+T('">الكل</button>')+C.map(function(c){return'<button class="chip pk" data-a="cpk" data-v="'+esc(c.k)+'" aria-pressed="'+(!allOn&&!!U.pk[c.k])+'">'+esc(c.n)+(c.bus?T(' (باص)'):'')+'</button>'}).join('')+'</div>'
  +'<div class="list">'+LIMS.map(function(l){var t=P.map(function(c){return limTxt(l[0],rule(c.k)[l[0]],P.length===1?c.k:'')}),same=t.every(function(x){return x===t[0]});var bx='<span class="g"><b>'+l[1]+'</b><small class="'+(t.some(Boolean)?'on':'')+'">'+(same?t[0]||T('غير محدد'):T('مختلف بين السيارات'))+'</small></span>';return owner()?'<button class="li lim" data-a="lim" data-v="'+l[0]+'">'+bx+'</button>':'<div class="li lim ro">'+bx+'</div>'}).join('')+'</div>'
  +(has.length?T('<h3>السيارات التي لها حدود</h3><div class="list">')+has.map(function(c){var r=rule(c.k);return'<button class="li lim" data-a="cone" data-v="'+esc(c.k)+'">'+plate(c.n)+'<span class="g"><b>'+esc(c.n)+'</b><small>'+LIMS.filter(function(l){return r[l[0]]!=null}).map(function(l){return l[1]+': '+limTxt(l[0],r[l[0]],c.k)}).join('<br>')+'</small></span></button>'}).join('')+'</div>':'')
- +T('<h3>وصول الإنذارات</h3><div class="card"><span>تظهر في التنبيهات هنا')+(CTL.rules.email!==false?owner()?T('، وتصلك على الإيميل'):T('، وعلى إيميل أحمد'):'')+(CTL.wia==='on'?T('، وعلى تطبيق Wialon'):'')+T('، حتى لو البرنامج مقفول.</span>')+(owner()?'<button class="btn" data-a="cmail">'+(CTL.rules.email!==false?T('إيقاف الإيميل'):T('تشغيل الإيميل'))+'</button>':'')+'<p class="note">'+(CTL.at?T('آخر فحص للسيارات ')+latin(kwt(CTL.at).slice(5))+T('، والفحص كل 5 دقائق. '):'')+({on:T('الحدود والمناطق مسجلة على Wialon أيضًا.'),off:T('مفتاح Wialon لا يسمح بتسجيل الحدود عليه حاليًا، والفحص يعمل من البرنامج.'),error:T('تعذر تسجيل آخر تعديل على Wialon، وتتكرر المحاولة تلقائيًا.')}[CTL.wia]||'')+T(' البنزين والصيانة يُفحصان من البرنامج فقط.</p></div>'))}
+ +T('<h3>وصول الإنذارات</h3><div class="card"><span>تظهر في التنبيهات هنا')+(owner()&&CTL.notify?(CTL.notify.phones.length?T('، وعلى موبايلك',', on your phone'):'')+(['me','owner','fin'].some(function(k){return CTL.notify[k].a})?T('، وعلى الإيميل',', and by email'):''):'')+'.</span>'+(owner()?'<button class="btn" data-a="ntGo">'+T('إعدادات التنبيهات والإيميل','Alert and email settings')+'</button>':'')+'<p class="note">'+(CTL.at?T('آخر فحص للسيارات ')+latin(kwt(CTL.at).slice(5))+T('، والفحص كل 5 دقائق. '):'')+({on:T('الحدود والمناطق مسجلة على Wialon أيضًا.'),off:T('مفتاح Wialon لا يسمح بتسجيل الحدود عليه حاليًا، والفحص يعمل من البرنامج.'),error:T('تعذر تسجيل آخر تعديل على Wialon، وتتكرر المحاولة تلقائيًا.')}[CTL.wia]||'')+T(' البنزين والصيانة يُفحصان من البرنامج فقط.</p></div>'))}
 
 /* the hours while they are being typed: one or more sets, each with its times [from, to, from, to] and its days; a day is in one set only */
 var hsOf=function(h){return h?[h].concat(h.x||[]).map(function(x){return{q:!x.f2&&x.f>='12:00'?['','',x.f,x.t]:[x.f,x.t,x.f2||'',x.t2||''],d:x.d.slice()}}):[{q:['','','',''],d:[0,1,2,3,4,5,6]}]};
@@ -1971,7 +2007,10 @@ var CACT={
   limSave(forAll(f,x),T('تم الحفظ على ')+whoTxt()+'.',e);return false},
  svcdone:function(v,e){var P=picked().filter(function(c){return rule(c.k).svc}),s={};if(P.some(function(c){return!CTL.odo[c.k]})){say(false,T('قراءة العدّاد لم تصل من Wialon بعد. حاول بعد لحظات.'));ctlStatus();return false}
   P.forEach(function(c){s[c.k]={svc:{every:rule(c.k).svc.every,at:CTL.odo[c.k][0]}}});limSave({set:s},T('تم تسجيل الصيانة، والعد بدأ من جديد.'),e);return false},
- cmail:function(v,e){var go=CTL.rules.email===false;limSave({email:go},go?T('الإنذارات ستصلك على الإيميل.'):T('توقف إيميل الإنذارات.'),e);return false},
+ tk:function(v,e){if(v==='phone'){if(CTL&&CTL.notify)phoneTick(e);return false}var q=v.split('.'),n=ntEdit()[q[0]];n[q[1]]=!n[q[1]];e.setAttribute('aria-checked',String(n[q[1]]));return false},
+ ntTest:function(v,e){e.disabled=true;track({what:'pushTest',id:phId()}).then(function(x){e.disabled=false;if(x.ok)return say(true,T('تم الإرسال. الإشعار يصلك خلال لحظات.','Sent. The notification arrives in a moment.'));if(x.error==='sub'){ctlLoad(true);return say(false,T('الموبايل غير مسجل الآن. ضع العلامة من جديد.','This phone is not registered now. Tick the box again.'))}say(false,x.error==='wait'?T('انتظر لحظات ثم حاول مرة أخرى.','Wait a moment, then try again.'):T('لم يتم الإرسال. حاول مرة أخرى.','Not sent. Try again.'))}).catch(function(x){e.disabled=false;say(false,T('لم يتم الإرسال. حاول مرة أخرى.','Not sent. Try again.'))});return false},
+ ntSave:function(v,e){var n=ntEdit(),pass=PASS;e.disabled=true;say(true,T('جاري الحفظ…'));call('saveNotify',[{me:n.me,owner:n.owner,fin:n.fin}]).then(function(r){if(pass!==PASS||!CTL)return;e.disabled=false;if(!r.ok)return say(false,ntWords(r.error));ctlAt=Date.now();CTL.notify=r.notify;U.nt=null;U.dirty=false;draw();say(true,T('تم الحفظ.','Saved.'))}).catch(function(x){e.disabled=false;say(false,T('لم يتم الحفظ: ')+x.message)});return false},
+ ntGo:function(){U.alt='';U.tab='more';U.drv=null;draw();var b=$('#ntbox');if(b&&b.scrollIntoView){b.scrollIntoView({block:'start'});$('#view').scrollTop-=170}return false},
  znew:function(){zoneOpen(null);return false},zedit:function(v){zoneOpen(zoneOf(v));return false},
  zundo:function(){U.zd.p.pop();zoneDraw();dockUI();return false},
  zcancel:function(){U.zd=null;zoneDraw();U.tab='alerts';U.alt='lim';U.edit='zone';U.modal=true},
@@ -2047,7 +2086,7 @@ var ACT={
  gpsAgain:function(v,e){e.disabled=true;say(true,T('جاري الطلب…'));call('resendGps').then(function(res){e.disabled=false;say(res.ok,res.ok?T('تم الطلب. سيصلك إيميل تقرير الـ GPS بالأرقام الحالية خلال ربع ساعة تقريباً.'):T('لم يتم الطلب: ')+(ERR[res.error]||res.error))}).catch(function(x){e.disabled=false;say(false,T('لم يتم الطلب: ')+x.message)});return false}
 };
 Object.assign(ACT,CACT);
-var WRITES=['lim','limdel','limsave','svcdone','cmail','znew','zedit','zdel','zsave','saveDrv','saveTg','saveCard','swap','swapOk','gpsAgain','savePw'];
+var WRITES=['lim','limdel','limsave','svcdone','tk','ntTest','ntSave','znew','zedit','zdel','zsave','saveDrv','saveTg','saveCard','swap','swapOk','gpsAgain','savePw'];
 ACT.savePw=function(v,e){var b=e.closest('[data-pw]'),who=b.getAttribute('data-pw'),g=function(k){var i=b.querySelector('[data-k="'+k+'"]');return i?i.value:''},pw=g('pw'),cur=g('cur');
  if(who==='ahmed'&&!cur){say(false,T('اكتب كلمة السر الحالية.'));return false}if(pw.length<8){say(false,ERR.short);return false}if(pw!==g('pw2')){say(false,T('الكلمتان غير متطابقتين. اكتبهما مرة أخرى.'));return false}
  e.disabled=true;U.pwb=true;say(true,T('جاري الحفظ…'));
@@ -2081,7 +2120,7 @@ sheetDrag($('#dock'),function(){return $('#dock .sheet')},function(){ACT.nocar()
 document.addEventListener('click',function(ev){var e=ev.target.closest('[data-a]');if(!e||!B&&e.getAttribute('data-a')!=='ref')return;var f=ACT[e.getAttribute('data-a')];if(f&&!owner()&&WRITES.indexOf(e.getAttribute('data-a'))>=0){say(false,ERR.owner);return}if(f&&f(e.getAttribute('data-v'),e)!==false)draw()});
 document.addEventListener('change',function(ev){if(ev.target.id==='t'){U.hold=false;mapUI(true);return}if(ev.target.id==='rep-month'){if(/^\d{4}-\d{2}$/.test(ev.target.value))U.month=ev.target.value;monthCheck(ev.target.value);return}var k=ev.target.getAttribute&&ev.target.getAttribute('data-f');if(!k)return;var v=ev.target.value;if((k==='from'||k==='to')&&!isDay(v))return;
  S[k]=k==='price'?Number(v):v;if(k==='from'&&S.to<S.from)S.to=S.from;if(k==='to'&&S.from>S.to)S.from=S.to;keep();draw()});
-document.addEventListener('input',function(ev){var e=ev.target;if(e.id==='t'){stopPlay();U.hold=true;var v=+e.value;U.day=v>=DAYS.length?null:v;e.style.setProperty('--p',v/Math.max(1,DAYS.length)*100+'%');topUI();markers(true);$('#dock .cl').innerHTML=U.day==null?T('الآن'):sday(DAYS[U.day]);clearTimeout(U.dt);U.dt=setTimeout(function(){U.hold=false;mapUI()},500);return}
+document.addEventListener('input',function(ev){var e=ev.target;if(e.getAttribute&&e.getAttribute('data-nt')&&CTL&&CTL.notify)ntEdit()[e.getAttribute('data-nt')].to=e.value.trim();if(e.id==='t'){stopPlay();U.hold=true;var v=+e.value;U.day=v>=DAYS.length?null:v;e.style.setProperty('--p',v/Math.max(1,DAYS.length)*100+'%');topUI();markers(true);$('#dock .cl').innerHTML=U.day==null?T('الآن'):sday(DAYS[U.day]);clearTimeout(U.dt);U.dt=setTimeout(function(){U.hold=false;mapUI()},500);return}
  if($('#view').contains(e)&&!e.getAttribute('data-f'))U.dirty=true});
 $('#login-form').addEventListener('submit',function(ev){ev.preventDefault();
   var v=$('#login-pass').value;if(!v)return;
@@ -2094,7 +2133,11 @@ U.dark=(function(){try{return localStorage.getItem('fcc-theme')==='dark'}catch(e
 setInterval(function(){if(!document.hidden||!B)load(false)},5*60*1000);
 setInterval(function(){poll();if(U.rt&&U.rt.d&&U.rt.day===B.today&&!document.hidden&&Date.now()-U.rt.got>120e3)rtLoad(true);if(B&&U.tab==='map'&&!U.drv&&U.day==null&&LIVE&&!ago()&&$('#lvc')&&$('#lvc').classList.contains('lv'))topUI()},5000);
 
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});
+ navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='alerts')toAlerts()})}
+/* a tap on a phone notification opens the alerts */
+function toAlerts(){if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(!B){U.toAl=true;return}if(!sees())return;stopPlay();U.toAl=false;if(S.view==='clean'&&owner()){S.view='full';keep()}U.rt=U.zd=null;U.car=null;U.drv=null;U.rep='';U.print=false;U.modal=false;U.alt='';U.tab='alerts';ctlLoad(true);draw()}
+if(location.hash==='#alerts')U.toAl=true;
 /* ---------- the language button: the other language, at the top of every page and on the sign-in page ---------- */
 var STILL=[];(function(){var go=function(n){if(n.nodeType===3){if(/[\u0600-\u06FF]/.test(n.data))STILL.push([n,'',n.data,n.parentNode.getAttribute('data-en')])}
   else if(n.nodeType===1){var a=n.getAttribute('aria-label');if(a&&!n.hasAttribute('data-lang'))STILL.push([n,'aria-label',a,null]);if(!/^(mtop|dock|view|lmap|fresh|loaded)$/.test(n.id))Array.prototype.forEach.call(n.childNodes,go)}};
