@@ -263,6 +263,189 @@ header.hd,nav,#toast,#modal,.noprint,#mapbox{display:none!important}.in{max-widt
 </style>
 </head>
 <body>
+<!-- the opening: start -->
+<div id="intro" aria-hidden="true"><canvas></canvas></div>
+<style>#intro{position:fixed;inset:0;z-index:99;background:#0C4851;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}#intro canvas{display:block;width:100%;height:100%}@media print{#intro{display:none}}</style>
+<script>
+/* The Balance Group logo as 17 strokes of one width. A van drawn with the same strokes drives in and brakes; its wheels stay as the o and the p, the rest of it and its speed lines bend into the other letters. */
+(function () {
+  var N = 72, W = 29.6, R = 94, PI = Math.PI;
+  function arc(cx, cy, r, a0, a1) { var p = [], n = 90, i; for (i = 0; i <= n; i++) { var a = (a0 + (a1 - a0) * i / n) * PI / 180; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return p; }
+  function line(x0, y0, x1, y1) { return [[x0, y0], [x1, y1]]; }
+  function even(p) { // N+1 points at equal distances
+    var d = [0], i, j = 0, o = []; for (i = 1; i < p.length; i++) d.push(d[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+    var L = d[d.length - 1]; for (i = 0; i <= N; i++) { var s = L * i / N; while (j < p.length - 2 && d[j + 1] < s) j++; var q = d[j + 1] - d[j] || 1, k = (s - d[j]) / q; o.push([p[j][0] + (p[j + 1][0] - p[j][0]) * k, p[j][1] + (p[j + 1][1] - p[j][1]) * k]); }
+    return o;
+  }
+  // y1, y2: centres of the two rows. letter, points, closed, cut at the start, cut at the end (slant of the ends, as a tangent)
+  var P = [], y1 = 190.5, y2 = 416.5;
+  function add(l, p, closed, c0, c1) { P.push({ l: l, p: even(p), closed: !!closed, c0: c0 || 0, c1: c1 || 0 }); }
+  var X = { b: 165, a: 413.5, l: 567, A: 800, n: 1048, c: 1295.5, e: 1541.5 };
+  add('b', arc(X.b, y1, R, 180, 540), 1); add('b', line(X.b - R, 53.5, X.b - R, y1));
+  add('a', arc(X.a, y1, R, 0, 360), 1); add('a', line(X.a + R, y1, X.a + R, 298.5));
+  add('l', line(X.l, 53.5, X.l, y1).concat(arc(X.l + R, y1, R, 180, 90)));
+  add('A', arc(X.A, y1, R, 0, 360), 1); add('A', line(X.A + R, y1, X.A + R, 298.5));
+  add('n', arc(X.n, y1, R, 180, 360).concat(arc(X.n, y2, R, 0, 180), [[X.n - R, y1]]), 1);
+  var c = Math.asin(14 / R) * 180 / PI; add('c', arc(X.c, y1, R, -c, -360 + c), 0, -Math.tan(c * PI / 180), Math.tan(c * PI / 180));
+  var e0 = Math.asin(46 / R) * 180 / PI; add('e', arc(X.e, y1, R, e0, -306), 0, Math.tan(e0 * PI / 180), .1); add('e', line(X.e - R + 4, 221, X.e + R - 4, 221));
+  var g0 = Math.asin(44 / R) * 180 / PI, g1 = Math.asin(15 / R) * 180 / PI; add('G', arc(X.a, y2, R, -g0, -360 - g1), 0, -Math.tan(g0 * PI / 180), -Math.tan(g1 * PI / 180)); add('G', line(X.a, 416.5, X.a + R, 416.5));
+  add('r', line(X.l, 523.5, X.l, y2).concat(arc(X.l + R, y2, R, 180, 270)));
+  add('o', arc(X.A, y2, R, 0, 360), 1);
+  add('p', arc(X.c, y2, R, 180, 540), 1); add('p', line(X.c - R, y2, X.c - R, 555.5));
+  function ribbon(x, p, w, closed, c0, c1) { // fill the stroke p as an outline, so that the ends can be cut at a slant
+    var n = p.length, a = [], b = [], i, h = w / 2;
+    for (i = 0; i < n; i++) { var q = p[i ? i - 1 : (closed ? n - 2 : 0)], r = p[i < n - 1 ? i + 1 : (closed ? 1 : n - 1)], tx = r[0] - q[0], ty = r[1] - q[1], l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+      var s = closed ? 0 : i === 0 ? c0 * h : i === n - 1 ? c1 * h : 0; a.push([p[i][0] - ty * h + tx * s, p[i][1] + tx * h + ty * s]); b.push([p[i][0] + ty * h - tx * s, p[i][1] - tx * h - ty * s]); }
+    x.beginPath(); a.forEach(function (q, i) { x[i ? 'lineTo' : 'moveTo'](q[0], q[1]); }); if (closed) x.closePath();
+    for (i = n - 1; i >= 0; i--) x[closed && i === n - 1 ? 'moveTo' : 'lineTo'](b[i][0], b[i][1]); x.closePath(); x.fill();
+  }
+  var B = { P: P, N: N, W: W, R: R, X: X, y1: y1, y2: y2, arc: arc, line: line, even: even, ribbon: ribbon };
+  var CX = 853, CY = 304.5;
+  var TEAL = { light: '#0C4851', dark: '#08323A' };
+  function cl(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function pr(t, a, b) { return cl((t - a) / (b - a), 0, 1); }
+  function io(k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+  function out(k) { return 1 - Math.pow(1 - k, 3); }
+  function mix(a, b, k) { return a + (b - a) * k; }
+  var MID = {}, LET = []; // the point each letter turns around
+  [['b', B.X.b, B.y1], ['a', B.X.a, B.y1], ['l', 607, 176], ['A', B.X.A, B.y1], ['n', B.X.n, CY], ['c', B.X.c, B.y1], ['e', B.X.e, B.y1], ['G', B.X.a, B.y2], ['r', 607, 416], ['o', B.X.A, B.y2], ['p', B.X.c, B.y2]]
+    .forEach(function (m) { MID[m[0]] = [m[1], m[2]]; LET.push(m[0]); });
+
+  /* ---- bending one stroke into another: length and directions change, so a straight line curls up into a ring ---- */
+  function turn(p) { var a = [], i, L = 0; for (i = 0; i < p.length - 1; i++) { var dx = p[i + 1][0] - p[i][0], dy = p[i + 1][1] - p[i][1], v = Math.atan2(dy, dx); if (i) { while (v - a[i - 1] > PI) v -= 2 * PI; while (v - a[i - 1] < -PI) v += 2 * PI; } a.push(v); L += Math.hypot(dx, dy); } return { a: a, L: L }; }
+  function bend(from, to, k, closed) {
+    var F = from.t || (from.t = turn(from.p)), T = to.t || (to.t = turn(to.p)), i, x = 0, y = 0, q = [[0, 0]], s = mix(F.L, T.L, k) / N, mx = 0, my = 0;
+    for (i = 0; i < N; i++) { var v = mix(F.a[i], T.a[i], k); x += Math.cos(v) * s; y += Math.sin(v) * s; q.push([x, y]); }
+    if (closed) for (i = 1; i <= N; i++) { q[i][0] -= x * i / N; q[i][1] -= y * i / N; }
+    for (i = 0; i <= N; i++) { mx += q[i][0]; my += q[i][1]; } mx /= N + 1; my /= N + 1;
+    var f = from.m || (from.m = mid(from.p)), e = to.m || (to.m = mid(to.p)), ox = mix(f[0], e[0], k) - mx, oy = mix(f[1], e[1], k) - my;
+    for (i = 0; i <= N; i++) { q[i][0] += ox; q[i][1] += oy; } return q;
+  }
+  function mid(p) { var x = 0, y = 0; p.forEach(function (q) { x += q[0]; y += q[1]; }); return [x / p.length, y / p.length]; }
+
+  /* ---- the van, in the logo's place: its wheels stand where the o and the p are ---- */
+  function rr(x0, y0, x1, y1, r) { return [].concat([[x0, (y0 + y1) / 2]], B.arc(x0 + r, y0 + r, r, 180, 270), B.arc(x1 - r, y0 + r, r, 270, 360), B.arc(x1 - r, y1 - r, r, 0, 90), B.arc(x0 + r, y1 - r, r, 90, 180), [[x0, (y0 + y1) / 2]]); }
+  var VAN = {}, used = {};
+  function van(i, p) { VAN[i] = { p: B.even(p) }; }
+  B.P.forEach(function (s, i) { s.i = i; var n = used[s.l] = (used[s.l] || 0) + 1; s.key = s.l + n; });
+  var KEY = {}; B.P.forEach(function (s) { KEY[s.key] = s.i; });
+  van(KEY.n1, rr(610, 28, 1108, 402, 44));
+  van(KEY.c1, [[1390, 236], [1340, 128]].concat([[1328, 108], [1312, 98], [1290, 94]], [[1108, 94]]));
+  van(KEY.e1, [[1390, 236], [1440, 246]].concat(B.arc(1446, 296, 50, 285, 360), B.arc(1466, 372, 30, 0, 90), [[1108, 402]]));
+  van(KEY.e2, [[1122, 236], [1390, 236]]);
+  van(KEY.A1, B.arc(B.X.A + 59, 196, 62, 0, 360));
+  // speed lines behind it: x of the front end, y, length
+  var LINES = { b1: [330, 122, 360], a1: [520, 184, 330], l1: [535, 66, 250], G1: [500, 352, 400], r1: [535, 410, 190] };
+  // the straight parts of b, a, a, G and p grow out of their rings at the end: [fixed point, far point]
+  var GROW = { b2: [1, 0], a2: [0, 1], A2: [0, 1], G2: [1, 0], p2: [0, 1] };
+  Object.keys(LINES).forEach(function (k) { var l = LINES[k]; van(KEY[k], [[l[0] - l[2], l[1]], [l[0], l[1]]]); });
+
+  /* when each piece of the van starts to bend, in seconds after the brake */
+  var WAIT = { c: 0, e: .04, A: .06, n: .02, l: .02, r: .05, a: .07, G: .1, b: .13, p: -.1, o: 0 };
+  var BEND = .56, STOP = .86;
+
+  /* x: a 2d context of the canvas. opt: theme. size(w, h): canvas size in its own pixels. */
+  function make(x, opt) {
+    var o = { theme: opt.theme || 'light', W: 0, H: 0, s: 1 }, off = {}, fing = null;
+    LET.forEach(function (l) { off[l] = { x: 0, y: 0, vx: 0, vy: 0 }; });
+    o.size = function (w, h, dpr) { o.W = w; o.H = h; o.s = Math.min(w * .78, 440 * (dpr || 1), h * 1.5) / 1596; };
+    o.toLogo = function (px, py) { return [(px - o.W / 2) / o.s + CX, (py - o.H / 2) / o.s + CY]; };
+    /* the finger, in logo units, or null */
+    o.touch = function (p) { fing = p; };
+    o.step = function (dt) { // letters move away from the finger and spring back
+      var n = Math.max(1, Math.ceil(dt / .008)), h = dt / n, i;
+      for (i = 0; i < n; i++) {
+        LET.forEach(function (l) {
+          var f = off[l], tx = 0, ty = 0;
+          if (fing) { var px = fing[0], py = l === 'n' ? cl(fing[1], B.y1, B.y2) : 0, dx = MID[l][0] - px, dy = (l === 'n' ? py : MID[l][1]) - fing[1], d = Math.hypot(dx, dy), RNG = 1300; if (d < RNG) { if (d < 1) { dx = .6; dy = -.8; d = 1; } var push = (RNG - d) * .145; tx = dx / d * push; ty = dy / d * push; } }
+          f.vx += ((tx - f.x) * 210 - f.vx * 15) * h; f.vy += ((ty - f.y) * 210 - f.vy * 15) * h; f.x += f.vx * h; f.y += f.vy * h;
+        });
+      }
+    };
+    function letter(l) { var f = off[l], m = MID[l]; x.translate(m[0] + f.x, m[1] + f.y); x.rotate(l === 'n' ? 0 : f.x / 520); x.translate(-m[0], -m[1]); }
+    function wheel(cx, cy, rot, k) { // what makes the turning visible; it shrinks away before the wheel becomes a letter
+      if (k <= 0) return; x.save(); x.translate(cx, cy); x.rotate(rot); var i; for (i = 0; i < 5; i++) { x.rotate(2 * PI / 5); x.fillRect(0, -6 * k, 82 * k, 12 * k); } x.beginPath(); x.arc(0, 0, 25 * k, 0, 2 * PI); x.fill(); x.restore();
+    }
+    function drawVan(t) {
+      var far = o.W / 2 / o.s + 660, k = pr(t, 0, STOP), e = Math.pow(1 - k, 2.1), dx = -far * e, spd = Math.pow(1 - k, 1.1), rot = dx / 109, u = t - (STOP - .2), bg = TEAL[o.theme];
+      var nose = (u > 0 ? .05 * Math.exp(-7 * u) * Math.sin(15 * u) : 0) - .012 * spd; // it leans on the brake
+      function part(s) {
+        var w = WAIT[s.l], kk = io(pr(t, STOP + w, STOP + w + BEND)), ln = LINES[s.key], p;
+        if (s.l === 'o' || s.key === 'p1') return;
+        var gr = GROW[s.key];
+        if (gr) { // grows out of its ring
+          var g1 = out(pr(t, STOP + w + BEND - .1, STOP + w + BEND + .14)), A0 = s.p[gr[0] * N], A1 = s.p[gr[1] * N]; if (g1 <= 0) return;
+          x.save(); letter(s.l); B.ribbon(x, [A0, [mix(A0[0], A1[0], g1), mix(A0[1], A1[1], g1)]], W, false, 0, 0); x.restore(); return;
+        }
+        var vp = VAN[s.i];
+        if (ln) { // a speed line: longer and further behind while it is fast
+          var grow = pr(t, 0, .25), stretch = (1 + 1.3 * spd) * grow, lag = -260 * spd; vp = { p: B.even([[ln[0] + lag - ln[2] * stretch, ln[1]], [ln[0] + lag, ln[1]]]) };
+        }
+        p = kk >= 1 ? s.p : bend(vp, s, kk, s.key === 'n1' || s.key === 'A1');
+        var w0 = ln ? 13 : s.key === 'A1' ? 20 : 24, wd = mix(w0, W, io(pr(kk, 0, .8)));
+        x.save(); x.translate(dx * (1 - kk), 0);
+        if (!ln && kk < 1) { x.translate(1295, 416); x.rotate(nose * (1 - kk)); x.translate(-1295, -416); }
+        letter(s.l); B.ribbon(x, p, wd, s.closed && kk >= 1 || s.key === 'n1' || s.key === 'A1', s.c0 * kk, s.c1 * kk); x.restore();
+      }
+      B.P.forEach(part);
+      var hk = 1 - pr(t, STOP - .05, STOP + .1); if (hk > 0) { x.save(); x.translate(dx, 0); x.fillRect(1152, 296, 56 * hk, 18); x.restore(); } // the door handle
+      var gone = io(pr(t, STOP, STOP + .3));
+      [['o', B.X.A], ['p', B.X.c]].forEach(function (q) {
+        x.save(); x.translate(dx, 0); letter(q[0]); if (gone < 1) { x.fillStyle = bg; x.beginPath(); x.arc(q[1], B.y2, mix(132, 92, gone), 0, 2 * PI); x.fill(); x.fillStyle = '#fff'; }
+        B.ribbon(x, B.P[KEY[q[0] + '1']].p, W, true, 0, 0); wheel(q[1], B.y2, rot, 1 - gone); x.restore();
+      });
+    }
+    /* t: film time. out: 0 to 1, the opening gives way to the app */
+    o.draw = function (t, away) {
+      away = away || 0; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, o.W, o.H); x.globalAlpha = 1; x.fillStyle = TEAL[o.theme]; x.fillRect(0, 0, o.W, o.H);
+      var z = o.s * (1 + .25 * away * away); x.setTransform(z, 0, 0, z, o.W / 2 - CX * z, o.H / 2 - CY * z); x.fillStyle = '#fff'; x.globalAlpha = 1 - pr(away, .15, .6);
+      if (x.globalAlpha > 0) drawVan(t); x.globalAlpha = 1;
+      if (away > 0) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(o.W / 2, o.H / 2, Math.hypot(o.W, o.H) / 2 * 1.02 * io(pr(away, .2, 1)), 0, 2 * PI); x.fill(); x.globalCompositeOperation = 'source-over'; }
+    };
+    o.end = function () { return 1.85; };
+    return o;
+  }
+  var G = { make: make, TEAL: TEAL };
+/* The opening: plays at every opening for about two seconds, then gives way to the page under it. It never waits for data that is ready.
+   A tap ends it at once. A finger kept on the logo moves the letters. Reduced motion, or anything going wrong: the page opens as before. */
+  var box = document.getElementById('intro'), meta = document.querySelector('meta[name=theme-color]'), watch = null, colour = meta && meta.content, gone = false, raf = 0;
+  function bye() { if (gone) return; gone = true; cancelAnimationFrame(raf); clearTimeout(safe); tintBack(); removeEventListener('keydown', skip, true); removeEventListener('resize', size); if (box && box.parentNode) box.parentNode.removeChild(box); }
+  function tintBack() { if (watch) { watch.disconnect(); watch = null; meta.content = colour; } }
+  var safe = setTimeout(function () {}, 0), skip = function () {}, size = function () {};
+  try {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return bye();
+    var dark = false; try { dark = localStorage.getItem('fcc-theme') === 'dark'; } catch (e) {}
+    var cv = box.firstChild, f = G.make(cv.getContext('2d'), { theme: dark ? 'dark' : 'light' }), END = f.end(), teal = G.TEAL[dark ? 'dark' : 'light'];
+    var clock = 0, last = null, away = -1, press = null, moved = false, tapped = false, holdT = 0, seen = 0;
+    box.style.background = teal;
+    if (meta && window.MutationObserver) { // the strip at the top takes the opening's colour; what the page sets meanwhile is kept and put back
+      var eat = function () { if (meta.content !== teal) { colour = meta.content; meta.content = teal; } };
+      watch = new MutationObserver(eat); meta.content = teal; watch.observe(meta, { attributes: true, attributeFilter: ['content'] });
+    }
+    size = function () { var d = Math.min(window.devicePixelRatio || 1, 3), w = Math.round(box.clientWidth * d), h = Math.round(box.clientHeight * d); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } f.size(w, h, d); f.draw(Math.min(clock, END), Math.max(0, away)); };
+    var ready = function () { var l = document.getElementById('load'); return !l || l.hidden; }; // the app or the sign-in page is up
+    var frame = function (now) {
+      try {
+        var dt = last == null ? 0 : Math.min((now - last) / 1000, .06); last = now; clock += dt; seen += dt; f.step(dt);
+        if (away < 0 && clock >= END && !moved && (tapped || ready() || seen > END + 2.5)) { away = 0; box.style.background = 'none'; box.style.pointerEvents = 'none'; tintBack(); }
+        if (away >= 0) { away += dt / .5; if (away >= 1) return bye(); }
+        f.draw(Math.min(clock, END), Math.max(0, away)); raf = requestAnimationFrame(frame);
+      } catch (e) { bye(); }
+    };
+    var at = function (e) { var k = cv.width / (box.clientWidth || 1); return f.toLogo(e.clientX * k, e.clientY * k); };
+    skip = function () { tapped = true; if (clock < END) clock = END; };
+    box.addEventListener('pointerdown', function (e) { e.stopPropagation(); press = { x: e.clientX, y: e.clientY, e: e }; moved = false; try { box.setPointerCapture(e.pointerId); } catch (x) {} clearTimeout(holdT); holdT = setTimeout(function () { if (press) { moved = true; f.touch(at(press.e)); } }, 170); });
+    box.addEventListener('pointermove', function (e) { if (!press) return; press.e = e; if (!moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) moved = true; if (moved) f.touch(at(e)); });
+    var up = function (e) { if (!press) return; clearTimeout(holdT); var tap = !moved && e.type === 'pointerup'; press = null; moved = false; f.touch(null); if (tap) skip(); };
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    box.addEventListener('click', function (e) { e.stopPropagation(); });
+    addEventListener('keydown', skip, true); addEventListener('resize', size);
+    var guard = function () { safe = setTimeout(function () { if (document.hidden || moved) guard(); else bye(); }, 7000); }; clearTimeout(safe); guard();
+    size(); raf = requestAnimationFrame(frame);
+  } catch (e) { bye(); }
+})();
+</script>
+<!-- the opening: end -->
 <div id="load" class="full login" role="status"><div class="card"><b class="big">Fleet Control Center</b><p id="loadmsg">جاري تحميل البيانات…</p><button class="btn" data-a="ref">إعادة المحاولة</button></div></div>
 <div id="login" class="full login" hidden><button class="ib lng" type="button" data-lang></button><form class="card" id="login-form"><b class="big">Fleet Control Center</b><p data-en="Delivery fleet follow-up">مركز متابعة أسطول التوصيل</p><label for="login-user"><b>المستخدم</b></label><select id="login-user"><option value="ahmed">أحمد</option><option value="malik">المالك</option></select><label for="login-pass"><b>كلمة السر</b></label><input id="login-pass" type="password" autocomplete="current-password" required><button class="btn k" type="submit">دخول</button><p class="msg" id="login-msg" role="alert"></p></form></div>
 <div id="app" hidden>
