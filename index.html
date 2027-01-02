@@ -115,7 +115,7 @@ button.chip{position:relative}button.chip:after{content:"";position:absolute;ins
 .legend{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:13.5px}.legend u{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px}
 .rank,.list{background:var(--card);border-radius:26px;padding:4px 16px}
 .rk,.li{border-top:.5px solid var(--l)}.rk:first-child,.li:first-child{border:0}
-.rk>button{width:100%;border:0;background:none;text-align:start;padding:13px 0;display:block}
+.rk>button:not(.btn){width:100%;border:0;background:none;text-align:start;padding:13px 0;display:block}
 .rk .row b{font-size:16.5px}.rk .v{font:600 18px/1.3 var(--n);white-space:nowrap}
 .track{height:7px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:10px;display:block}.track u{display:block;height:100%;background:var(--y);border-radius:9px}
 .li{display:flex;align-items:center;gap:12px;padding:11px 0}.li .v{font:600 17.5px/1.3 var(--n);white-space:nowrap;direction:ltr}.li a{color:var(--ink);font-weight:600;font-size:13px;text-decoration:none;background:var(--soft);border-radius:99px;padding:7px 11px;line-height:1.3}
@@ -288,8 +288,12 @@ input[type=range]{--y:var(--mid)}.fld:focus-within{box-shadow:inset 0 0 0 2px va
 .car .pt{background:#E6F2F4;color:#0C4851;box-shadow:0 0 0 1.5px #fff,0 2px 8px rgba(16,40,46,.2)}.car .pt.red{background:#D92B24;color:#fff}.car .pt.wh{background:#F4EBD6;color:#4A3B12}.car .pt.on{background:#0C4851;color:#fff}
 .dark .car .pt:not(.red):not(.wh):not(.on){background:#1C3A41;color:#BFE7EC;box-shadow:0 0 0 1.5px rgba(255,255,255,.28),0 2px 8px rgba(0,0,0,.4)}.dark .car .pt.on{background:#9AD6DD;color:#08323A}
 .sn.on{background:#9AD6DD;color:#08323A}.box{--soft:rgba(70,110,118,.14)}.dark .box{--soft:rgba(140,170,176,.18)}
-/* iPhone: room for the one point that a tap on the clock scrolls back (see the script "the clock") */
-@media screen{html.ios{height:calc(100% + 1px);scrollbar-width:none}html.ios::-webkit-scrollbar{display:none}html.ios body{height:100%;overflow:visible}html.ios .scr{overscroll-behavior:contain}}
+/* the page itself scrolls and everything around it is fixed: only then does the iPhone's own tap on the clock go to the top. The fade at both edges is a fixed copy of the background above the page */
+@media screen{html,body{height:auto;min-height:100%}html{scrollbar-width:none}html::-webkit-scrollbar{display:none}body{overflow:visible}html:has(#modal>*){overflow:hidden}
+#app{position:static;overflow:visible}#app:before,#app:after,header.hd,nav,#mapbox{position:fixed}main{position:static}
+.scr{position:relative;inset:auto;overflow:visible;overflow-x:clip;-webkit-mask:none;mask:none}
+#app:after{content:"";inset:0;z-index:5;pointer-events:none;background:linear-gradient(var(--top),transparent 190px),var(--page);--mk:linear-gradient(#000 calc(54px + var(--st)),transparent calc(84px + var(--st)),transparent calc(100% - var(--tab) - var(--nb) - 28px),#000 calc(100% - var(--tab) - var(--nb) + 4px));-webkit-mask:var(--mk);mask:var(--mk)}.onmap #app:after{display:none}
+header.hd{pointer-events:auto}header.hd:before{content:"";position:absolute;inset:calc(-8px - var(--st)) -12px 0;z-index:-1}}
 
 /* ---- the ticks of the alert settings ---- */
 .tk{display:flex;align-items:center;gap:11px;border:0;background:none;color:var(--ink);padding:7px 0;min-height:44px;font:inherit;font-size:15.5px;font-weight:600;text-align:start;width:100%}
@@ -1752,14 +1756,14 @@ function alMark(){var k=Object.assign({},S),o={},now=alSeen(),add1=function(l){l
 var onAlerts=function(){return U.tab==='alerts'&&U.alt!=='lim'&&!U.drv&&!U.rep&&!U.print&&!document.hidden};
 var key='';
 function draw(){if(!B)return;if(!sees())S.view='clean';if(clean()&&U.tab==='alerts')U.tab='numbers';
- R=compute();var v=$('#view'),y=v.scrollTop,sx=all('#view .filt').map(function(e){return e.scrollLeft}),op={};all('#view details[open]').forEach(function(d){op[d.getAttribute('data-drv')||d.getAttribute('data-card')||d.querySelector('summary').textContent]=1});
+ R=compute();var v=$('#view'),pg=document.scrollingElement||document.documentElement,y=pg.scrollTop,sx=all('#view .filt').map(function(e){return e.scrollLeft}),op={};all('#view details[open]').forEach(function(d){op[d.getAttribute('data-drv')||d.getAttribute('data-card')||d.querySelector('summary').textContent]=1});
  var k=[U.tab,U.tab==='alerts'&&U.alt||'',U.drv,U.rep,U.print].join(),same=k===key,isMap=U.tab==='map'&&!U.drv&&!U.rep&&!U.print;key=k;
  document.body.className=(U.dark?'dark':'')+(U.print?' prn':'');$('#loaded').innerHTML=latin(String(B.loaded).slice(5));
  $('#mapbox').hidden=!isMap;v.hidden=isMap;
  if(isMap){v.innerHTML='';mapInit();topUI();dockUI();}
  else{v.innerHTML=U.print&&!U.rep?printScreen():U.rep?reportScreen():U.drv?drvPage():U.tab==='alerts'?(U.alt==='lim'&&sees()?limits():wrap(altBar()+period()+alerts(true))):U.tab==='drivers'?driversTab():U.tab==='numbers'?numbers():more();
-  if(same){v.classList.remove('go');v.scrollTop=y;all('#view .filt').forEach(function(e,i){if(sx[i])e.scrollLeft=sx[i]});all('#view details').forEach(function(d){if(op[d.getAttribute('data-drv')||d.getAttribute('data-card')||d.querySelector('summary').textContent])d.open=true})}
-  else{v.scrollTop=0;v.classList.remove('go');void v.offsetWidth;v.classList.add('go');all('#view .filt').forEach(function(e){var c=e.querySelector('[aria-pressed=true]');if(c)e.scrollLeft=EN?c.offsetLeft-40:c.offsetLeft-e.clientWidth+c.offsetWidth+40})}}
+  if(same){v.classList.remove('go');pg.scrollTop=y;all('#view .filt').forEach(function(e,i){if(sx[i])e.scrollLeft=sx[i]});all('#view details').forEach(function(d){if(op[d.getAttribute('data-drv')||d.getAttribute('data-card')||d.querySelector('summary').textContent])d.open=true})}
+  else{pg.scrollTop=0;v.classList.remove('go');void v.offsetWidth;v.classList.add('go');all('#view .filt').forEach(function(e){var c=e.querySelector('[aria-pressed=true]');if(c)e.scrollLeft=EN?c.offsetLeft-40:c.offsetLeft-e.clientWidth+c.offsetWidth+40})}}
  tint(isMap);U.dirty=false;if(onAlerts()&&!clean())alMark();
  navUI(alNew(R.alerts)+unseen());
  $('#modal').innerHTML=U.modal?(U.edit&&CTL?ctlSheet():filters()):'';if(U.modal&&!U.mo)$('#modal .modal').classList.add('open');U.mo=U.modal;
@@ -1983,7 +1987,7 @@ function zoneTap(e){var z=U.zd;if(z.p.length>=60)return;z.p.push([e.latlng.lat,e
 
 var CACT={
  alt:function(v){U.alt=v;U.more=false;ctlLoad()},more:function(){U.more=true},ctlref:function(){U.ctlErr=false;ctlLoad(true)},
- cpk:function(v){if(!v)U.pk={};else if(U.pk[v])delete U.pk[v];else U.pk[v]=1},cone:function(v){U.pk={};U.pk[v]=1;draw();$('#view').scrollTop=0;return false},
+ cpk:function(v){if(!v)U.pk={};else if(U.pk[v])delete U.pk[v];else U.pk[v]=1},cone:function(v){U.pk={};U.pk[v]=1;draw();window.scrollTo(0,0);return false},
  carlim:function(v){U.pk={};U.pk[keyOf(v)]=1;U.tab='alerts';U.alt='lim';U.car=null;U.rt=null;U.drv=null;ctlLoad()},
  lim:function(v){U.edit=v;U.zpre=null;U.hs=null;U.modal=true},
  ltog:function(v,e){e.setAttribute('aria-pressed',String(e.getAttribute('aria-pressed')!=='true'));return false},
@@ -2010,7 +2014,7 @@ var CACT={
  tk:function(v,e){if(v==='phone'){if(CTL&&CTL.notify)phoneTick(e);return false}var q=v.split('.'),n=ntEdit()[q[0]];n[q[1]]=!n[q[1]];e.setAttribute('aria-checked',String(n[q[1]]));return false},
  ntTest:function(v,e){e.disabled=true;track({what:'pushTest',id:phId()}).then(function(x){e.disabled=false;if(x.ok)return say(true,T('تم الإرسال. الإشعار يصلك خلال لحظات.','Sent. The notification arrives in a moment.'));if(x.error==='sub'){ctlLoad(true);return say(false,T('الموبايل غير مسجل الآن. ضع العلامة من جديد.','This phone is not registered now. Tick the box again.'))}say(false,x.error==='wait'?T('انتظر لحظات ثم حاول مرة أخرى.','Wait a moment, then try again.'):T('لم يتم الإرسال. حاول مرة أخرى.','Not sent. Try again.'))}).catch(function(x){e.disabled=false;say(false,T('لم يتم الإرسال. حاول مرة أخرى.','Not sent. Try again.'))});return false},
  ntSave:function(v,e){var n=ntEdit(),pass=PASS;e.disabled=true;say(true,T('جاري الحفظ…'));call('saveNotify',[{me:n.me,owner:n.owner,fin:n.fin}]).then(function(r){if(pass!==PASS||!CTL)return;e.disabled=false;if(!r.ok)return say(false,ntWords(r.error));ctlAt=Date.now();CTL.notify=r.notify;U.nt=null;U.dirty=false;draw();say(true,T('تم الحفظ.','Saved.'))}).catch(function(x){e.disabled=false;say(false,T('لم يتم الحفظ: ')+x.message)});return false},
- ntGo:function(){U.alt='';U.tab='more';U.drv=null;draw();var b=$('#ntbox');if(b&&b.scrollIntoView){b.scrollIntoView({block:'start'});$('#view').scrollTop-=170}return false},
+ ntGo:function(){U.alt='';U.tab='more';U.drv=null;draw();var b=$('#ntbox');if(b&&b.scrollIntoView){b.scrollIntoView({block:'start'});window.scrollBy(0,-170)}return false},
  znew:function(){zoneOpen(null);return false},zedit:function(v){zoneOpen(zoneOf(v));return false},
  zundo:function(){U.zd.p.pop();zoneDraw();dockUI();return false},
  zcancel:function(){U.zd=null;zoneDraw();U.tab='alerts';U.alt='lim';U.edit='zone';U.modal=true},
@@ -2026,16 +2030,13 @@ document.addEventListener('change',function(ev){if(ev.target.id==='rt-day'&&U.rt
 document.addEventListener('input',function(ev){if(ev.target.id==='zn'&&U.zd)U.zd.n=ev.target.value});
 /* the keyboard of the phone must not cover a sheet */
 if(window.visualViewport)visualViewport.addEventListener('resize',function(){var k=Math.max(0,window.innerHeight-visualViewport.height-visualViewport.offsetTop);document.documentElement.style.setProperty('--kb',(k>80?k:0)+'px')});
-/* the page and its bar stay where they are: whatever the keyboard, a turn of the phone or a return from the background pushed is put back */
-(function(){var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1),rest=ios?1:0,finger=0,quiet=Date.now()+1500,ready=false,held=function(){return Date.now()-finger<1500};
- /* the clock: only a tap on it moves the page to 0 while no finger is on the page, no keyboard is open and the phone has not just turned or come back */
- if(ios){document.documentElement.classList.add('ios');var hush=function(ms){quiet=Math.max(quiet,Date.now()+ms)},up=function(){var b=document.querySelector('#modal .modal>div')||document.querySelector('#view');if(b&&!b.hidden&&b.scrollTop>0){var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;b.scrollTo({top:0,behavior:calm?'auto':'smooth'})}};
-  ['touchstart','touchmove'].forEach(function(n){document.addEventListener(n,function(){finger=Date.now();hush(400)},{passive:true,capture:true})});['touchend','touchcancel'].forEach(function(n){document.addEventListener(n,function(e){finger=e.touches.length?Date.now():0;hush(400);if(!finger)setTimeout(soon,420)},{passive:true,capture:true})});
-  ['focusin','focusout','resize','orientationchange','pageshow','visibilitychange'].forEach(function(n){(n==='visibilitychange'?document:window).addEventListener(n,function(){hush(900)})});
-  window.addEventListener('scroll',function(){if(window.scrollY>=.5){ready=true;return}if(ready&&Date.now()>quiet&&!typing()){ready=false;up()}},{passive:true});
-  window.scrollTo(0,rest);window.addEventListener('load',function(){window.scrollTo(0,rest)})}
- var typing=function(){var e=document.activeElement;return!!e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)},back=function(){var v=window.visualViewport;if(typing()||held()||(v&&v.scale>1.01))return;if(Math.abs(window.scrollY-rest)>=.5||window.scrollX||(v&&v.offsetTop>0))window.scrollTo(0,rest)},soon=function(){[0,120,400].forEach(function(t){setTimeout(back,t)})};
- document.addEventListener('focusout',soon);['resize','orientationchange','pageshow'].forEach(function(n){window.addEventListener(n,soon)});document.addEventListener('visibilitychange',function(){soon();if(!document.hidden&&B&&onAlerts()&&!U.modal&&!U.drag&&!U.dirty)draw()});window.addEventListener('scroll',soon,{passive:true});if(window.visualViewport)visualViewport.addEventListener('resize',soon);
+/* a tap at the top of the screen that is not on a button goes to the top of the page; the clock itself is the phone's own doing */
+$('header.hd').addEventListener('click',function(e){if(e.target.closest('button')||!(window.scrollY>0))return;window.scrollTo({top:0,behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+/* whatever the keyboard, a turn of the phone or a return from the background pushed is put back, so the bar stays where it is */
+(function(){var finger=0,held=function(){return Date.now()-finger<1500};
+ ['touchstart','touchmove'].forEach(function(n){document.addEventListener(n,function(){finger=Date.now()},{passive:true,capture:true})});['touchend','touchcancel'].forEach(function(n){document.addEventListener(n,function(e){finger=e.touches.length?Date.now():0},{passive:true,capture:true})});
+ var typing=function(){var e=document.activeElement;return!!e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)},back=function(){var v=window.visualViewport,y=window.scrollY,end=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);if(typing()||held()||(v&&v.scale>1.01))return;if(window.scrollX||y>end+1||(v&&v.offsetTop>0)){y=Math.min(y,end);window.scrollTo(0,y>0?y-1:1);window.scrollTo(0,y)}},soon=function(){[0,120,400].forEach(function(t){setTimeout(back,t)})};
+ document.addEventListener('focusout',soon);['resize','orientationchange','pageshow'].forEach(function(n){window.addEventListener(n,soon)});document.addEventListener('visibilitychange',function(){soon();if(!document.hidden&&B&&onAlerts()&&!U.modal&&!U.drag&&!U.dirty)draw()});if(window.visualViewport)visualViewport.addEventListener('resize',soon);
  if(window.matchMedia){var q=matchMedia('(prefers-color-scheme: dark)'),f=function(){tint(document.body.classList.contains('onmap'))};if(q.addEventListener)q.addEventListener('change',f)}})();
 
 
