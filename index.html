@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fleet">
-<meta name="theme-color" content="#EBE3D3">
+<meta name="theme-color" content="#183A30">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -308,10 +308,13 @@ header.hd{pointer-events:auto}header.hd:before{content:"";position:absolute;inse
 /* ---- the colours of his picture: the green behind, the dark green, canary and cream. Words on the green are cream and mint; every card is cream with its own set of words. Screen only: paper stays white ---- */
 @media screen{
 :root{--page:#20443A;--head:#183A30;--deep:#14332A;--panel:#2D4F46;--cream:#F1EADB;--sand:#E3DAC6;--canary:#E6BC4E;
---y:var(--canary);--on:#14261E;--k:#F1EADB;--ink:#F4EEE0;--m:#AFCBC0;--l:rgba(175,203,192,.22);--soft:var(--panel);--card:var(--cream);--pale:var(--canary);--pt:#14261E;--mid:#2F6B58;--rt:#FFB0A6;--gt:#8FDDAE;--b:#2F6B58;--top:#EBE3D3;--bar:var(--deep);
+--y:var(--canary);--on:#14261E;--k:#F1EADB;--ink:#F4EEE0;--m:#AFCBC0;--l:rgba(175,203,192,.22);--soft:var(--panel);--card:var(--cream);--pale:var(--canary);--pt:#14261E;--mid:#2F6B58;--rt:#FFB0A6;--gt:#8FDDAE;--b:#2F6B58;--top:#183A30;--bar:var(--deep);
 --lift:0 8px 24px rgba(6,20,14,.28),0 1px 3px rgba(6,20,14,.2)}
-/* the strip behind the phone's clock: a light phone writes its clock in black, so it is cream there and dark green on a dark phone */
-.onmap{--top:#B9D6DF}@media(prefers-color-scheme:dark){:root,.onmap:not(.dark){--top:#183A30}}
+/* the strip behind the phone's clock: the page's green, and the sea of the map on the map. The iPhone (26 and later) paints it from the background-color of the fixed thing at the top centre of the page, if that is over 10px tall, keeps what it found until such a thing is added or removed, and writes the clock in white or black to suit. #cap is that thing; tint() puts a fresh one in when the colour changes */
+.onmap,.onmap:not(.dark){--top:#B8D7DF}#lmap{background:#B8D7DF}.dark #lmap{background:#263A3F}
+#cap{position:fixed;top:0;left:0;right:0;height:12px;z-index:13;background-color:var(--top);-webkit-mask:linear-gradient(#000 6px,transparent 8px);mask:linear-gradient(#000 6px,transparent 8px)}
+/* half a pixel was dropped between two rows on the phone */
+.rk,.li{border-top:1px solid rgba(32,68,58,.1)}
 #app:before,.login:before,.dark #app:before,.dark .login:before,#app:after{background:linear-gradient(var(--head),transparent 190px),linear-gradient(var(--page),var(--page)),var(--top)}
 .card,.ch,.ins,.kpi>div,.rank,.list,.ala,.warn,details.d,.in>.facts div,.in>.btn:not(.y),.modal>div,.box,.zoom,.map .chip,.in>.flds,.in>.fld,.login .lng{--ink:#17291F;--m:#505C51;--l:rgba(32,68,58,.17);--soft:var(--sand);--rt:#B0261D;--gt:#14693A;--pale:#D9E0CF;--pt:#1B4034;color:var(--ink)}
 /* on the green itself */
@@ -337,7 +340,7 @@ nav button{color:var(--m)}nav .pill{background:var(--canary)}nav button[aria-cur
 .in>.row>.ib{background:var(--panel);color:#F1EADB}.in>.row>.plate:not(.red){background:#F1EADB;color:#1B4034}
 /* the night look: the same greens, deeper, and the cards turn dark green with cream words */
 .dark{--page:#0D1B15;--head:#0A1611;--deep:#15291F;--panel:#1F3A2F;--cream:#182F25;--sand:#264336;--card:var(--cream);--soft:var(--panel);--bar:var(--deep);--top:#0A1611;--ink:#F1EADB;--m:#A5BFB3;--l:rgba(165,191,179,.2);--mid:#4E967D;--pale:#2A4A3C;--pt:#F1EADB;--rt:#FF9D92;--gt:#86DBA8;--b:#6FC0A3;--y:var(--canary);--on:#14261E;--k:#F1EADB;--lift:0 8px 26px rgba(0,0,0,.45)}
-.dark.onmap{--top:#0A1611}
+.dark.onmap{--top:#263A3F}.dark .rk:not(:first-child),.dark .li:not(:first-child){border-top-color:rgba(165,191,179,.11)}
 .dark :is(.card,.ch,.ins,.kpi>div,.rank,.list,.ala,.warn,details.d,.in>.facts div,.in>.btn:not(.y),.modal>div,.box,.zoom,.map .chip,.in>.flds,.in>.fld,.login .lng){--ink:#F1EADB;--m:#A5BFB3;--l:rgba(165,191,179,.18);--soft:var(--sand);--rt:#FF9D92;--gt:#86DBA8;--pale:#2A4A3C;--pt:#F1EADB}
 .dark .bg{background:#F1EADB}.dark .plate:not(.red){background:#F1EADB;color:#1B4034}
 .dark .chip[aria-pressed=true],.dark .chip.on,.dark .modal .chip[aria-pressed=true],.dark .btn.k{background:var(--canary);color:#14261E}
@@ -357,7 +360,7 @@ nav button{color:var(--m)}nav .pill{background:var(--canary)}nav button[aria-cur
 <body>
 <!-- the opening: start -->
 <div id="intro" aria-hidden="true"><canvas></canvas></div>
-<style>#intro{position:fixed;inset:0;z-index:99;background:#20443A;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}#intro canvas{display:block;width:100%;height:100%}@media print{#intro{display:none}}</style>
+<style>#intro{position:fixed;inset:0;z-index:99;background:#20443A;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}#intro canvas{display:block;width:100%;height:100%}@media print{#intro,#cap{display:none}}</style>
 <script>
 /* The Balance Group logo as 17 strokes of one width. A van drawn with the same strokes drives in and brakes; its wheels stay as the o and the p, the rest of it and its speed lines bend into the other letters. */
 (function () {
@@ -480,7 +483,7 @@ nav button{color:var(--m)}nav .pill{background:var(--canary)}nav button[aria-cur
         letter(s.l); B.ribbon(x, p, wd, s.closed && kk >= 1 || s.key === 'n1' || s.key === 'A1', s.c0 * kk, s.c1 * kk); x.restore();
       }
       B.P.forEach(part);
-      var hk = 1 - pr(t, STOP - .05, STOP + .1); if (hk > 0) { x.save(); x.translate(dx, 0); x.fillRect(1152, 296, 56 * hk, 18); x.restore(); } // the door handle
+      var hk = 1 - pr(t, STOP - .05, STOP + .1); if (hk > .2) { x.save(); x.translate(dx, 0); x.fillRect(1180 - 28 * hk, 305 - 9 * hk, 56 * hk, 18 * hk); x.restore(); } // the door handle
       var gone = io(pr(t, STOP, STOP + .3));
       [['o', B.X.A], ['p', B.X.c]].forEach(function (q) {
         x.save(); x.translate(dx, 0); letter(q[0]); if (gone < 1) { x.fillStyle = bg; x.beginPath(); x.arc(q[1], B.y2, mix(132, 92, gone), 0, 2 * PI); x.fill(); x.fillStyle = '#fff'; }
@@ -538,6 +541,7 @@ nav button{color:var(--m)}nav .pill{background:var(--canary)}nav button[aria-cur
 })();
 </script>
 <!-- the opening: end -->
+<div id="cap" aria-hidden="true"></div>
 <div id="load" class="full login" role="status"><div class="card"><b class="big">Fleet Control Center</b><p id="loadmsg">جاري تحميل البيانات…</p><button class="btn" data-a="ref">إعادة المحاولة</button></div></div>
 <div id="login" class="full login" hidden><button class="ib lng" type="button" data-lang></button><form class="card" id="login-form"><b class="big">Fleet Control Center</b><p data-en="Delivery fleet follow-up">مركز متابعة أسطول التوصيل</p><label for="login-user"><b>المستخدم</b></label><select id="login-user"><option value="ahmed">أحمد</option><option value="malik">المالك</option></select><label for="login-pass"><b>كلمة السر</b></label><input id="login-pass" type="password" autocomplete="current-password" required><button class="btn k" type="submit">دخول</button><p class="msg" id="login-msg" role="alert"></p></form></div>
 <div id="app" hidden>
@@ -1794,7 +1798,7 @@ function printScreen(){var w=S.view,k;U.rep=U.month||defMonth();k=repSet();if(U.
 function filters(){var o=function(v,t,c){return'<option value="'+esc(v)+'"'+(String(c)===String(v)?' selected':'')+'>'+esc(t)+'</option>'};
  return T('<div class="modal" data-a="closem"><div data-a="stay"><div class="row"><h2 class="g">الفلاتر</h2><button class="x" data-a="closem" aria-label="اقفل">')+ic(IC.x)+T('</button></div><label class="fld">السواق<select data-f="driver">')+o('',T('كل السواقين'),S.driver)+B.drivers.map(function(d){return o(d,d,S.driver)}).join('')+T('</select></label><label class="fld">الشركة<select data-f="company">')+o('',T('كل الشركات'),S.company)+CKEYS.map(function(k){return o(k,COMP[k],S.company)}).join('')+T('</select></label><label class="fld">سعر اللتر (فقط لتعبئة بلا سعر في تقرير أولى)<select data-f="price">')+[85,105,110].map(function(p){return o(p,p+T(' فلس'),S.price)}).join('')+'</select></label>'+(sees()?T('<label class="fld">طريقة العرض<select data-f="view">')+o('full',T('متابعتي (مع التنبيهات)'),S.view)+o('clean',T('نسخة الإدارة (بدون تنبيهات)'),S.view)+'</select></label>':'')+T('<div class="btns"><button class="btn" data-a="reset">رجوع للوضع الأساسي</button><button class="btn y" data-a="closem">تم</button></div></div></div>')}
 var TABS;word(function(){TABS=[['map',T('الخريطة')],['alerts',T('التنبيهات')],['drivers',T('السواقين')],['numbers',T('الأرقام')],['more',T('الإدارة')]]});
-var tint=function(map){var m=document.querySelector('meta[name=theme-color]');document.body.classList.toggle('onmap',!!map);if(m)m.content=getComputedStyle(document.body).getPropertyValue('--top').trim()||'#EBE3D3'};
+var tint=function(map){var m=document.querySelector('meta[name=theme-color]');document.body.classList.toggle('onmap',!!map);var c=getComputedStyle(document.body).getPropertyValue('--top').trim()||'#183A30',k=document.getElementById('cap'),n;if(m)m.content=c;if(k&&k.getAttribute('data-c')!==c){n=k.cloneNode(false);n.setAttribute('data-c',c);n.style.backgroundColor=c;k.parentNode.replaceChild(n,k)}};
 /* the alerts that were on this phone the last time the Alerts tab was opened; the number on the tab counts the others. The list itself never changes */
 var alKey=function(a){return a.id==='fpk'?'fpk|'+a.name+'|'+a.date.slice(0,7):a.id+'|'+a.date+'|'+a.name},alSeen=function(){try{return JSON.parse(localStorage.getItem('fcc-al'))||{}}catch(e){return{}}},
  alNew=function(l){var o=alSeen(),n=0;l.forEach(function(a){if(!o[alKey(a)])n++});return n};
@@ -2079,7 +2083,7 @@ document.addEventListener('input',function(ev){if(ev.target.id==='zn'&&U.zd)U.zd
 /* the keyboard of the phone must not cover a sheet */
 if(window.visualViewport)visualViewport.addEventListener('resize',function(){var k=Math.max(0,window.innerHeight-visualViewport.height-visualViewport.offsetTop);document.documentElement.style.setProperty('--kb',(k>80?k:0)+'px')});
 /* a tap at the top of the screen that is not on a button goes to the top of the page; the clock itself is the phone's own doing */
-$('header.hd').addEventListener('click',function(e){if(e.target.closest('button')||!(window.scrollY>0))return;window.scrollTo({top:0,behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+document.addEventListener('click',function(e){if(!e.target.closest('header.hd,#cap')||e.target.closest('button')||!(window.scrollY>0))return;window.scrollTo({top:0,behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 /* whatever the keyboard, a turn of the phone or a return from the background pushed is put back, so the bar stays where it is */
 (function(){var finger=0,held=function(){return Date.now()-finger<1500};
  ['touchstart','touchmove'].forEach(function(n){document.addEventListener(n,function(){finger=Date.now()},{passive:true,capture:true})});['touchend','touchcancel'].forEach(function(n){document.addEventListener(n,function(e){finger=e.touches.length?Date.now():0},{passive:true,capture:true})});
