@@ -1,5 +1,5 @@
 /* Keeps the app's own files on the device, so it opens at once; a newer copy is fetched in the background for the next opening. Data requests never pass through here. */
-var CACHE = 'fcc-v10', FILES = ['./', 'leaflet/leaflet.js', 'leaflet/leaflet.css', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
+var CACHE = 'fcc-v11', FILES = ['./', 'leaflet/leaflet.js', 'leaflet/leaflet.css', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, {cache: 'reload'}); })); }).then(function () { return self.skipWaiting(); }));
 });
