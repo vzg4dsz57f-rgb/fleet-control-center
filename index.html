@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fleet">
-<meta name="theme-color" content="#F7E3A3">
+<meta name="theme-color" content="#EBE3D3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -304,12 +304,60 @@ header.hd{pointer-events:auto}header.hd:before{content:"";position:absolute;inse
 .who{padding:10px 0 6px}.who+.who{border-top:.5px solid var(--l)}
 .list .who .fld{background:var(--soft);border-radius:16px;min-height:46px;padding:0 14px}.list .who .fld input{min-height:44px;font-size:16px;text-align:left}[dir=ltr] .list .who .fld input{text-align:right}.who .fld input::placeholder{color:var(--m);font-weight:400;opacity:.75}
 .tk2{display:flex;gap:8px;padding:2px 4px 0}.tk2 .tk{flex:1}
+
+/* ---- the colours of his picture: the green behind, the dark green, canary and cream. Words on the green are cream and mint; every card is cream with its own set of words. Screen only: paper stays white ---- */
+@media screen{
+:root{--page:#20443A;--head:#183A30;--deep:#14332A;--panel:#2D4F46;--cream:#F1EADB;--sand:#E3DAC6;--canary:#E6BC4E;
+--y:var(--canary);--on:#14261E;--k:#F1EADB;--ink:#F4EEE0;--m:#AFCBC0;--l:rgba(175,203,192,.22);--soft:var(--panel);--card:var(--cream);--pale:var(--canary);--pt:#14261E;--mid:#2F6B58;--rt:#FFB0A6;--gt:#8FDDAE;--b:#2F6B58;--top:#EBE3D3;--bar:var(--deep);
+--lift:0 8px 24px rgba(6,20,14,.28),0 1px 3px rgba(6,20,14,.2)}
+/* the strip behind the phone's clock: a light phone writes its clock in black, so it is cream there and dark green on a dark phone */
+.onmap{--top:#B9D6DF}@media(prefers-color-scheme:dark){:root,.onmap:not(.dark){--top:#183A30}}
+#app:before,.login:before,.dark #app:before,.dark .login:before,#app:after{background:linear-gradient(var(--head),transparent 190px),linear-gradient(var(--page),var(--page)),var(--top)}
+.card,.ch,.ins,.kpi>div,.rank,.list,.ala,.warn,details.d,.in>.facts div,.in>.btn:not(.y),.modal>div,.box,.zoom,.map .chip,.in>.flds,.in>.fld,.login .lng{--ink:#17291F;--m:#505C51;--l:rgba(32,68,58,.17);--soft:var(--sand);--rt:#B0261D;--gt:#14693A;--pale:#D9E0CF;--pt:#1B4034;color:var(--ink)}
+/* on the green itself */
+.chip{background:var(--panel)}.chip[aria-pressed=true],.chip.on{background:var(--canary);color:#14261E}
+.card .chip,.list .chip,.modal .chip,.bd .chip{background:var(--sand)}.card .chip[aria-pressed=true],.modal .chip[aria-pressed=true],.chip.pk[aria-pressed=true]{background:var(--canary);color:#14261E}
+.hd .cap,nav{--card:transparent;box-shadow:inset 0 0 0 .5px rgba(175,203,192,.2),var(--lift)}
+nav button{color:var(--m)}nav .pill{background:var(--canary)}nav button[aria-current=page]{color:#14261E}
+.bg{background:var(--cream);color:#1B4034}
+.plate:not(.red){background:#20443A;color:#F4EEE0}
+.btn.y,.btn.k{background:var(--canary);color:#14261E}
+.btns .btn.y[data-a=view],.btns .btn.y[data-a=alt]{background:var(--cream);color:#1B4034}.card .btns .btn.y[data-a=view]{background:#20443A;color:#F4EEE0}
+.time>button{background:var(--canary);color:#14261E}
+.box{--soft:var(--sand);background:#F1EADB;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--lift)}.zoom{background:var(--cream);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--lift)}
+.map .chip{background:rgba(241,234,219,.96);color:#17291F}
+.bars s{background:rgba(47,107,88,.3)}.bars .hi s{background:var(--canary)}.track u{background:#2F6B58}
+.kpi>.wide:not(.sl){color:var(--ink)}
+.modal>div{background:#EBE3D1}.modal .fld{background:#F8F3E7}
+.hero{background:#C4342A}.story{background:#C4342A}.plate.red{background:#C4342A}
+.car .pt{background:#F1EADB;color:#1B4034;box-shadow:0 0 0 1.5px #fff,0 2px 8px rgba(6,20,14,.3)}.car .pt.wh{background:#E3DAC6;color:#3A3A20}.car .pt.on{background:#14332A;color:#E6BC4E}
+.sn{background:#14332A}.sn.on{background:#E6BC4E;color:#14261E}
+.login .card{background:var(--cream);-webkit-backdrop-filter:none;backdrop-filter:none}.login .lng{background:var(--cream)}
+.tk[aria-checked=true] i{background:#20443A}.fld:focus-within{box-shadow:inset 0 0 0 2px #2F6B58}
+.in>.row>.ib{background:var(--panel);color:#F1EADB}.in>.row>.plate:not(.red){background:#F1EADB;color:#1B4034}
+/* the night look: the same greens, deeper, and the cards turn dark green with cream words */
+.dark{--page:#0D1B15;--head:#0A1611;--deep:#15291F;--panel:#1F3A2F;--cream:#182F25;--sand:#264336;--card:var(--cream);--soft:var(--panel);--bar:var(--deep);--top:#0A1611;--ink:#F1EADB;--m:#A5BFB3;--l:rgba(165,191,179,.2);--mid:#4E967D;--pale:#2A4A3C;--pt:#F1EADB;--rt:#FF9D92;--gt:#86DBA8;--b:#6FC0A3;--y:var(--canary);--on:#14261E;--k:#F1EADB;--lift:0 8px 26px rgba(0,0,0,.45)}
+.dark.onmap{--top:#0A1611}
+.dark :is(.card,.ch,.ins,.kpi>div,.rank,.list,.ala,.warn,details.d,.in>.facts div,.in>.btn:not(.y),.modal>div,.box,.zoom,.map .chip,.in>.flds,.in>.fld,.login .lng){--ink:#F1EADB;--m:#A5BFB3;--l:rgba(165,191,179,.18);--soft:var(--sand);--rt:#FF9D92;--gt:#86DBA8;--pale:#2A4A3C;--pt:#F1EADB}
+.dark .bg{background:#F1EADB}.dark .plate:not(.red){background:#F1EADB;color:#1B4034}
+.dark .chip[aria-pressed=true],.dark .chip.on,.dark .modal .chip[aria-pressed=true],.dark .btn.k{background:var(--canary);color:#14261E}
+.dark .card .chip.on:not([aria-pressed=true]){background:var(--sand);color:var(--ink)}
+.dark .btns .btn.y[data-a=view],.dark .btns .btn.y[data-a=alt],.dark .card .btns .btn.y[data-a=view]{background:#F1EADB;color:#1B4034}
+.dark .box{--soft:var(--sand);background:var(--cream)}.dark .map .chip{background:#182F25;color:#F1EADB}
+.dark .bars s{background:rgba(120,178,154,.34)}.dark .bars .hi s{background:var(--canary)}.dark .track u{background:var(--mid)}
+.dark .modal>div{background:#15291F}.dark .modal .fld,.dark .modal .chip{background:var(--sand)}
+.dark .car .pt:not(.red):not(.wh):not(.on){background:#F1EADB;color:#1B4034}.dark .car .pt.on{background:#14332A;color:#E6BC4E}
+.dark .tk[aria-checked=true] i{background:#4E967D}
+/* dates read 2 Jan 2027 inside Arabic too */
+.fld input::-webkit-date-and-time-value{direction:ltr;unicode-bidi:isolate}
+.fld input::-webkit-datetime-edit{direction:ltr;unicode-bidi:isolate}
+}
 </style>
 </head>
 <body>
 <!-- the opening: start -->
 <div id="intro" aria-hidden="true"><canvas></canvas></div>
-<style>#intro{position:fixed;inset:0;z-index:99;background:#0C4851;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}#intro canvas{display:block;width:100%;height:100%}@media print{#intro{display:none}}</style>
+<style>#intro{position:fixed;inset:0;z-index:99;background:#20443A;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}#intro canvas{display:block;width:100%;height:100%}@media print{#intro{display:none}}</style>
 <script>
 /* The Balance Group logo as 17 strokes of one width. A van drawn with the same strokes drives in and brakes; its wheels stay as the o and the p, the rest of it and its speed lines bend into the other letters. */
 (function () {
@@ -345,7 +393,7 @@ header.hd{pointer-events:auto}header.hd:before{content:"";position:absolute;inse
   }
   var B = { P: P, N: N, W: W, R: R, X: X, y1: y1, y2: y2, arc: arc, line: line, even: even, ribbon: ribbon };
   var CX = 853, CY = 304.5;
-  var TEAL = { light: '#0C4851', dark: '#08323A' };
+  var TEAL = { light: '#20443A', dark: '#0D1B15' };
   function cl(v, a, b) { return v < a ? a : v > b ? b : v; }
   function pr(t, a, b) { return cl((t - a) / (b - a), 0, 1); }
   function io(k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
@@ -1746,7 +1794,7 @@ function printScreen(){var w=S.view,k;U.rep=U.month||defMonth();k=repSet();if(U.
 function filters(){var o=function(v,t,c){return'<option value="'+esc(v)+'"'+(String(c)===String(v)?' selected':'')+'>'+esc(t)+'</option>'};
  return T('<div class="modal" data-a="closem"><div data-a="stay"><div class="row"><h2 class="g">الفلاتر</h2><button class="x" data-a="closem" aria-label="اقفل">')+ic(IC.x)+T('</button></div><label class="fld">السواق<select data-f="driver">')+o('',T('كل السواقين'),S.driver)+B.drivers.map(function(d){return o(d,d,S.driver)}).join('')+T('</select></label><label class="fld">الشركة<select data-f="company">')+o('',T('كل الشركات'),S.company)+CKEYS.map(function(k){return o(k,COMP[k],S.company)}).join('')+T('</select></label><label class="fld">سعر اللتر (فقط لتعبئة بلا سعر في تقرير أولى)<select data-f="price">')+[85,105,110].map(function(p){return o(p,p+T(' فلس'),S.price)}).join('')+'</select></label>'+(sees()?T('<label class="fld">طريقة العرض<select data-f="view">')+o('full',T('متابعتي (مع التنبيهات)'),S.view)+o('clean',T('نسخة الإدارة (بدون تنبيهات)'),S.view)+'</select></label>':'')+T('<div class="btns"><button class="btn" data-a="reset">رجوع للوضع الأساسي</button><button class="btn y" data-a="closem">تم</button></div></div></div>')}
 var TABS;word(function(){TABS=[['map',T('الخريطة')],['alerts',T('التنبيهات')],['drivers',T('السواقين')],['numbers',T('الأرقام')],['more',T('الإدارة')]]});
-var tint=function(map){var m=document.querySelector('meta[name=theme-color]');document.body.classList.toggle('onmap',!!map);if(m)m.content=getComputedStyle(document.body).getPropertyValue('--top').trim()||'#F7E3A3'};
+var tint=function(map){var m=document.querySelector('meta[name=theme-color]');document.body.classList.toggle('onmap',!!map);if(m)m.content=getComputedStyle(document.body).getPropertyValue('--top').trim()||'#EBE3D3'};
 /* the alerts that were on this phone the last time the Alerts tab was opened; the number on the tab counts the others. The list itself never changes */
 var alKey=function(a){return a.id==='fpk'?'fpk|'+a.name+'|'+a.date.slice(0,7):a.id+'|'+a.date+'|'+a.name},alSeen=function(){try{return JSON.parse(localStorage.getItem('fcc-al'))||{}}catch(e){return{}}},
  alNew=function(l){var o=alSeen(),n=0;l.forEach(function(a){if(!o[alKey(a)])n++});return n};
@@ -1978,7 +2026,7 @@ function rtDock(){var q=U.rt,d=q.d,t=B.today;
 function zoneOpen(z){stopPlay();U.zd=z?{id:z.id,n:z.n,p:z.p.map(function(q){return q.slice()})}:{id:null,n:'',p:[]};U.rt=null;U.modal=false;U.edit=null;U.tab='map';U.drv=null;U.day=null;U.car=null;draw();zoneDraw();
  if(z&&M)M.fitBounds(L.latLngBounds(z.p),{paddingTopLeft:[50,150],paddingBottomRight:[60,Math.min(420,(($('#dock')||{}).offsetHeight||260)+104)],maxZoom:16,animate:false})}
 function zoneDraw(){if(!M)return;if(ZL){ZL.remove();ZL=null}var z=U.zd,show=!z&&!U.rt&&U.car&&CTL&&sees()&&!clean()?(rule(keyOf(U.car)).zone||[]).map(zoneOf).filter(Boolean):[];if(!z&&!show.length)return;ZL=L.layerGroup().addTo(M);
- var poly=function(p,f){return L.polygon(p,{color:'#0C4851',weight:2.5,fillColor:'#3D8791',fillOpacity:f,interactive:false}).addTo(ZL)};
+ var poly=function(p,f){return L.polygon(p,{color:'#14332A',weight:2.5,fillColor:'#2F6B58',fillOpacity:f,interactive:false}).addTo(ZL)};
  if(!z)return show.forEach(function(q){poly(q.p,.18)});
  if(CTL)CTL.rules.zones.forEach(function(q){if(q.id!==z.id)L.polygon(q.p,{color:'#55555c',weight:1.5,dashArray:'5 5',fillOpacity:.05,interactive:false}).addTo(ZL)});
  var P=poly(z.p,.3);z.p.forEach(function(q,i){L.marker(q,{draggable:true,icon:L.divIcon({className:'',html:'<div class="zp"></div>',iconSize:[0,0]}),zIndexOffset:3000}).on('drag',function(e){var a=e.target.getLatLng();z.p[i]=[a.lat,a.lng];P.setLatLngs(z.p)}).on('click',function(e){L.DomEvent.stopPropagation(e)}).addTo(ZL)})}
