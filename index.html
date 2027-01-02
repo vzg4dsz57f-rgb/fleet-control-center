@@ -288,6 +288,8 @@ input[type=range]{--y:var(--mid)}.fld:focus-within{box-shadow:inset 0 0 0 2px va
 .car .pt{background:#E6F2F4;color:#0C4851;box-shadow:0 0 0 1.5px #fff,0 2px 8px rgba(16,40,46,.2)}.car .pt.red{background:#D92B24;color:#fff}.car .pt.wh{background:#F4EBD6;color:#4A3B12}.car .pt.on{background:#0C4851;color:#fff}
 .dark .car .pt:not(.red):not(.wh):not(.on){background:#1C3A41;color:#BFE7EC;box-shadow:0 0 0 1.5px rgba(255,255,255,.28),0 2px 8px rgba(0,0,0,.4)}.dark .car .pt.on{background:#9AD6DD;color:#08323A}
 .sn.on{background:#9AD6DD;color:#08323A}.box{--soft:rgba(70,110,118,.14)}.dark .box{--soft:rgba(140,170,176,.18)}
+/* iPhone: room for the one point that a tap on the clock scrolls back (see the script "the clock") */
+@media screen{html.ios{height:calc(100% + 1px);scrollbar-width:none}html.ios::-webkit-scrollbar{display:none}html.ios body{height:100%;overflow:visible}html.ios .scr{overscroll-behavior:contain}}
 </style>
 </head>
 <body>
@@ -1188,12 +1190,12 @@ function compute() {
   days.forEach(function (d) {
     if (d.type === 'Other' || !inR(d.date) || (who && d.name !== who)) return;
     var lost = /signal/i.test(d.note);
-    if (lost) al.push({date: d.date, name: d.name, kind: T('انقطاع إشارة GPS'), detail: d.last ? T('آخر إشارة ') + d.last : ''});
-    if (!lost && !d.live && d.km === 0 && d.fills > 0) al.push({date: d.date, name: d.name, kind: T('تعبئة بدون حركة'), detail: d.fuel + T(' د.ك والعدّاد صفر كم')});
-    if (d.fills > LIM.fillsPerDay) al.push({date: d.date, name: d.name, kind: T('تعبئات كثيرة في يوم'), detail: d.fills + T(' تعبئات بمجموع ') + d.fuel + T(' د.ك')});
+    if (lost) al.push({id: 'gps', date: d.date, name: d.name, kind: T('انقطاع إشارة GPS'), detail: d.last ? T('آخر إشارة ') + d.last : ''});
+    if (!lost && !d.live && d.km === 0 && d.fills > 0) al.push({id: 'still', date: d.date, name: d.name, kind: T('تعبئة بدون حركة'), detail: d.fuel + T(' د.ك والعدّاد صفر كم')});
+    if (d.fills > LIM.fillsPerDay) al.push({id: 'many', date: d.date, name: d.name, kind: T('تعبئات كثيرة في يوم'), detail: d.fills + T(' تعبئات بمجموع ') + d.fuel + T(' د.ك')});
   });
-  B.fuel.forEach(function (f) { if (inR(f.date) && (!who || f.name === who) && f.kd > LIM.bigFillKd) al.push({date: f.date, name: f.name, kind: T('تعبئة كبيرة'), detail: f.kd + T(' د.ك الساعة ') + f.time}); });
-  r.sel.forEach(function (x) { if (x.daysG >= LIM.effMinDays && x.fpk != null && r.fleetFpk && x.fpk > LIM.effFactor * r.fleetFpk) al.push({date: rg.to, name: x.name, kind: T('بنزين الكيلو أعلى من المعتاد'), detail: x.fpk + T(' فلس/كم مقابل ') + r.fleetFpk + T(' لوسيط الفريق')}); });
+  B.fuel.forEach(function (f) { if (inR(f.date) && (!who || f.name === who) && f.kd > LIM.bigFillKd) al.push({id: 'big' + f.time, date: f.date, name: f.name, kind: T('تعبئة كبيرة'), detail: f.kd + T(' د.ك الساعة ') + f.time}); });
+  r.sel.forEach(function (x) { if (x.daysG >= LIM.effMinDays && x.fpk != null && r.fleetFpk && x.fpk > LIM.effFactor * r.fleetFpk) al.push({id: 'fpk', date: rg.to, name: x.name, kind: T('بنزين الكيلو أعلى من المعتاد'), detail: x.fpk + T(' فلس/كم مقابل ') + r.fleetFpk + T(' لوسيط الفريق')}); });
   r.alerts = al.sort(function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : 0; });
   /* bus, fills, card balances */
   var bus = {};
@@ -1433,6 +1435,13 @@ function filters(){var o=function(v,t,c){return'<option value="'+esc(v)+'"'+(Str
  return T('<div class="modal" data-a="closem"><div data-a="stay"><div class="row"><h2 class="g">الفلاتر</h2><button class="x" data-a="closem" aria-label="اقفل">')+ic(IC.x)+T('</button></div><label class="fld">السواق<select data-f="driver">')+o('',T('كل السواقين'),S.driver)+B.drivers.map(function(d){return o(d,d,S.driver)}).join('')+T('</select></label><label class="fld">الشركة<select data-f="company">')+o('',T('كل الشركات'),S.company)+CKEYS.map(function(k){return o(k,COMP[k],S.company)}).join('')+T('</select></label><label class="fld">سعر لتر البنزين<select data-f="price">')+[85,105,110].map(function(p){return o(p,p+T(' فلس'),S.price)}).join('')+'</select></label>'+(sees()?T('<label class="fld">طريقة العرض<select data-f="view">')+o('full',T('متابعتي (مع التنبيهات)'),S.view)+o('clean',T('نسخة الإدارة (بدون تنبيهات)'),S.view)+'</select></label>':'')+T('<div class="btns"><button class="btn" data-a="reset">رجوع للوضع الأساسي</button><button class="btn y" data-a="closem">تم</button></div></div></div>')}
 var TABS;word(function(){TABS=[['map',T('الخريطة')],['alerts',T('التنبيهات')],['drivers',T('السواقين')],['numbers',T('الأرقام')],['more',T('الإدارة')]]});
 var tint=function(map){var m=document.querySelector('meta[name=theme-color]');document.body.classList.toggle('onmap',!!map);if(m)m.content=getComputedStyle(document.body).getPropertyValue('--top').trim()||'#F7E3A3'};
+/* the alerts that were on this phone the last time the Alerts tab was opened; the number on the tab counts the others. The list itself never changes */
+var alKey=function(a){return a.id==='fpk'?'fpk|'+a.name+'|'+a.date.slice(0,7):a.id+'|'+a.date+'|'+a.name},alSeen=function(){try{return JSON.parse(localStorage.getItem('fcc-al'))||{}}catch(e){return{}}},
+ alNew=function(l){var o=alSeen(),n=0;l.forEach(function(a){if(!o[alKey(a)])n++});return n};
+function alMark(){var k=Object.assign({},S),o={},now=alSeen(),add1=function(l){l.forEach(function(a){o[alKey(a)]=1})};add1(R.alerts);
+ if(!U.alAll||U.alAll.raw!==RAW){var all1={raw:RAW,l:[]};S.driver='';S.company='';['all','month','prevmonth','last7'].forEach(function(p){S.period=p;try{all1.l=all1.l.concat(compute().alerts)}catch(e){}});Object.assign(S,k);U.alAll=all1}   /* whatever the filters show later was known today */
+ add1(U.alAll.l);if(Object.keys(o).every(function(q){return now[q]}))return;Object.keys(now).slice(-400).forEach(function(q){o[q]=1});try{localStorage.setItem('fcc-al',JSON.stringify(o))}catch(e){}}
+var onAlerts=function(){return U.tab==='alerts'&&U.alt!=='lim'&&!U.drv&&!U.rep&&!U.print&&!document.hidden};
 var key='';
 function draw(){if(!B)return;if(!sees())S.view='clean';if(clean()&&U.tab==='alerts')U.tab='numbers';
  R=compute();var v=$('#view'),y=v.scrollTop,sx=all('#view .filt').map(function(e){return e.scrollLeft}),op={};all('#view details[open]').forEach(function(d){op[d.getAttribute('data-drv')||d.getAttribute('data-card')||d.querySelector('summary').textContent]=1});
@@ -1443,8 +1452,8 @@ function draw(){if(!B)return;if(!sees())S.view='clean';if(clean()&&U.tab==='aler
  else{v.innerHTML=U.print&&!U.rep?printScreen():U.rep?reportScreen():U.drv?drvPage():U.tab==='alerts'?(U.alt==='lim'&&sees()?limits():wrap(altBar()+period()+alerts(true))):U.tab==='drivers'?driversTab():U.tab==='numbers'?numbers():more();
   if(same){v.classList.remove('go');v.scrollTop=y;all('#view .filt').forEach(function(e,i){if(sx[i])e.scrollLeft=sx[i]});all('#view details').forEach(function(d){if(op[d.getAttribute('data-drv')||d.getAttribute('data-card')||d.querySelector('summary').textContent])d.open=true})}
   else{v.scrollTop=0;v.classList.remove('go');void v.offsetWidth;v.classList.add('go');all('#view .filt').forEach(function(e){var c=e.querySelector('[aria-pressed=true]');if(c)e.scrollLeft=EN?c.offsetLeft-40:c.offsetLeft-e.clientWidth+c.offsetWidth+40})}}
- tint(isMap);U.dirty=false;var n=R.alerts.length;
- navUI(n+unseen());
+ tint(isMap);U.dirty=false;if(onAlerts()&&!clean())alMark();
+ navUI(alNew(R.alerts)+unseen());
  $('#modal').innerHTML=U.modal?(U.edit&&CTL?ctlSheet():filters()):'';if(U.modal&&!U.mo)$('#modal .modal').classList.add('open');U.mo=U.modal;
  if(isMap&&M){M.invalidateSize();if(!U.fit&&!U.rt&&!U.zd){U.fit=true;fitAll()}markers();rtDraw();zoneDraw()}}   /* after the bar below is drawn, so the height is the real one */
 
@@ -1574,12 +1583,12 @@ function ctlLoad(force){if(!B||!PASS||!sees()||ctlBusy||(!force&&Date.now()-ctlA
  }).catch(function(){ctlBusy=false;if(!CTL){U.ctlErr=true;ctlUI()}})}
 function ctlStatus(){var pass=PASS;track({what:'status'}).then(function(x){if(pass!==PASS||!CTL||!x.ok||!x.odo)return;CTL.at=x.at;CTL.wia=x.wia;CTL.odo=x.odo;ctlUI()}).catch(function(){})}
 var newest=function(){return CTL?CTL.alerts.reduce(function(m,a){return Math.max(m,a.u)},0):0},unseen=function(){if(!CTL||clean())return 0;var s=0;try{s=+localStorage.getItem('fcc-seen')||0}catch(e){}return CTL.alerts.filter(function(a){return a.u>s}).length};
-function ctlUI(){if(!B||!R)return;if(U.tab==='alerts'&&!U.drv&&!U.rep&&!U.print&&!U.modal&&!U.drag)draw();else navUI(R.alerts.length+unseen())}
+function ctlUI(){if(!B||!R)return;if(U.tab==='alerts'&&!U.drv&&!U.rep&&!U.print&&!U.modal&&!U.drag)draw();else navUI(alNew(R.alerts)+unseen())}
 
 /* the alerts of these limits, in the chosen period */
 function ctlAlerts(){if(!CTL){return U.ctlErr?T('<div class="al"><h3>إنذارات الحدود</h3><div class="card"><span>تعذر تحميل إنذارات الحدود.</span><button class="btn" data-a="ctlref">إعادة المحاولة</button></div></div>'):''}
  var A=CTL.alerts.filter(function(a){var d=a.time.slice(0,10);return d>=R.rg.from&&d<=R.rg.to&&(!S.driver||a.name===S.driver)}),n=U.more?A.length:30,any=Object.keys(CTL.rules.cars).length;
- if(A.length)try{localStorage.setItem('fcc-seen',Math.max(newest(),+localStorage.getItem('fcc-seen')||0))}catch(e){}
+ if(CTL.alerts.length&&!document.hidden)try{localStorage.setItem('fcc-seen',Math.max(newest(),+localStorage.getItem('fcc-seen')||0))}catch(e){}
  return T('<div class="al"><h3>إنذارات الحدود</h3>')+(A.length?A.slice(0,n).map(function(a){return'<button class="ala" data-a="rt" data-v="'+esc(a.key+'|'+a.time.slice(0,10))+'"><span class="g"><b>'+esc(a.name)+': '+esc(KIND[a.k]||a.k)+'</b><small>'+esc(alertT(a.d))+'</small></span><time>'+sday(a.time.slice(0,10))+'<br>'+latin(a.time.slice(11))+'</time></button>'}).join(''):'<div class="card"><span>'+(any?T('لا توجد إنذارات في هذه الفترة'):owner()?T('لم تحدد أي حد بعد'):T('لا توجد حدود محددة بعد'))+'</span>'+(any||!owner()?'':T('<button class="btn y" data-a="alt" data-v="lim">حدود السيارات</button>'))+'</div>')+'</div>'+(A.length>n?T('<button class="btn" data-a="more">عرض الكل (')+A.length+')</button>':'')}
 var altBar=function(){return sees()&&!clean()?'<div class="btns"><button class="btn'+(U.alt==='lim'?'':' y')+T('" data-a="alt" data-v="">التنبيهات</button><button class="btn')+(U.alt==='lim'?' y':'')+T('" data-a="alt" data-v="lim">حدود السيارات</button></div>'):''};
 
@@ -1707,8 +1716,15 @@ document.addEventListener('input',function(ev){if(ev.target.id==='zn'&&U.zd)U.zd
 /* the keyboard of the phone must not cover a sheet */
 if(window.visualViewport)visualViewport.addEventListener('resize',function(){var k=Math.max(0,window.innerHeight-visualViewport.height-visualViewport.offsetTop);document.documentElement.style.setProperty('--kb',(k>80?k:0)+'px')});
 /* the page and its bar stay where they are: whatever the keyboard, a turn of the phone or a return from the background pushed is put back */
-(function(){var typing=function(){var e=document.activeElement;return!!e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)},back=function(){var v=window.visualViewport;if(typing()||(v&&v.scale>1.01))return;if(window.scrollY||window.scrollX||(v&&v.offsetTop>0))window.scrollTo(0,0)},soon=function(){[0,120,400].forEach(function(t){setTimeout(back,t)})};
- document.addEventListener('focusout',soon);['resize','orientationchange','pageshow'].forEach(function(n){window.addEventListener(n,soon)});document.addEventListener('visibilitychange',soon);window.addEventListener('scroll',soon,{passive:true});if(window.visualViewport)visualViewport.addEventListener('resize',soon);
+(function(){var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1),rest=ios?1:0,finger=0,quiet=Date.now()+1500,ready=false,held=function(){return Date.now()-finger<1500};
+ /* the clock: only a tap on it moves the page to 0 while no finger is on the page, no keyboard is open and the phone has not just turned or come back */
+ if(ios){document.documentElement.classList.add('ios');var hush=function(ms){quiet=Math.max(quiet,Date.now()+ms)},up=function(){var b=document.querySelector('#modal .modal>div')||document.querySelector('#view');if(b&&!b.hidden&&b.scrollTop>0){var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;b.scrollTo({top:0,behavior:calm?'auto':'smooth'})}};
+  ['touchstart','touchmove'].forEach(function(n){document.addEventListener(n,function(){finger=Date.now();hush(400)},{passive:true,capture:true})});['touchend','touchcancel'].forEach(function(n){document.addEventListener(n,function(e){finger=e.touches.length?Date.now():0;hush(400);if(!finger)setTimeout(soon,420)},{passive:true,capture:true})});
+  ['focusin','focusout','resize','orientationchange','pageshow','visibilitychange'].forEach(function(n){(n==='visibilitychange'?document:window).addEventListener(n,function(){hush(900)})});
+  window.addEventListener('scroll',function(){if(window.scrollY>=.5){ready=true;return}if(ready&&Date.now()>quiet&&!typing()){ready=false;up()}},{passive:true});
+  window.scrollTo(0,rest);window.addEventListener('load',function(){window.scrollTo(0,rest)})}
+ var typing=function(){var e=document.activeElement;return!!e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)},back=function(){var v=window.visualViewport;if(typing()||held()||(v&&v.scale>1.01))return;if(Math.abs(window.scrollY-rest)>=.5||window.scrollX||(v&&v.offsetTop>0))window.scrollTo(0,rest)},soon=function(){[0,120,400].forEach(function(t){setTimeout(back,t)})};
+ document.addEventListener('focusout',soon);['resize','orientationchange','pageshow'].forEach(function(n){window.addEventListener(n,soon)});document.addEventListener('visibilitychange',function(){soon();if(!document.hidden&&B&&onAlerts()&&!U.modal&&!U.drag&&!U.dirty)draw()});window.addEventListener('scroll',soon,{passive:true});if(window.visualViewport)visualViewport.addEventListener('resize',soon);
  if(window.matchMedia){var q=matchMedia('(prefers-color-scheme: dark)'),f=function(){tint(document.body.classList.contains('onmap'))};if(q.addEventListener)q.addEventListener('change',f)}})();
 
 
