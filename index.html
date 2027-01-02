@@ -263,6 +263,31 @@ header.hd,nav,#toast,#modal,.noprint,#mapbox{display:none!important}.in{max-widt
 @media(max-width:460px){.hd .ac{padding:5px 4px}.hd .ac .ib{width:38px}.hd .ti{gap:8px;padding-left:10px}[dir=ltr] .hd .ti{padding:5px 10px 5px 7px}.hd h1{font-size:14px;letter-spacing:-.1px}[dir=ltr] .map .top{gap:4px}[dir=ltr] .map .chip{font-size:12px;padding:0 7px;gap:4px;letter-spacing:-.1px}}
 @media(max-width:380px){[dir=ltr] .map .chip{font-size:11.5px;padding:0 6px}}
 @media(max-width:365px){.hd .ac .ib{width:35px}.hd .ti{gap:6px;padding:5px 6px 5px 7px}[dir=ltr] .hd .ti{padding:5px 7px 5px 6px}.hd h1{font-size:12.8px}.hd small{font-size:11.5px}.hd .bg{width:36px;height:36px;line-height:36px;font-size:14px}[dir=ltr] .map .chip{font-size:11px;padding:0 5px;letter-spacing:-.2px}[dir=ltr] .map .top{gap:3px}[dir=ltr] .two input[type=time]{font-size:13.5px}[dir=ltr] .modal .two .fld.fld{padding:0 8px;font-size:13.5px}[dir=ltr] .flds .fld input[type=date]{font-size:14px;letter-spacing:-.2px}}
+
+/* ---- the colours of the opening inside the app. --y: the one solid thing on a screen, --on: words on it; --pale and --pt: everything else that was yellow ---- */
+:root{--y:#0C4851;--on:#fff;--pale:#E1EEF0;--pt:#0C4851;--mid:#3D8791;--page:#F5F7F7;--soft:#EEF1F2;--top:#EAF1F2;--bar:#fff;--tab:60px;--lift:0 6px 22px rgba(16,40,46,.1),0 1px 3px rgba(16,40,46,.07)}
+.dark{--y:#1E7683;--on:#fff;--pale:#18343A;--pt:#9AD6DD;--mid:#4FA3AF;--page:#0B0E0F;--card:#171B1D;--soft:#23292B;--top:#0F181A;--bar:#171B1D;--lift:0 8px 26px rgba(0,0,0,.45)}
+.onmap{--top:#B9D6DF}.dark.onmap{--top:#17313A}@media(prefers-color-scheme:dark){:root{--top:#0C4851}.onmap:not(.dark){--top:#0C4851}}
+#app:before,.login:before,.dark #app:before,.dark .login:before{background:linear-gradient(var(--top),transparent 190px),var(--page)}
+/* the two capsules at the top and the bar are solid, and the page fades out before it reaches them */
+.hd .cap,nav{background:var(--bar);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--lift)}
+.dark .hd .cap,.dark nav{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1),var(--lift)}
+.scr{--mk:linear-gradient(transparent calc(54px + var(--st)),#000 calc(84px + var(--st)),#000 calc(100% - var(--tab) - var(--nb) - 28px),transparent calc(100% - var(--tab) - var(--nb) + 4px));-webkit-mask:var(--mk);mask:var(--mk)}
+nav{border-radius:30px}nav .pill{top:6px;height:calc(100% - 12px);border-radius:24px;background:var(--pale)}nav.drag .pill{filter:none;box-shadow:none}
+nav button{color:var(--m);font-weight:500}nav button[aria-current=page]{color:var(--pt);font-weight:600}
+.bg{background:var(--pale);color:var(--pt)}
+.plate:not(.red){background:var(--pale);color:var(--pt);box-shadow:none}.plate:not(.red) u{border-color:currentColor}
+.btn.y{color:var(--on)}
+.btn.k,.dark .btn.k{background:var(--y);color:var(--on)}
+.chip[aria-pressed=true],.dark .chip[aria-pressed=true],.modal .chip[aria-pressed=true],.chip.pk[aria-pressed=true],.chip.on{background:var(--pale);color:var(--pt)}
+.btns .btn.y[data-a=view],.btns .btn.y[data-a=alt]{background:var(--card);color:var(--pt);box-shadow:0 1px 4px rgba(16,40,46,.14)}.dark .btns .btn.y[data-a=view],.dark .btns .btn.y[data-a=alt]{background:var(--pale)}
+.time>button{background:var(--pale);color:var(--pt)}
+.kpi>.wide:not(.sl){background:var(--card);color:var(--ink)}.kpi .wide:not(.sl) b{color:var(--pt)}.kpi .wide:not(.sl) small{color:var(--m)}.kpi .wide:not(.sl) .good{color:var(--gt)}.kpi .wide:not(.sl) .bad{color:var(--rt)}
+.bars s{background:rgba(61,110,120,.24)}.bars .hi s,.track u{background:var(--mid)}.dark .bars s{background:rgba(140,190,198,.26)}
+input[type=range]{--y:var(--mid)}.fld:focus-within{box-shadow:inset 0 0 0 2px var(--mid)}
+.car .pt{background:#E6F2F4;color:#0C4851;box-shadow:0 0 0 1.5px #fff,0 2px 8px rgba(16,40,46,.2)}.car .pt.red{background:#D92B24;color:#fff}.car .pt.wh{background:#F4EBD6;color:#4A3B12}.car .pt.on{background:#0C4851;color:#fff}
+.dark .car .pt:not(.red):not(.wh):not(.on){background:#1C3A41;color:#BFE7EC;box-shadow:0 0 0 1.5px rgba(255,255,255,.28),0 2px 8px rgba(0,0,0,.4)}.dark .car .pt.on{background:#9AD6DD;color:#08323A}
+.sn.on{background:#9AD6DD;color:#08323A}.box{--soft:rgba(70,110,118,.14)}.dark .box{--soft:rgba(140,170,176,.18)}
 </style>
 </head>
 <body>
@@ -1218,7 +1243,7 @@ var sday=function(d){return new Intl.DateTimeFormat(LOC(),{day:'numeric',month:'
 var latin=function(s){return '<bdi dir="ltr">'+esc(s)+'</bdi>'};
 var STAT;word(function(){STAT={Moving:[T('متحركة'),'mov','#1F7A45'],Stopped:[T('واقفة'),'','#8A8170'],Offline:[T('غير متصلة'),'off','#D8232A'],'No GPS':[T('بدون GPS'),'','#8A8170']}});
 var METRIC;word(function(){METRIC={orders:[f0,T('بوكس'),T('عدد البوكسات')],km:[f0,T('كم'),T('الكيلومترات')],fuel:[f3,T('د.ك'),T('البنزين (د.ك)')],kpo:[f2,T('كم/بوكس'),T('كم لكل بوكس')],fpo:[f0,T('فلس/بوكس'),T('بنزين البوكس (فلس)')],fpk:[f0,T('فلس/كم'),T('بنزين الكيلو (فلس)')],score:[f0,T('من 100'),T('الدرجة من 100')]}});
-var COL={macro:'#1A1A17',pure:'#1F6FB2',balance:'#FFC914',diet:'#1F7A45',tasty:'#D8232A'};
+var COL={macro:'#2F626B',pure:'#1F6FB2',balance:'#FFC914',diet:'#1F7A45',tasty:'#D8232A'};
 var PER;word(function(){PER=[['today',T('اليوم')],['yesterday',T('أمس')],['last7',T('آخر 7 أيام')],['month',T('الشهر الحالي')],['prevmonth',T('الشهر الماضي')],['all',T('كل الفترة')],['custom',T('من تاريخ إلى تاريخ')]]});
 var clean=function(){return S.view==='clean'};
 /* ===== أجزاء الشاشات ===== */
@@ -1632,7 +1657,7 @@ function rtDock(){var q=U.rt,d=q.d,t=B.today;
 function zoneOpen(z){stopPlay();U.zd=z?{id:z.id,n:z.n,p:z.p.map(function(q){return q.slice()})}:{id:null,n:'',p:[]};U.rt=null;U.modal=false;U.edit=null;U.tab='map';U.drv=null;U.day=null;U.car=null;draw();zoneDraw();
  if(z&&M)M.fitBounds(L.latLngBounds(z.p),{paddingTopLeft:[50,150],paddingBottomRight:[60,Math.min(420,(($('#dock')||{}).offsetHeight||260)+104)],maxZoom:16,animate:false})}
 function zoneDraw(){if(!M)return;if(ZL){ZL.remove();ZL=null}var z=U.zd,show=!z&&!U.rt&&U.car&&CTL&&sees()&&!clean()?(rule(keyOf(U.car)).zone||[]).map(zoneOf).filter(Boolean):[];if(!z&&!show.length)return;ZL=L.layerGroup().addTo(M);
- var poly=function(p,f){return L.polygon(p,{color:'#111',weight:2.5,fillColor:'#FFC914',fillOpacity:f,interactive:false}).addTo(ZL)};
+ var poly=function(p,f){return L.polygon(p,{color:'#0C4851',weight:2.5,fillColor:'#3D8791',fillOpacity:f,interactive:false}).addTo(ZL)};
  if(!z)return show.forEach(function(q){poly(q.p,.18)});
  if(CTL)CTL.rules.zones.forEach(function(q){if(q.id!==z.id)L.polygon(q.p,{color:'#55555c',weight:1.5,dashArray:'5 5',fillOpacity:.05,interactive:false}).addTo(ZL)});
  var P=poly(z.p,.3);z.p.forEach(function(q,i){L.marker(q,{draggable:true,icon:L.divIcon({className:'',html:'<div class="zp"></div>',iconSize:[0,0]}),zIndexOffset:3000}).on('drag',function(e){var a=e.target.getLatLng();z.p[i]=[a.lat,a.lng];P.setLatLngs(z.p)}).on('click',function(e){L.DomEvent.stopPropagation(e)}).addTo(ZL)})}
