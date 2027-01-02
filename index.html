@@ -313,6 +313,17 @@ header.hd{pointer-events:auto}header.hd:before{content:"";position:absolute;inse
 /* the strip behind the phone's clock: the page's green, and the sea of the map on the map. The iPhone (26 and later) paints it from the background-color of the fixed thing at the top centre of the page, if that is over 10px tall, keeps what it found until such a thing is added or removed, and writes the clock in white or black to suit. #cap is that thing; tint() puts a fresh one in when the colour changes */
 .onmap,.onmap:not(.dark){--top:#B8D7DF}#lmap{background:#B8D7DF}.dark #lmap{background:#263A3F}
 #cap{position:fixed;top:0;left:0;right:0;height:12px;z-index:13;background-color:var(--top);-webkit-mask:linear-gradient(#000 6px,transparent 8px);mask:linear-gradient(#000 6px,transparent 8px)}
+/* a row with a word of explanation: the name and the value on one line, the explanation on its own lines under them. No sheet moves sideways */
+.fld.why{flex-wrap:wrap}.fld.why small{flex:1 0 100%;width:100%;white-space:normal;font-size:13px;line-height:1.45;color:var(--m);margin-top:-16px;padding-bottom:11px}.fld.why:after{top:26px}
+.modal>div{overflow-x:hidden}@supports(overflow:clip){.modal>div{overflow-x:clip;overflow-y:auto}}
+.fld select,.fld input{min-width:72px}
+.li .g>.row{flex-wrap:wrap;row-gap:2px}.li .g>.row>b,.stt{flex:none}
+.ch .row{flex-wrap:wrap;row-gap:0}
+@media(max-width:400px){.kpi>div:not(.wide) b{font-size:25px}.modal .fld select{font-size:15px;letter-spacing:-.2px}}
+@media(max-width:340px){.kpi>div:not(.wide) b{font-size:20px}.kpi>div{padding:12px}.li{flex-wrap:wrap}.li>.g{flex:1 0 100%}.rk .row{gap:6px}.map .chip,[dir=ltr] .map .chip{font-size:10px!important;padding:0 5px!important;gap:3px!important}.modal .fld select{font-size:14px}.modal .fld{font-size:14.5px;gap:6px;padding:0 12px}.in{overflow-x:clip}}
+@media(max-width:380px){[dir=rtl] .map .top{gap:4px}[dir=rtl] .map .chip{font-size:11.5px;padding:0 6px;gap:4px}}
+/* under an open sheet the page is dimmed by a third, and so is the strip */
+body.shd{--top:#102620}body.shd.onmap:not(.dark){--top:#798E93}body.shd.dark{--top:#070F0B}body.shd.dark.onmap{--top:#19262A}
 /* half a pixel was dropped between two rows on the phone */
 .rk,.li{border-top:1px solid rgba(32,68,58,.1)}
 #app:before,.login:before,.dark #app:before,.dark .login:before,#app:after{background:linear-gradient(var(--head),transparent 190px),linear-gradient(var(--page),var(--page)),var(--top)}
@@ -819,7 +830,7 @@ var DICT={"عن الفترة السابقة":"vs the previous period",
 "كل السواقين":"All drivers",
 "الشركة":"Company",
 "كل الشركات":"All companies",
-"سعر اللتر (فقط لتعبئة بلا سعر في تقرير أولى)":"Litre price (only for a fill with no price in the Oula report)",
+"سعر اللتر":"Litre price","فقط لتعبئة بلا سعر في تقرير أولى":"Only for a fill with no price in the Oula report",
 "تم":"Done",
 "السواقين":"Drivers",
 "كلمة السر غير صحيحة.":"The password is wrong.",
@@ -1796,9 +1807,9 @@ function printScreen(){var w=S.view,k;U.rep=U.month||defMonth();k=repSet();if(U.
  var h=wrap(T('<div class="noprint row"><button class="ib" data-a="noprint" aria-label="رجوع">')+ic(IC.back)+T('</button><b class="g">رجوع</b><button class="btn y" data-a="dopr">طباعة / حفظ PDF</button></div><div class="lead"><h2>مركز متابعة أسطول التوصيل</h2><p>Balance Group, General Services, Fleet Control Center</p></div>')+sheets(true));
  Object.assign(S,k);R=compute();return h}
 function filters(){var o=function(v,t,c){return'<option value="'+esc(v)+'"'+(String(c)===String(v)?' selected':'')+'>'+esc(t)+'</option>'};
- return T('<div class="modal" data-a="closem"><div data-a="stay"><div class="row"><h2 class="g">الفلاتر</h2><button class="x" data-a="closem" aria-label="اقفل">')+ic(IC.x)+T('</button></div><label class="fld">السواق<select data-f="driver">')+o('',T('كل السواقين'),S.driver)+B.drivers.map(function(d){return o(d,d,S.driver)}).join('')+T('</select></label><label class="fld">الشركة<select data-f="company">')+o('',T('كل الشركات'),S.company)+CKEYS.map(function(k){return o(k,COMP[k],S.company)}).join('')+T('</select></label><label class="fld">سعر اللتر (فقط لتعبئة بلا سعر في تقرير أولى)<select data-f="price">')+[85,105,110].map(function(p){return o(p,p+T(' فلس'),S.price)}).join('')+'</select></label>'+(sees()?T('<label class="fld">طريقة العرض<select data-f="view">')+o('full',T('متابعتي (مع التنبيهات)'),S.view)+o('clean',T('نسخة الإدارة (بدون تنبيهات)'),S.view)+'</select></label>':'')+T('<div class="btns"><button class="btn" data-a="reset">رجوع للوضع الأساسي</button><button class="btn y" data-a="closem">تم</button></div></div></div>')}
+ return T('<div class="modal" data-a="closem"><div data-a="stay"><div class="row"><h2 class="g">الفلاتر</h2><button class="x" data-a="closem" aria-label="اقفل">')+ic(IC.x)+T('</button></div><label class="fld">السواق<select data-f="driver">')+o('',T('كل السواقين'),S.driver)+B.drivers.map(function(d){return o(d,d,S.driver)}).join('')+T('</select></label><label class="fld">الشركة<select data-f="company">')+o('',T('كل الشركات'),S.company)+CKEYS.map(function(k){return o(k,COMP[k],S.company)}).join('')+T('</select></label><label class="fld why">سعر اللتر<select data-f="price">')+[85,105,110].map(function(p){return o(p,p+T(' فلس'),S.price)}).join('')+T('</select><small>فقط لتعبئة بلا سعر في تقرير أولى</small></label>')+(sees()?T('<label class="fld">طريقة العرض<select data-f="view">')+o('full',T('متابعتي (مع التنبيهات)'),S.view)+o('clean',T('نسخة الإدارة (بدون تنبيهات)'),S.view)+'</select></label>':'')+T('<div class="btns"><button class="btn" data-a="reset">رجوع للوضع الأساسي</button><button class="btn y" data-a="closem">تم</button></div></div></div>')}
 var TABS;word(function(){TABS=[['map',T('الخريطة')],['alerts',T('التنبيهات')],['drivers',T('السواقين')],['numbers',T('الأرقام')],['more',T('الإدارة')]]});
-var tint=function(map){var m=document.querySelector('meta[name=theme-color]');document.body.classList.toggle('onmap',!!map);var c=getComputedStyle(document.body).getPropertyValue('--top').trim()||'#183A30',k=document.getElementById('cap'),n;if(m)m.content=c;if(k&&k.getAttribute('data-c')!==c){n=k.cloneNode(false);n.setAttribute('data-c',c);n.style.backgroundColor=c;k.parentNode.replaceChild(n,k)}};
+var tint=function(map){var m=document.querySelector('meta[name=theme-color]');document.body.classList.toggle('onmap',!!map);document.body.classList.toggle('shd',!!U.modal&&!$('#app').hidden);var c=getComputedStyle(document.body).getPropertyValue('--top').trim()||'#183A30',k=document.getElementById('cap'),n;if(m)m.content=c;if(k&&k.getAttribute('data-c')!==c){n=k.cloneNode(false);n.setAttribute('data-c',c);n.style.backgroundColor=c;k.parentNode.replaceChild(n,k)}};
 /* the alerts that were on this phone the last time the Alerts tab was opened; the number on the tab counts the others. The list itself never changes */
 var alKey=function(a){return a.id==='fpk'?'fpk|'+a.name+'|'+a.date.slice(0,7):a.id+'|'+a.date+'|'+a.name},alSeen=function(){try{return JSON.parse(localStorage.getItem('fcc-al'))||{}}catch(e){return{}}},
  alNew=function(l){var o=alSeen(),n=0;l.forEach(function(a){if(!o[alKey(a)])n++});return n};
