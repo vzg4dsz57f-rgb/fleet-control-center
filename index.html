@@ -362,6 +362,13 @@ nav button{color:var(--m)}nav .pill{background:var(--canary)}nav button[aria-cur
 .dark .modal>div{background:#15291F}.dark .modal .fld,.dark .modal .chip{background:var(--sand)}
 .dark .car .pt:not(.red):not(.wh):not(.on){background:#F1EADB;color:#1B4034}.dark .car .pt.on{background:#14332A;color:#E6BC4E}
 .dark .tk[aria-checked=true] i{background:#4E967D}
+/* the two capsules at the top are glass: the page is not faded out before them any more, it passes behind and shows through, softened. Only the last few points under the clock fade into the strip */
+.hd .cap{background:rgba(16,44,36,.71);-webkit-backdrop-filter:blur(11px) saturate(150%);backdrop-filter:blur(11px) saturate(150%);box-shadow:inset 0 0 0 .5px rgba(214,232,223,.34),inset 0 1px 0 rgba(226,240,233,.2),0 6px 20px rgba(6,20,14,.24)}
+.hd small{color:#DFEAE4}
+.dark .hd .cap{background:rgba(22,44,34,.62);box-shadow:inset 0 0 0 .5px rgba(214,232,223,.26),inset 0 1px 0 rgba(226,240,233,.14),0 6px 20px rgba(0,0,0,.4)}
+#app:after{--mk:linear-gradient(#000 7px,rgba(0,0,0,.45) 22px,transparent 52px,transparent calc(100% - var(--tab) - var(--nb) - 28px),#000 calc(100% - var(--tab) - var(--nb) + 4px))}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.hd .cap,.dark .hd .cap{background:var(--bar)}}
+@media(prefers-reduced-transparency:reduce){.hd .cap,.dark .hd .cap{background:var(--bar);-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* dates read 2 Jan 2027 inside Arabic too */
 .fld input::-webkit-date-and-time-value{direction:ltr;unicode-bidi:isolate}
 .fld input::-webkit-datetime-edit{direction:ltr;unicode-bidi:isolate}
